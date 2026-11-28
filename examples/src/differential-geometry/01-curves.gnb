@@ -1,7 +1,7 @@
 %md
 # Differential geometry 1: Curves
 
-*Learning path: differential geometry, part 1 of 7.* [Index](README.md) · Previous: [Simplify and eval](00-simplify-and-eval.ipynb) · Next: [Metrics and coordinates](02-metrics.ipynb)
+*Learning path: differential geometry, part 1 of 7.* [Index](README.md) · Before this: [Simplify and eval](../foundations/01-simplify-and-eval.ipynb) · Next: [Metrics and coordinates](02-metrics.ipynb)
 
 Differential geometry studies shapes using calculus. Before surfaces and curved spaces we start with the simplest
 case: a curve. You will learn

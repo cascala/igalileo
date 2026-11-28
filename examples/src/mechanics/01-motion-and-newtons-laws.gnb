@@ -1,7 +1,7 @@
 %md
 # Mechanics 1: Motion and Newton's laws
 
-*Learning path: mechanics, part 1 of 7.* [Index](README.md) · Previous: [Simplify and eval](00-simplify-and-eval.ipynb) · Next: [Energy and momentum](02-energy-and-momentum.ipynb)
+*Learning path: mechanics, part 1 of 7.* [Index](README.md) · Before this: [Simplify and eval](../foundations/01-simplify-and-eval.ipynb) · Next: [Energy and momentum](02-energy-and-momentum.ipynb)
 
 A good baseball hit leaves the bat at about 45 m/s, roughly 160 km/h. The textbook formula for a projectile says it
 should land almost 200 m away. The longest home runs ever measured travel about 150 m, and a typical one about 120 m.
