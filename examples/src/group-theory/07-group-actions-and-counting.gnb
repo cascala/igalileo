@@ -1,7 +1,7 @@
 %md
 # Group theory 7: Group actions and counting
 
-*Learning path: group theory, part 7 of 10.* [Index](README.md) · Previous: [Galois and symmetry](06-galois-and-symmetry.ipynb) · Next: [Polynomials over fields](08-polynomials-over-fields.ipynb)
+*Learning path: group theory, part 7 of 11.* [Index](README.md) · Previous: [Galois and symmetry](06-galois-and-symmetry.ipynb) · Next: [Polynomials over fields](08-polynomials-over-fields.ipynb)
 
 **The question.** How many different necklaces can you make from six beads, each black or white? There are
 $2^6 = 64$ ways to colour six beads in a row, but a necklace can be turned, so many of those 64 are the same

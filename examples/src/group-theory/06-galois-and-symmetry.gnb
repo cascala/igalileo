@@ -1,7 +1,7 @@
 %md
 # Group theory 6: Galois and symmetry
 
-*Learning path: group theory, part 6 of 10.* [Index](README.md) · Previous: [Rings and fields](05-rings-and-fields.ipynb) · Next: [Group actions and counting](07-group-actions-and-counting.ipynb)
+*Learning path: group theory, part 6 of 11.* [Index](README.md) · Previous: [Rings and fields](05-rings-and-fields.ipynb) · Next: [Group actions and counting](07-group-actions-and-counting.ipynb)
 
 **The question.** For equations of degree 2, 3 and 4 there are formulas for the roots built from $+$, $-$, $\times$,
 $\div$ and roots ($\sqrt{\ }$, $\sqrt[3]{\ }$, ...). For degree 5 nobody found one, and in 1824 Abel proved that
@@ -261,7 +261,8 @@ $\mathfrak{so}(3)$ and $\mathfrak{su}(2)$ both give $-2I$. The traceless real ma
 $h, e, f$ ($[h, e] = 2e$, $[h, f] = -2f$, $[e, f] = h$) give a form with positive and negative directions, so
 $\mathfrak{sl}(2, \mathbb{R})$ is a different real Lie algebra: it belongs to the non-compact group $SL(2, \mathbb{R})$,
 the symmetries of the hyperbolic plane. Over $\mathbb{C}$ the three become the same algebra, and its representation
-theory, worked out with $\mathrm{ad}\,h$ (diagonal with $0, 2, -2$ above), is the theory of spin.
+theory, worked out with $\mathrm{ad}\,h$ (diagonal with $0, 2, -2$ above), is the theory of spin. Lesson [11](11-matrix-groups-and-su3.ipynb)
+builds these representations with `rep` and goes on to $\mathfrak{su}(3)$ and the quark model.
 
 **Try this:** compute `killing(so(4))` and its determinant. Then check `bracket` on a few elements of `so(4)`:
 $\mathfrak{so}(4) \cong \mathfrak{so}(3) \oplus \mathfrak{so}(3)$, which you can find with left and right multiplication

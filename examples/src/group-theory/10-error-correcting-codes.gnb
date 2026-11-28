@@ -1,7 +1,7 @@
 %md
 # Group theory 10: Error-correcting codes
 
-*Learning path: group theory, part 10 of 10.* [Index](README.md) · Previous: [Ruler and compass](09-ruler-and-compass.ipynb)
+*Learning path: group theory, part 10 of 11.* [Index](README.md) · Previous: [Ruler and compass](09-ruler-and-compass.ipynb) · Next: [Matrix groups and SU(3)](11-matrix-groups-and-su3.ipynb)
 
 **The question.** Scratch a CD, smudge a QR code, or send a photo from Saturn across 1.4 billion kilometres of radio
 noise, and the data still comes through intact. Not because nothing went wrong, but because the sender added just
@@ -70,6 +70,14 @@ Since $Hc = 0$, the syndrome of $r = c + e$ is $He$: the column of $H$ at the er
 written in binary. Here $011$ read backwards is 6, so bit 6 is flipped back. One error, anywhere, located with no
 search at all. The codewords form a subspace of $\mathbb F_2^7$ of dimension 4 (the null space of $H$), and any two
 differ in at least 3 places, because no one or two columns of $H$ add up to zero.
+
+Galileo can do this linear algebra in $\mathbb F_2$ directly: `gf(2, H)` is $H$ as a matrix over the field with two
+elements, and `null` gives a basis of the codewords, four columns for the four data bits:
+
+%code
+null(gf(2, H))
+
+%md
 
 **Perfect.** Each of the $2^4 = 16$ codewords has 7 neighbours at distance 1, so it claims $1 + 7 = 8$ strings, and
 $16 \times 8 = 128 = 2^7$: the balls of radius 1 fill the whole space with no gaps and no overlap. Every possible

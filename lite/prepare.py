@@ -39,7 +39,7 @@ GROUPS = [
     ("variations", "Calculus of variations",
      "Three lessons: the fastest slide and the cycloid, hanging chains and soap films, and the principle of least action from Newton's law to the chaotic double pendulum.", None),
     ("group-theory", "Group theory",
-     "Ten lessons: symmetry, cyclic groups, permutations and Lagrange's theorem, groups as objects, rings and finite fields, Galois theory and quaternions, counting with symmetry, polynomials over finite fields, ruler and compass, and error-correcting codes.", None),
+     "Eleven lessons: symmetry, cyclic groups, permutations and Lagrange's theorem, groups as objects, rings and finite fields, Galois theory and quaternions, counting with symmetry, polynomials over finite fields, ruler and compass, error-correcting codes, and matrix groups with SU(3) and the quark model.", None),
     ("chaos", "Chaos and fractals",
      "The logistic map, bifurcations, the Lorenz butterfly, the Mandelbrot set and Julia sets.", None),
     ("mechanics", "Mechanics",
