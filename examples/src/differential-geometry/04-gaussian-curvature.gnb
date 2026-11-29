@@ -41,7 +41,7 @@ cylinder = [cos(v) sin(v) h];
 cone = [w*cos(v) w*sin(v) w];
 gausscurvature(inducedmetric(cylinder, [h v]))
 gausscurvature(inducedmetric(cone, [w v]))
-gausscurvature(metric.generate(polar))
+gausscurvature(metric.polar)
 
 %md
 ### The pizza theorem
@@ -75,7 +75,7 @@ gausscurvature(inducedmetric(helicoid, [w v]))
 The hyperbolic plane from part 2 has $K = -1$ at every point. It is the negatively curved counterpart of the sphere:
 
 %code
-gausscurvature(metric.generate(hyperbolic))
+gausscurvature(metric.hyperbolic)
 
 %md
 On a torus the curvature changes sign: positive on the outside, like a sphere, and negative on the inside, like a

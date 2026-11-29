@@ -179,7 +179,7 @@ $g_{ab}\dot x^a\dot x^b = -1$. This time we draw the orbit on Flamm's paraboloid
 the mass:
 
 %code
-S = metric.generate(schwarzschild);
+S = metric.schwarzschild;
 L = h;
 ut = sqrt((1+L^2/rp^2)/(1-r_s/rp));
 orbit = geodesic(S, [0 rp pi/2 0], [ut 0 0 L/rp^2], 11000, [r*cos(phi) r*sin(phi) 2*sqrt(r_s*(r-r_s))], 20000);

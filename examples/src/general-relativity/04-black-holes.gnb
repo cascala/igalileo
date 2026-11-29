@@ -15,7 +15,7 @@ notebook explores the Schwarzschild spacetime close up, and ends with the spinni
 ## 1. The Schwarzschild metric
 
 %code
-S = metric.generate(schwarzschild)
+S = metric.schwarzschild
 
 %md
 $r_s = 2GM/c^2$. For the Sun it is about 3 km, for the Earth about 9 mm:
@@ -35,7 +35,7 @@ coordinates, so we look at an invariant, the Kretschmann scalar:
 
 %code
 clear
-S = metric.generate(schwarzschild);
+S = metric.schwarzschild;
 K = kretschmann(S)
 
 %md

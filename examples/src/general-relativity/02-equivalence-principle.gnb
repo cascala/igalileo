@@ -91,7 +91,7 @@ the rocket but not for a planet.
 The full spacetime outside a spherical mass is the Schwarzschild metric (part 4). Its Riemann tensor shows the tide:
 
 %code
-S = metric.generate(schwarzschild)
+S = metric.schwarzschild
 riemannsecond(S)
 
 %md

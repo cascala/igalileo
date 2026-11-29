@@ -27,7 +27,7 @@ $$ds^2 = -dt^2 + dx^2 + dy^2 + dz^2$$
 It is a metric like those in the geometry path, except for the minus sign in front of $dt^2$.
 
 %code
-eta = metric.generate(minkowski)
+eta = metric.minkowski
 
 %md
 Spacetime is flat: every component of the Riemann tensor vanishes.

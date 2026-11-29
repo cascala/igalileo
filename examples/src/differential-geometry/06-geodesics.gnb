@@ -22,11 +22,12 @@ $$\ddot x^a = -\Gamma^a{}_{bc}\,\dot x^b \dot x^c$$
 `geodesics(g)` writes these equations out. In polar coordinates:
 
 %code
-p = metric.generate(polar)
+p = metric.polar
 geodesics(p)
 
 %md
-The equations look complicated, but they describe straight lines. `geodesic(g, start, velocity, length, map)` solves
+Galileo writes $\ddot r$ as `d(r, s, 2)` and $\dot\phi$ as `d(phi, s)`, with $s$ the parameter along the curve
+(`geodesics(g, t)` names it `t`). The equations look complicated, but they describe straight lines. `geodesic(g, start, velocity, length, map)` solves
 them numerically and draws the result through `map`, which turns coordinates into points to plot. Several rows of
 velocities give several geodesics from the same start. Starting at $r = 1$, $\phi = 0$:
 
@@ -41,7 +42,7 @@ Straight lines, as they should be.
 On a sphere every geodesic is a great circle, which is why flight routes look curved on flat maps.
 
 %code
-g = metric.generate(two-sphere)
+g = metric.sphere2
 geodesics(g)
 
 %code
@@ -73,7 +74,7 @@ the $x$ axis. From the point $(0, 1)$ in several directions:
 
 %code
 clear
-h = metric.generate(hyperbolic)
+h = metric.hyperbolic
 fan = labels(geodesic(h, [0 1], [0 1; 1 0; 1 1; 1, -1; 1 3; 1, -3; -1 1; -1, -1; -1 0], 3, [x y]), "x", "y (the edge y = 0 is infinitely far away)")
 
 %md

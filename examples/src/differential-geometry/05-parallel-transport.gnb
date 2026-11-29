@@ -21,7 +21,7 @@ is flat. The Christoffel symbols record how: moving in direction $c$ changes the
 $\Gamma^a{}_{bc}$ in direction $a$.
 
 %code
-p = metric.generate(polar)
+p = metric.polar
 christoffel(p)
 
 %md
@@ -38,7 +38,7 @@ For example $\Gamma^r{}_{\phi\phi} = -\tfrac12\,g^{rr}\,\partial_r g_{\phi\phi} 
 On the sphere of radius $r$:
 
 %code
-g = metric.generate(two-sphere)
+g = metric.sphere2
 christoffel(g)
 
 %md

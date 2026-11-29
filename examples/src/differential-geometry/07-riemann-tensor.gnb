@@ -31,7 +31,7 @@ For a 2D surface the Riemann tensor has only one independent component, and it i
 metric. For the sphere:
 
 %code
-g = metric.generate(two-sphere)
+g = metric.sphere2
 riemannsecond(g)
 gausscurvature(g)
 
@@ -59,7 +59,7 @@ The plane in polar coordinates had non-zero Christoffel symbols, but it is flat.
 a space is flat exactly when every component vanishes. Ordinary space in spherical coordinates:
 
 %code
-s = metric.generate(spherical)
+s = metric.spherical
 riemannsecond(s)
 
 %md
@@ -76,7 +76,7 @@ The 3-sphere is the set of points at distance $r$ from the origin in four-dimens
 metric is easy to write down, with three angles $\psi, \theta, \phi$:
 
 %code
-s3 = metric.generate(three-sphere)
+s3 = metric.sphere3
 riccitensor(s3)
 ricciscalar(s3)
 
@@ -120,7 +120,7 @@ Ricci part of the Riemann tensor, and that free particles move on its geodesics.
 story: metrics, Christoffel symbols, geodesics and curvature. As a preview, the spacetime outside the Sun:
 
 %code
-S = metric.generate(schwarzschild)
+S = metric.schwarzschild
 riccitensor(S)
 kretschmann(S)
 

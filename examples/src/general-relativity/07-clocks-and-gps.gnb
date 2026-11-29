@@ -16,7 +16,7 @@ practical prediction of general relativity: your phone's GPS depends on it. You 
 A clock at rest at radius $r$ in the Schwarzschild spacetime has $d\tau^2 = -g_{tt}\,dt^2$:
 
 %code
-S = metric.generate(schwarzschild)
+S = metric.schwarzschild
 
 %md
 so $d\tau = \sqrt{1 - r_s/r}\;dt$. Clocks deeper down tick slower. Light climbing out of the potential arrives with its

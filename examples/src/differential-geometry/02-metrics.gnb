@@ -34,6 +34,13 @@ polar = [r*cos(phi) r*sin(phi)];
 inducedmetric(polar, [r phi])
 
 %md
+Galileo prints a metric as the line that builds it: the coordinates and $ds^2$, with `dr` and `dphi` for the
+differentials. You can type it that way too:
+
+%code
+metric([r phi], dr^2 + r^2*dphi^2)
+
+%md
 The *space* is the same flat plane, but the *metric components* are different: $g_{\phi\phi} = r^2$ is not constant.
 That is the first big lesson: **metric components depend on the coordinates**, so we must be careful when we ask
 whether a space is curved. (Part 4 gives the coordinate-independent answer.)
@@ -62,8 +69,9 @@ sph = [r*sin(theta)*cos(phi) r*sin(theta)*sin(phi) r*cos(theta)];
 s = inducedmetric(sph, [r theta phi])
 
 %md
-Galileo also knows this one: `metric.generate(spherical)`. The ready-made metrics are `minkowski`, `euclidean`,
-`polar`, `spherical`, `two-sphere`, `three-sphere`, `torus`, `hyperbolic` and `schwarzschild`.
+Galileo also knows this one: `metric.spherical`. The ready-made metrics are `metric.minkowski`, `metric.euclidean`,
+`metric.polar`, `metric.spherical`, `metric.sphere2` (the sphere of radius $r$), `metric.sphere3`, `metric.torus`,
+`metric.hyperbolic` and `metric.schwarzschild`.
 
 ## 3. The inverse metric
 
@@ -110,7 +118,7 @@ Near the $x$ axis, every step counts for a lot: the axis itself is infinitely fa
 
 %code
 clear
-h = metric.generate(hyperbolic)
+h = metric.hyperbolic
 
 %md
 Walking straight up from $y = 1$ to $y = Y$ takes length $\int_1^Y dy/y = \ln Y$. Walking up to $y = e$ is length 1,
@@ -128,8 +136,8 @@ part 4 that this space has curvature $-1$ everywhere, and in part 6 what straigh
 ## Summary
 
 * A metric $g_{ab}$ gives the line element $ds^2 = g_{ab}\,dx^a dx^b$: Pythagoras for small steps.
-* `metric(coords, matrix)` defines one; `inducedmetric(map, coords)` derives it from a coordinate change or an
-  embedding; `metric.generate(name)` gives ready-made ones.
+* `metric(coords, ds2)` (or `metric(coords, matrix)`) defines one; `inducedmetric(map, coords)` derives it from a coordinate change or an
+  embedding; `metric.name` gives ready-made ones.
 * Metric components depend on the coordinates; lengths do not.
 * Lengths of curves follow from the metric alone.
 
