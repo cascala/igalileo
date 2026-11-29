@@ -1,0 +1,24 @@
+{
+  "hero": [
+    {"code": "sum(1/k^2, k, 1, inf)"},
+    {"code": "factor(2^64 + 1)", "note": true},
+    {"code": "integrate(x^2 * exp(x), x)"},
+    {"code": "plot(sin(x)/x, x, -20, 20)"},
+    {"code": "solve(x^2 - x - 1 == 0, x)"},
+    {"code": "inv([a, b; c, d])"},
+    {"code": "dsolve(d(y, t, 2) + y == 0, y, t)"},
+    {"code": "F17 = gf(17); F17([2, 3; 5, 7])^-1"},
+    {"code": "expand((a + b)^5)"}
+  ],
+  "chips": [
+    ["Plot", "plot(sin(x)/x, x, -20, 20)"],
+    ["Big primes", "nextprime(10^30)"],
+    ["Limits", "limit(sin(x)/x, x, 0)"],
+    ["Eigenvalues", "eig([2, 1; 1, 2])"],
+    ["Factor", "factor(x^4 - 1)"]
+  ],
+  "round": ["G = integrate(x^2 * exp(x), x)", "simplify(d(G, x))", "simplify(d(G, x)) == x^2*exp(x)"],
+  "facts": ["0.1 + 0.2 == 3/10", "sqrt(8)", "1/3 + 1/6", "2^127 - 1"],
+  "explain": "solve(x^2 - 2*x - 1 == 0, x)",
+  "tool": "factor(2^64 + 1)"
+}

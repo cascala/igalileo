@@ -137,25 +137,27 @@ def lessons(dest):
 
 
 def landing(groups):
-    """Writes the learning paths into the landing page, one link per lesson."""
+    """Writes the learning paths into the landing page: the data its star chart draws
+    (one constellation per path, one star per lesson) and a plain list with a link per lesson."""
     index = EXAMPLES.parent / "site" / "index.html"
     page = index.read_text()
     start, end = "<!-- paths:start -->", "<!-- paths:end -->"
     if start not in page:
         return
-    cards = []
+    paths, cols = [], []
     for g in groups:
         if g["id"] == "tours" or not g["lessons"]:
             continue
-        first = g["lessons"][0]["id"]
-        items = "".join(f'<li><a href="playground/#lesson/{l["id"]}">{html.escape(l["title"])}</a></li>'
-                        for l in g["lessons"])
-        cards.append(f'      <div class="card">\n'
-                     f'        <h3><a href="playground/#lesson/{first}">{html.escape(g["title"])}</a></h3>\n'
-                     f'        <p>{html.escape(g["blurb"])}</p>\n'
-                     f'        <ol>{items}</ol>\n'
-                     f'      </div>')
-    block = start + "\n" + "\n".join(cards) + "\n      " + end
+        paths.append({"id": g["id"], "title": g["title"], "blurb": g["blurb"],
+                      "lessons": [[l["title"], l["id"]] for l in g["lessons"]]})
+        items = "".join(f'<a href="playground/#lesson/{l["id"]}">{html.escape(l["title"])}</a>' for l in g["lessons"])
+        cols.append(f'<div><b>{html.escape(g["title"])}</b>{items}</div>')
+    data = json.dumps(paths, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    block = (start + "\n"
+             f'    <script type="application/json" id="paths">{data}</script>\n'
+             '    <details class="alllessons"><summary>All lessons as a list</summary>\n'
+             '      <div class="cols">' + "".join(cols) + "</div>\n"
+             "    </details>\n    " + end)
     a, b = page.index(start), page.index(end) + len(end)
     index.write_text(page[:a] + block + page[b:])
 

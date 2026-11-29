@@ -32,6 +32,8 @@ cp "$WASM" "$ROOT/lite/kernel/src/galileo.wasm"
 echo "== content"
 python3 "$ROOT/lite/prepare.py" "$WORK/contents" "$ROOT/site/playground/lessons.json"
 cp "$WASM" "$ROOT/site/playground/galileo.wasm"
+# the landing page shows these results before its own engine has loaded
+node "$ROOT/lite/landing.mjs" "$WASM" "$ROOT/site/landing/demos.json" "$ROOT/site/landing/baked.js"
 # the playground's libraries are served from the site itself (no CDN)
 NM="$ROOT/lite/kernel/node_modules"
 VENDOR="$ROOT/site/playground/vendor"

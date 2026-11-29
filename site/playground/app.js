@@ -570,13 +570,14 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => { t.hidden = true; }, 2400);
   }
-  const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+  // Share: a link that replays the whole session, in order (see ../share.js)
   $('share').onclick = async () => {
     const entries = sessionLog.length ? sessionLog : [input.value].filter(x => x.trim());
     if (!entries.length) { toast('Run something first, then share it.'); return; }
-    const url = location.origin + location.pathname + '?code=' + b64(JSON.stringify(entries));
-    try { await navigator.clipboard.writeText(url); toast('Link copied: it replays this session.'); }
+    const url = await GalileoShare.link(location.origin + location.pathname, entries);
+    const n = entries.length === 1 ? 'this line' : 'all ' + entries.length + ' lines';
+    const long = url.length > GalileoShare.LONG ? ' It is a long link: some apps cut those short.' : '';
+    try { await navigator.clipboard.writeText(url); toast('Link copied: it replays ' + n + '.' + long); }
     catch { prompt('Copy this link', url); }
   };
 
@@ -728,12 +729,23 @@
   window.addEventListener('hashchange', route);
   route();
 
-  const shared = new URLSearchParams(location.search).get('code');
-  if (shared) {
-    try {
-      const entries = JSON.parse(unb64(shared));
-      history.replaceState(null, '', location.pathname + location.hash);
-      (async () => { await filesReady; for (const e of entries) await runRepl(String(e)); })();
-    } catch { /* ignore a broken link */ }
+  // a share link (see ../share.js): replay its session, also when it is opened on this page
+  function openShared() {
+    const shared = GalileoShare.fromLocation(location);
+    if (!shared) return;
+    history.replaceState(null, '', location.pathname + (location.hash.startsWith('#s=') ? '' : location.hash));
+    route();
+    (async () => {
+      const got = await GalileoShare.decode(shared);
+      if (got.error) {
+        $('welcome')?.remove();
+        transcript.appendChild(el('p', 'muted', GalileoShare.MESSAGES[got.error]));
+        return;
+      }
+      await filesReady;
+      for (const e of got.entries) await runRepl(e);
+    })();
   }
+  window.addEventListener('hashchange', openShared);
+  openShared();
 })();

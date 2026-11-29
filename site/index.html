@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Galileo</title>
-<meta name="description" content="Galileo is a small, free computer algebra system with interactive lessons: solve equations, take derivatives, factor big numbers, draw fractals and 3D plots. It runs in your browser, with nothing to install.">
-<meta property="og:title" content="Galileo: computer algebra in your browser">
-<meta property="og:description" content="Algebra, calculus, primes, fractals and 3D plots, with interactive lessons. Free, and it runs right in your browser.">
+<title>Galileo: math that stays exact</title>
+<meta name="description" content="Galileo is a free computer algebra system that runs in your browser. Exact answers you can check, step-by-step explanations, plots, interactive lessons, and an engine your AI assistant can call.">
+<meta property="og:title" content="Galileo: math that stays exact">
+<meta property="og:description" content="A free computer algebra system that runs on your own device: exact answers you can check, explanations, plots and interactive lessons.">
 <meta property="og:image" content="https://cascala.github.io/igalileo/img/social.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -15,225 +15,237 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://cascala.github.io/igalileo/">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<style>
-:root {
-  --bg: #fbfaf7; --panel: #fff; --ink: #17202f; --muted: #5d6675; --line: #e4e1da;
-  --accent: #d9820b; --accent-ink: #fff; --navy: #14213d; --code-bg: #f3f1ec; color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1522; --panel: #161e2e; --ink: #e8eaf0; --muted: #9aa3b5; --line: #273149;
-    --accent: #fca311; --accent-ink: #14213d; --code-bg: #1d2638; color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-a { color: var(--accent); }
-code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-header.top { display: flex; align-items: center; gap: 10px; padding: 14px 0; }
-header.top .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; color: var(--ink); text-decoration: none; flex: 1; }
-header.top nav a { color: var(--muted); text-decoration: none; margin-left: 14px; }
-.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: center; padding: 40px 0 48px; }
-.hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 0 0 16px; letter-spacing: -.02em; }
-.hero h1 em { font-style: normal; color: var(--accent); }
-.hero p { font-size: 19px; color: var(--muted); margin: 0 0 24px; }
-.cta { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn { display: inline-block; padding: 12px 20px; border-radius: 12px; text-decoration: none; font-weight: 600; border: 1px solid var(--line); color: var(--ink); background: var(--panel); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.btn:hover { border-color: var(--accent); }
-.shot { border-radius: 14px; border: 1px solid var(--line); overflow: hidden; background: var(--panel); box-shadow: 0 10px 40px rgba(20,33,61,.12); }
-.shot img { display: block; width: 100%; height: auto; }
-.try { margin-top: 18px; font-size: 15px; color: var(--muted); }
-.try a { font-family: ui-monospace, Menlo, monospace; }
-section { padding: 32px 0; }
-h2 { font-size: clamp(24px, 4vw, 32px); margin: 0 0 8px; }
-.sub { color: var(--muted); margin: 0 0 22px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-.card h3 { margin: 0 0 6px; font-size: 18px; }
-.card p { margin: 0; color: var(--muted); font-size: 15px; }
-.card pre { margin: 12px 0 0; background: var(--code-bg); border-radius: 8px; padding: 8px 10px; font-size: 13px; overflow-x: auto; }
-a.card { text-decoration: none; color: var(--ink); display: block; }
-a.card:hover { border-color: var(--accent); }
-.paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-.paths .card h3 { font-size: 20px; }
-.paths ol { margin: 10px 0 0; padding-left: 22px; color: var(--muted); font-size: 15px; }
-.paths li { margin: 2px 0; }
-.paths a { color: var(--ink); text-decoration: none; }
-.paths a:hover { color: var(--accent); text-decoration: underline; }
-.paths h3 a { color: var(--accent); }
-.install pre { background: var(--code-bg); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; margin: 8px 0 0; }
-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 24px 0 40px; margin-top: 24px; }
-@media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; padding-top: 16px; gap: 24px; }
-  header.top nav .hide-sm { display: none; }
-}
-</style>
+<link rel="preload" href="fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="landing/landing.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="./"><img src="logo.svg" alt="" width="30" height="30">Galileo</a>
-    <nav>
-      <a href="playground/#lessons">Lessons</a>
-      <a href="reference/">Reference</a>
-      <a href="https://github.com/cascala/galileo" class="hide-sm">GitHub</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#14213d"/><ellipse cx="32" cy="32" rx="25" ry="9" fill="none" stroke="#fca311" stroke-width="2.5" transform="rotate(-28 32 32)"/><circle cx="32" cy="32" r="9" fill="#e5e5e5"/><circle cx="52" cy="21" r="3.2" fill="#fca311"/></svg>
+      Galileo
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="playground/">Playground</a>
+      <a href="#lessons">Lessons</a>
+      <a class="opt" href="reference/">Reference</a>
+      <a class="opt" href="https://github.com/cascala/galileo">GitHub</a>
     </nav>
-  </header>
+    <button type="button" class="engine" id="engine" data-state="loading" aria-live="polite" title="The Galileo engine, running in this browser">
+      <span class="jov" aria-hidden="true"><span class="planet"></span><span class="moon"></span><span class="moon"></span><span class="moon"></span><span class="moon"></span></span>
+      <span id="engine-txt">Starting<span class="txt-long"> engine</span></span>
+    </button>
+  </div>
+</header>
 
-  <div class="hero">
+<main>
+<section class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="wrap">
     <div>
-      <h1>Math you can <em>play with</em>, right in your browser.</h1>
-      <p>Galileo is a small, free computer algebra system. Solve equations, take derivatives, factor big numbers, draw fractals and 3D surfaces, and learn as you go with interactive lessons. Nothing to install: everything runs on your own device.</p>
+      <div class="eyebrow">Free · open source · runs in your browser</div>
+      <h1>Math that <em>stays exact.</em></h1>
+      <p class="lead">Galileo is a computer algebra system. Fractions stay fractions and roots stay roots, every answer is something you can type back in, and all of it runs on your own device. Use it here, in notebooks, in your own web pages, or through your AI assistant.</p>
       <div class="cta">
         <a class="btn primary" href="playground/">Open the playground</a>
-        <a class="btn" href="playground/#lesson/foundations/01-simplify-and-eval">Start the first lesson</a>
+        <a class="btn" href="#lessons">Find a lesson</a>
       </div>
-      <p class="try">Try: <a href="playground/?code=WyJzb2x2ZSh4XjIgLSB4IC0gMSwgeCkiXQ">solve(x^2 - x - 1, x)</a> · <a href="playground/?code=WyJmYWN0b3IoMl42NyAtIDEpIl0">factor(2^67 - 1)</a> · <a href="playground/?code=WyJNID0gbWFuZGVsYnJvdCgtMi4yLCAwLjgsIC0xLjIsIDEuMiwgMTgwKTsiLCJzY2F0dGVyKE0sIFtyZSBpbV0pIl0">mandelbrot(…)</a> · <a href="playground/?code=WyJwbG90M2Qoc2luKHgpKmNvcyh5KSwgeCwgLXBpLCBwaSwgeSwgLXBpLCBwaSkiXQ">plot3d(sin(x)*cos(y), …)</a></p>
+      <p class="fine">The console on this page is Galileo itself. Type anything; nothing leaves your device.</p>
     </div>
-    <a class="shot" href="playground/"><img src="img/playground.png" alt="The Galileo playground showing a derivative, a symbolic matrix inverse and an interactive 3D surface" width="1200" height="900"></a>
+
+    <div class="scope" aria-label="Galileo console">
+      <div class="scope-head"><span>galileo</span><span class="where" id="where">on this device</span></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="ask" id="ask" autocomplete="off">
+        <label for="q">›</label>
+        <input id="q" name="q" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" placeholder="factor(2^67 - 1)" aria-label="Galileo input">
+        <button type="submit">Run</button>
+      </form>
+      <div class="chips" id="chips"></div>
+    </div>
   </div>
+</section>
 
-  <section>
-    <h2>What it does</h2>
-    <p class="sub">Type math the way you would write it. Answers are exact, and every result is shown.</p>
-    <div class="grid">
-      <div class="card"><h3>Exact answers, digits on request</h3><p>Answers are exact: <code>1/3 + 2/6</code> is <code>2/3</code>. <code>eval</code> gives digits, and <code>calc = "eval"</code> gives them every time.</p><pre>1/3 + 2/6
-eval(1/3 + 2/6)
-calc = "eval"</pre></div>
-      <div class="card"><h3>Algebra and calculus</h3><p>Exact fractions, derivatives, expansion, factoring and simplification.</p><pre>deriv(x^3*sin(x), x)
-simplify(sin(y)^2 + cos(y)^2)</pre></div>
-      <div class="card"><h3>Symbolic matrices</h3><p>Inverses, determinants, LU and solving, with symbols inside.</p><pre>inv([a b; c d])
-det([1 x; x 1])</pre></div>
-      <div class="card"><h3>Plots in 2D and 3D</h3><p>Functions, parametric curves and surfaces you can rotate and zoom.</p><pre>surface((2+cos(v))*cos(u), (2+cos(v))*sin(u),
-  sin(v), u, 0, 2*pi, v, 0, 2*pi)</pre></div>
-      <div class="card"><h3>Primes and big numbers</h3><p>Whole numbers of any size, primality tests and fast factoring.</p><pre>factor(2^67 - 1)
-isprime(2^127 - 1)</pre></div>
+<section class="band">
+  <div class="wrap">
+    <div class="night"><svg viewBox="0 0 120 14" data-night="0" aria-hidden="true"></svg>CHECKABLE</div>
+    <div class="sec-head">
+      <h2>Every answer is <em>input</em> you can check.</h2>
+      <p class="lead">Results come back as Galileo, never as a picture of math. Feed one straight into the next line and test it. Decimals you type mean what they say, and whole numbers keep every digit.</p>
     </div>
-  </section>
-
-  <section>
-    <h2>Learn by doing</h2>
-    <p class="sub">Interactive lessons: read, change the code, press Run. Start with Foundations if you like, or jump to whatever catches your eye. School math is enough to begin.</p>
-    <div class="paths">
-      <!-- paths:start -->
-      <div class="card">
-        <h3><a href="playground/#lesson/foundations/01-simplify-and-eval">Foundations</a></h3>
-        <p>Ten lessons: how Galileo works out answers, then arithmetic to calculus, differential equations and conic sections. Start here.</p>
-        <ol><li><a href="playground/#lesson/foundations/01-simplify-and-eval">Simplify and eval</a></li><li><a href="playground/#lesson/foundations/02-numbers">Numbers and arithmetic</a></li><li><a href="playground/#lesson/foundations/03-algebra">Algebra</a></li><li><a href="playground/#lesson/foundations/04-functions-and-graphs">Functions and graphs</a></li><li><a href="playground/#lesson/foundations/05-polynomials">Polynomials</a></li><li><a href="playground/#lesson/foundations/06-trigonometry">Trigonometry</a></li><li><a href="playground/#lesson/foundations/07-complex-numbers">Complex numbers</a></li><li><a href="playground/#lesson/foundations/08-calculus">Calculus</a></li><li><a href="playground/#lesson/foundations/09-differential-equations">Differential equations</a></li><li><a href="playground/#lesson/foundations/10-geometry-and-conics">Geometry and conic sections</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/linear-algebra/01-vectors-and-matrices">Linear algebra</a></h3>
-        <p>Nine lessons for a first course: vectors and matrices, elimination and LU, vector spaces, determinants, least squares and QR, eigenvalues, symmetric matrices and Cholesky, the SVD, and the matrix exponential with the Jordan form.</p>
-        <ol><li><a href="playground/#lesson/linear-algebra/01-vectors-and-matrices">Vectors and matrices</a></li><li><a href="playground/#lesson/linear-algebra/02-linear-systems">Linear systems and elimination</a></li><li><a href="playground/#lesson/linear-algebra/03-vector-spaces">Vector spaces, bases and dimension</a></li><li><a href="playground/#lesson/linear-algebra/04-determinants">Determinants</a></li><li><a href="playground/#lesson/linear-algebra/05-orthogonality">Orthogonality, projections and least squares</a></li><li><a href="playground/#lesson/linear-algebra/06-eigenvalues">Eigenvalues and eigenvectors</a></li><li><a href="playground/#lesson/linear-algebra/07-symmetric-matrices">Symmetric matrices and positive definiteness</a></li><li><a href="playground/#lesson/linear-algebra/08-svd">The singular value decomposition</a></li><li><a href="playground/#lesson/linear-algebra/09-jordan-and-matrix-exponential">Linear differential equations, the matrix exponential and the Jordan form</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/differential-equations/01-first-order-equations">Differential equations</a></h3>
-        <p>Eight lessons for a first course: slope fields and separable equations, linear equations, oscillations and resonance, Laplace transforms with switches and hammer blows, the phase plane, series solutions, Fourier series, and the heat and wave equations.</p>
-        <ol><li><a href="playground/#lesson/differential-equations/01-first-order-equations">First-order equations, slope fields and equilibria</a></li><li><a href="playground/#lesson/differential-equations/02-linear-first-order">Linear first-order equations</a></li><li><a href="playground/#lesson/differential-equations/03-second-order">Second-order equations, oscillations and resonance</a></li><li><a href="playground/#lesson/differential-equations/04-laplace-transforms">Laplace transforms, switches and hammer blows</a></li><li><a href="playground/#lesson/differential-equations/05-systems-and-phase-plane">Systems and the phase plane</a></li><li><a href="playground/#lesson/differential-equations/06-series-solutions">Series solutions</a></li><li><a href="playground/#lesson/differential-equations/07-fourier-series">Fourier series</a></li><li><a href="playground/#lesson/differential-equations/08-partial-differential-equations">Heat, waves and potentials</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/statistics/01-describing-data">Probability and statistics</a></h3>
-        <p>Eight lessons for a first course: describing data, probability by counting and simulation, discrete and continuous distributions, the central limit theorem, confidence intervals, hypothesis tests, and regression.</p>
-        <ol><li><a href="playground/#lesson/statistics/01-describing-data">Describing data</a></li><li><a href="playground/#lesson/statistics/02-probability-and-simulation">Probability and simulation</a></li><li><a href="playground/#lesson/statistics/03-discrete-distributions">Discrete distributions</a></li><li><a href="playground/#lesson/statistics/04-continuous-distributions">Continuous distributions</a></li><li><a href="playground/#lesson/statistics/05-sampling-and-clt">Sampling and the central limit theorem</a></li><li><a href="playground/#lesson/statistics/06-estimation-and-confidence">Estimation and confidence intervals</a></li><li><a href="playground/#lesson/statistics/07-hypothesis-tests">Hypothesis tests</a></li><li><a href="playground/#lesson/statistics/08-regression-and-correlation">Regression and correlation</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/multivariable/01-functions-of-two-variables">Multivariable calculus</a></h3>
-        <p>Seven lessons for Calculus III: contour maps, gradients, optimization and Lagrange multipliers, multiple integrals and the bell curve, vector fields, and the theorems of Green, Stokes and Gauss.</p>
-        <ol><li><a href="playground/#lesson/multivariable/01-functions-of-two-variables">Functions of two variables</a></li><li><a href="playground/#lesson/multivariable/02-partial-derivatives-and-gradient">Partial derivatives and the gradient</a></li><li><a href="playground/#lesson/multivariable/03-optimization">Optimization</a></li><li><a href="playground/#lesson/multivariable/04-lagrange-multipliers">Lagrange multipliers</a></li><li><a href="playground/#lesson/multivariable/05-multiple-integrals">Multiple integrals and the bell curve</a></li><li><a href="playground/#lesson/multivariable/06-vector-fields-and-line-integrals">Vector fields and line integrals</a></li><li><a href="playground/#lesson/multivariable/07-the-big-theorems">Green, Stokes and Gauss</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/complex-analysis/01-complex-functions">Complex analysis</a></h3>
-        <p>Eight lessons for a first course: pictures of complex functions, analytic functions, contour integrals, Cauchy&#x27;s theorem, Taylor and Laurent series, residues, real integrals by residues, and conformal maps with the flow around a wing.</p>
-        <ol><li><a href="playground/#lesson/complex-analysis/01-complex-functions">Complex functions and how to picture them</a></li><li><a href="playground/#lesson/complex-analysis/02-analytic-functions">Analytic functions and the Cauchy–Riemann equations</a></li><li><a href="playground/#lesson/complex-analysis/03-contour-integrals">Contour integrals</a></li><li><a href="playground/#lesson/complex-analysis/04-cauchy">Cauchy&#x27;s theorem and the integral formula</a></li><li><a href="playground/#lesson/complex-analysis/05-taylor-and-laurent">Taylor and Laurent series</a></li><li><a href="playground/#lesson/complex-analysis/06-residues">The residue theorem</a></li><li><a href="playground/#lesson/complex-analysis/07-real-integrals">Real integrals by residues</a></li><li><a href="playground/#lesson/complex-analysis/08-conformal-maps">Conformal maps and the flow around a wing</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/number-theory/01-divisibility-and-primes">Number theory</a></h3>
-        <p>Primes, factoring large numbers, algebraic factoring and hunting for identities, modular arithmetic, the cryptography built on them, a lab that searches for new factoring algorithms, and the number field sieve.</p>
-        <ol><li><a href="playground/#lesson/number-theory/01-divisibility-and-primes">Divisibility and primes</a></li><li><a href="playground/#lesson/number-theory/02-prime-factoring">Prime factoring</a></li><li><a href="playground/#lesson/number-theory/03-algebraic-factoring">Algebraic factoring</a></li><li><a href="playground/#lesson/number-theory/04-modular-arithmetic">Modular arithmetic</a></li><li><a href="playground/#lesson/number-theory/05-cryptography">Cryptography</a></li><li><a href="playground/#lesson/number-theory/06-factoring-lab">The factoring lab</a></li><li><a href="playground/#lesson/number-theory/07-number-field-sieve">The number field sieve</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/graphs/01-graphs-and-tours">Graphs and networks</a></h3>
-        <p>Three lessons: Euler&#x27;s bridges and tours, shortest routes, spanning trees, flows and matchings, then scheduling by coloring, PageRank, the rise of the Medici and random graphs.</p>
-        <ol><li><a href="playground/#lesson/graphs/01-graphs-and-tours">Graphs, degrees and tours</a></li><li><a href="playground/#lesson/graphs/02-paths-trees-and-flows">Shortest paths, trees, flows and matchings</a></li><li><a href="playground/#lesson/graphs/03-colorings-orderings-and-networks">Colorings, orderings and real networks</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/random-processes/01-markov-chains">Random processes</a></h3>
-        <p>Three lessons: Markov chains and the gambler&#x27;s ruin, random walks and Brownian motion, then noisy differential equations, option prices and the phase transition of a magnet.</p>
-        <ol><li><a href="playground/#lesson/random-processes/01-markov-chains">Markov chains</a></li><li><a href="playground/#lesson/random-processes/02-random-walks-and-brownian-motion">Random walks, Brownian motion and arrivals</a></li><li><a href="playground/#lesson/random-processes/03-sdes-options-and-magnets">Stochastic differential equations, options and magnets</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/pde/01-the-heat-equation">Partial differential equations</a></h3>
-        <p>Three lessons: how a rod cools and why simulations can explode, waves on a guitar string and its overtones, then steady temperatures, soap films and membranes.</p>
-        <ol><li><a href="playground/#lesson/pde/01-the-heat-equation">The heat equation</a></li><li><a href="playground/#lesson/pde/02-waves-on-a-string">Waves on a string</a></li><li><a href="playground/#lesson/pde/03-laplace-and-poisson">Laplace and Poisson</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/variations/01-shortest-paths-and-the-fastest-slide">Calculus of variations</a></h3>
-        <p>Three lessons: the fastest slide and the cycloid, hanging chains and soap films, and the principle of least action from Newton&#x27;s law to the chaotic double pendulum.</p>
-        <ol><li><a href="playground/#lesson/variations/01-shortest-paths-and-the-fastest-slide">Shortest paths and the fastest slide</a></li><li><a href="playground/#lesson/variations/02-hanging-chains-and-soap-films">Hanging chains and soap films</a></li><li><a href="playground/#lesson/variations/03-the-principle-of-least-action">The principle of least action</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/group-theory/01-symmetry">Group theory</a></h3>
-        <p>Eleven lessons: symmetry, cyclic groups, permutations and Lagrange&#x27;s theorem, groups as objects, rings and finite fields, Galois theory and quaternions, counting with symmetry, polynomials over finite fields, ruler and compass, error-correcting codes, and matrix groups with SU(3) and the quark model.</p>
-        <ol><li><a href="playground/#lesson/group-theory/01-symmetry">Symmetry</a></li><li><a href="playground/#lesson/group-theory/02-cyclic-groups">Cyclic groups</a></li><li><a href="playground/#lesson/group-theory/03-permutations-and-lagrange">Permutations and Lagrange&#x27;s theorem</a></li><li><a href="playground/#lesson/group-theory/04-groups-as-objects">Groups as objects</a></li><li><a href="playground/#lesson/group-theory/05-rings-and-fields">Rings and fields</a></li><li><a href="playground/#lesson/group-theory/06-galois-and-symmetry">Galois and symmetry</a></li><li><a href="playground/#lesson/group-theory/07-group-actions-and-counting">Group actions and counting</a></li><li><a href="playground/#lesson/group-theory/08-polynomials-over-fields">Polynomials over fields</a></li><li><a href="playground/#lesson/group-theory/09-ruler-and-compass">Ruler and compass</a></li><li><a href="playground/#lesson/group-theory/10-error-correcting-codes">Error-correcting codes</a></li><li><a href="playground/#lesson/group-theory/11-matrix-groups-and-su3">Matrix groups and SU(3)</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/chaos/01-chaos">Chaos and fractals</a></h3>
-        <p>The logistic map, bifurcations, the Lorenz butterfly, the Mandelbrot set and Julia sets.</p>
-        <ol><li><a href="playground/#lesson/chaos/01-chaos">Chaos</a></li><li><a href="playground/#lesson/chaos/02-fractals">Fractals</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/mechanics/01-motion-and-newtons-laws">Mechanics</a></h3>
-        <p>Seven lessons for a first physics course: Newton&#x27;s laws with units and air drag, energy and rockets, rotation and the spinning top, orbits and the three-body problem, Lagrangian and Hamiltonian mechanics with the double pendulum, and rotating frames with Foucault&#x27;s pendulum.</p>
-        <ol><li><a href="playground/#lesson/mechanics/01-motion-and-newtons-laws">Motion and Newton&#x27;s laws</a></li><li><a href="playground/#lesson/mechanics/02-energy-and-momentum">Energy and momentum</a></li><li><a href="playground/#lesson/mechanics/03-rotation">Rotation</a></li><li><a href="playground/#lesson/mechanics/04-gravity-and-orbits">Gravity and orbits</a></li><li><a href="playground/#lesson/mechanics/05-lagrangian-mechanics">Lagrangian mechanics</a></li><li><a href="playground/#lesson/mechanics/06-hamiltonian-mechanics">Hamiltonian mechanics and phase space</a></li><li><a href="playground/#lesson/mechanics/07-rigid-bodies-and-frames">Rigid bodies and non-inertial frames</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/waves/01-harmonic-oscillator">Oscillations and waves</a></h3>
-        <p>Seven lessons: the harmonic oscillator and resonance, coupled oscillators and normal modes, strings and Fourier series, sound and the Fourier transform, dispersion and wave packets, interference and diffraction of light, and geometric optics with the rainbow.</p>
-        <ol><li><a href="playground/#lesson/waves/01-harmonic-oscillator">The harmonic oscillator</a></li><li><a href="playground/#lesson/waves/02-coupled-oscillators">Coupled oscillators</a></li><li><a href="playground/#lesson/waves/03-wave-equation">The wave equation</a></li><li><a href="playground/#lesson/waves/04-sound-and-fourier">Sound and the Fourier transform</a></li><li><a href="playground/#lesson/waves/05-dispersion">Dispersion</a></li><li><a href="playground/#lesson/waves/06-light-as-a-wave">Light as a wave</a></li><li><a href="playground/#lesson/waves/07-geometric-optics">Geometric optics</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/papers/01-quantum-gravity-null-cone">Reading research papers</a></h3>
-        <p>Recent papers built from the ground up: quantum gravity from the null cone (arXiv:2611.34924), from black hole entropy to causal diamonds, focusing and the clock states.</p>
-        <ol><li><a href="playground/#lesson/papers/01-quantum-gravity-null-cone">Reading a paper: quantum gravity from the null cone</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/discovery/01-kepler">Discovering physical laws</a></h3>
-        <p>Four lessons that find Kepler&#x27;s and Newton&#x27;s laws in planet data, then the term Einstein added for Mercury.</p>
-        <ol><li><a href="playground/#lesson/discovery/01-kepler">Kepler&#x27;s third law from planet data</a></li><li><a href="playground/#lesson/discovery/02-newton">From Kepler to Newton</a></li><li><a href="playground/#lesson/discovery/03-mercury">Mercury doesn&#x27;t fit</a></li><li><a href="playground/#lesson/discovery/04-precession">Deriving the precession</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/differential-geometry/01-curves">Differential geometry</a></h3>
-        <p>Seven lessons from curves to the Riemann tensor, drawn in interactive 3D.</p>
-        <ol><li><a href="playground/#lesson/differential-geometry/01-curves">Curves</a></li><li><a href="playground/#lesson/differential-geometry/02-metrics">Metrics and coordinates</a></li><li><a href="playground/#lesson/differential-geometry/03-surfaces">Surfaces</a></li><li><a href="playground/#lesson/differential-geometry/04-gaussian-curvature">Gaussian curvature</a></li><li><a href="playground/#lesson/differential-geometry/05-parallel-transport">Christoffel symbols and parallel transport</a></li><li><a href="playground/#lesson/differential-geometry/06-geodesics">Geodesics</a></li><li><a href="playground/#lesson/differential-geometry/07-riemann-tensor">The Riemann tensor</a></li></ol>
-      </div>
-      <div class="card">
-        <h3><a href="playground/#lesson/general-relativity/01-spacetime">General relativity</a></h3>
-        <p>For the adventurous, after differential geometry: nine lessons from flat spacetime to black holes, gravitational waves and the age of the universe.</p>
-        <ol><li><a href="playground/#lesson/general-relativity/01-spacetime">Spacetime and special relativity</a></li><li><a href="playground/#lesson/general-relativity/02-equivalence-principle">The equivalence principle</a></li><li><a href="playground/#lesson/general-relativity/03-einstein-equations">Einstein&#x27;s equations</a></li><li><a href="playground/#lesson/general-relativity/04-black-holes">Black holes</a></li><li><a href="playground/#lesson/general-relativity/05-orbits">Orbits and the precession of Mercury</a></li><li><a href="playground/#lesson/general-relativity/06-light">Light bending and black hole shadows</a></li><li><a href="playground/#lesson/general-relativity/07-clocks-and-gps">Clocks, redshift and GPS</a></li><li><a href="playground/#lesson/general-relativity/08-gravitational-waves">Gravitational waves</a></li><li><a href="playground/#lesson/general-relativity/09-cosmology">Cosmology</a></li></ol>
-      </div>
-      <!-- paths:end -->
+    <div class="exact">
+      <div class="sheet" id="round" aria-label="Integrate, then check by differentiating"></div>
+      <div class="facts" id="facts"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="install">
-    <h2>Two ways to use it online, two to install</h2>
-    <div class="grid">
-      <a class="card" href="playground/"><h3>Playground</h3><p>A light REPL with lessons. Works well on a phone.</p></a>
-      <a class="card" href="lab/lab/index.html"><h3>JupyterLite</h3><p>Full JupyterLab in the browser with the Galileo kernel. Your notebooks are saved in the browser.</p></a>
-      <div class="card"><h3>Docker</h3><p>JupyterLab with the Galileo kernel.</p><pre>docker run -p 8888:8888 cascala/igalileo</pre></div>
-      <div class="card"><h3>From source</h3><p>The command-line REPL.</p><pre>cargo install --git \
-  https://github.com/cascala/galileo</pre></div>
+<section class="band">
+  <div class="wrap">
+    <div class="night"><svg viewBox="0 0 120 14" data-night="1" aria-hidden="true"></svg>EXPLAINED</div>
+    <div class="explain">
+      <div>
+        <h2>Explains itself, <em>as much as you like.</em></h2>
+        <p class="lead" style="margin-top:14px">One setting decides how much Galileo says next to each answer. The answer itself never changes, so a lesson, a homework check and a script all get the same result.</p>
+        <div class="seg" role="group" aria-label="Explanation level">
+          <button type="button" data-lvl="off" aria-pressed="false">off</button>
+          <button type="button" data-lvl="brief" aria-pressed="false">brief</button>
+          <button type="button" data-lvl="teach" aria-pressed="true">teach</button>
+        </div>
+        <p class="lvl-desc" id="lvl-desc"></p>
+      </div>
+      <div class="reader" id="reader"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <footer>
-    <a href="reference/">Language reference</a> · <a href="reference/commands.html">All commands</a> · <a href="embed/">Galileo in your own page</a><br>
-    Galileo is made by Joris Esch. <a href="https://github.com/cascala/galileo/blob/master/CITATION.cff">How to cite it</a>.<br>
-    It is open source (Apache 2.0): <a href="https://github.com/cascala/galileo">engine</a> · <a href="https://github.com/cascala/igalileo">notebooks and this site</a> · <a href="https://github.com/cascala/galileo/tree/scala">original Scala version</a>
-  </footer>
-</div>
+<section class="band">
+  <div class="wrap">
+    <div class="night"><svg viewBox="0 0 120 14" data-night="2" aria-hidden="true"></svg>FOR ASSISTANTS</div>
+    <div class="ai">
+      <div>
+        <h2>The math engine <em>your AI assistant</em> can call.</h2>
+        <p class="lead" style="margin-top:14px">Language models are good at reading a problem and poor at long exact arithmetic. Galileo takes the arithmetic. Your assistant writes a line of Galileo, gets back an exact answer, and can show you the line it ran.</p>
+        <ul>
+          <li><span class="tick">1</span><span><b>Exact by default.</b> Fractions, roots, symbols and huge integers come back whole, as text the assistant can reuse.</span></li>
+          <li><span class="tick">2</span><span><b>Nothing hidden.</b> Every call is one line of Galileo, so you can paste it into the console above and get the same result.</span></li>
+          <li><span class="tick">3</span><span><b>Sandboxed.</b> Each session runs with a time limit and a memory limit, and only sees the folder you give it.</span></li>
+        </ul>
+        <div class="setup">
+          <div class="eyebrow">Add it to Claude Code</div>
+          <pre>claude mcp add galileo -- docker run -i --rm cascala/galileo mcp</pre>
+        </div>
+      </div>
+      <div class="chat" aria-label="Example conversation">
+        <div class="label">Example conversation</div>
+        <div class="bubble you">Is 2^64 + 1 prime?</div>
+        <div class="tool">
+          <div class="th"><b>galileo</b> execute</div>
+          <pre>factor(2^64 + 1)</pre>
+          <pre class="res" id="tool-res">[        274177, 1;
+ 67280421310721, 1]</pre>
+        </div>
+        <div class="bubble bot">No. 2^64 + 1 = 18446744073709551617 = 274177 × 67280421310721, and both factors are prime.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="night"><svg viewBox="0 0 120 14" data-night="3" aria-hidden="true"></svg>WHEREVER YOU WORK</div>
+    <div class="sec-head">
+      <h2>One engine, <em>four doors.</em></h2>
+      <p class="lead">The same Galileo, a 2 MB download, runs in a browser tab, a notebook, a page you write yourself, or a terminal. Nothing to sign up for.</p>
+    </div>
+    <div class="places">
+      <a class="place" href="playground/">
+        <div class="eyebrow">Browser</div>
+        <h3>Playground</h3>
+        <p>A console with plots, 3D surfaces and every lesson. Works on a phone or tablet too.</p>
+        <span class="go">Open it →</span>
+      </a>
+      <a class="place" href="lab/lab/index.html">
+        <div class="eyebrow">Notebooks</div>
+        <h3>JupyterLab</h3>
+        <p>Full notebooks in the browser, or the Galileo kernel in your own Jupyter or JupyterHub.</p>
+        <span class="go">Start a notebook →</span>
+      </a>
+      <a class="place" href="embed/">
+        <div class="eyebrow">Your web page</div>
+        <h3>Live blocks</h3>
+        <p>One script tag turns math on your page into blocks readers can edit and run.</p>
+        <pre>&lt;script src="…/galileo.js"&gt;&lt;/script&gt;
+&lt;pre class="galileo"&gt;
+solve(x^2 - 2, x)
+&lt;/pre&gt;</pre>
+      </a>
+      <a class="place" href="https://github.com/cascala/galileo#readme">
+        <div class="eyebrow">Terminal</div>
+        <h3>Command line</h3>
+        <p>An interactive prompt, scripts in <code>.gg</code> files, and the assistant server.</p>
+        <pre>docker run -it --rm cascala/galileo</pre>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="teach">
+      <div>
+        <div class="eyebrow">For teachers</div>
+        <h2 style="margin-top:14px">Put live math <em>in your own handouts.</em></h2>
+        <p class="lead">Write a course page the way you always do, and mark the math your students should try. Each block becomes a small Galileo they can edit and run, in any browser, with nothing to install and no accounts.</p>
+        <div class="cta">
+          <a class="btn primary" href="embed/">See how it works</a>
+          <a class="btn" href="embed/example.html">Open an example page</a>
+        </div>
+      </div>
+      <pre><span class="c">&lt;!-- once per page --&gt;</span>
+&lt;script src="https://cascala.github.io/igalileo/embed/galileo.js"&gt;&lt;/script&gt;
+
+<span class="c">&lt;!-- wherever students should try something --&gt;</span>
+&lt;pre class="galileo"&gt;
+f = x^3 - 3*x
+solve(d(f, x) == 0, x)
+plot(f, x, -2.5, 2.5)
+&lt;/pre&gt;</pre>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lessons">
+  <div class="wrap">
+    <div class="night"><svg viewBox="0 0 120 14" data-night="4" aria-hidden="true"></svg>LESSONS</div>
+    <div class="sec-head">
+      <h2><span id="n-paths">19</span> paths, <span id="n-lessons">117</span> lessons, <em>one sky.</em></h2>
+      <p class="lead">Each constellation is a path and each star a lesson you read, change and run. Foundations, the bright one top left, needs only school math. Tap any constellation to see where it goes.</p>
+    </div>
+    <div class="chart">
+      <div class="atlas" id="atlas" role="group" aria-label="Learning paths"></div>
+      <div class="card" id="pathcard" aria-live="polite"></div>
+    </div>
+    <!-- paths:start -->
+    <script type="application/json" id="paths">[{"id":"foundations","title":"Foundations","blurb":"Ten lessons: how Galileo works out answers, then arithmetic to calculus, differential equations and conic sections. Start here.","lessons":[["Simplify and eval","foundations/01-simplify-and-eval"],["Numbers and arithmetic","foundations/02-numbers"],["Algebra","foundations/03-algebra"],["Functions and graphs","foundations/04-functions-and-graphs"],["Polynomials","foundations/05-polynomials"],["Trigonometry","foundations/06-trigonometry"],["Complex numbers","foundations/07-complex-numbers"],["Calculus","foundations/08-calculus"],["Differential equations","foundations/09-differential-equations"],["Geometry and conic sections","foundations/10-geometry-and-conics"]]},{"id":"linear-algebra","title":"Linear algebra","blurb":"Nine lessons for a first course: vectors and matrices, elimination and LU, vector spaces, determinants, least squares and QR, eigenvalues, symmetric matrices and Cholesky, the SVD, and the matrix exponential with the Jordan form.","lessons":[["Vectors and matrices","linear-algebra/01-vectors-and-matrices"],["Linear systems and elimination","linear-algebra/02-linear-systems"],["Vector spaces, bases and dimension","linear-algebra/03-vector-spaces"],["Determinants","linear-algebra/04-determinants"],["Orthogonality, projections and least squares","linear-algebra/05-orthogonality"],["Eigenvalues and eigenvectors","linear-algebra/06-eigenvalues"],["Symmetric matrices and positive definiteness","linear-algebra/07-symmetric-matrices"],["The singular value decomposition","linear-algebra/08-svd"],["Linear differential equations, the matrix exponential and the Jordan form","linear-algebra/09-jordan-and-matrix-exponential"]]},{"id":"differential-equations","title":"Differential equations","blurb":"Eight lessons for a first course: slope fields and separable equations, linear equations, oscillations and resonance, Laplace transforms with switches and hammer blows, the phase plane, series solutions, Fourier series, and the heat and wave equations.","lessons":[["First-order equations, slope fields and equilibria","differential-equations/01-first-order-equations"],["Linear first-order equations","differential-equations/02-linear-first-order"],["Second-order equations, oscillations and resonance","differential-equations/03-second-order"],["Laplace transforms, switches and hammer blows","differential-equations/04-laplace-transforms"],["Systems and the phase plane","differential-equations/05-systems-and-phase-plane"],["Series solutions","differential-equations/06-series-solutions"],["Fourier series","differential-equations/07-fourier-series"],["Heat, waves and potentials","differential-equations/08-partial-differential-equations"]]},{"id":"statistics","title":"Probability and statistics","blurb":"Eight lessons for a first course: describing data, probability by counting and simulation, discrete and continuous distributions, the central limit theorem, confidence intervals, hypothesis tests, and regression.","lessons":[["Describing data","statistics/01-describing-data"],["Probability and simulation","statistics/02-probability-and-simulation"],["Discrete distributions","statistics/03-discrete-distributions"],["Continuous distributions","statistics/04-continuous-distributions"],["Sampling and the central limit theorem","statistics/05-sampling-and-clt"],["Estimation and confidence intervals","statistics/06-estimation-and-confidence"],["Hypothesis tests","statistics/07-hypothesis-tests"],["Regression and correlation","statistics/08-regression-and-correlation"]]},{"id":"multivariable","title":"Multivariable calculus","blurb":"Seven lessons for Calculus III: contour maps, gradients, optimization and Lagrange multipliers, multiple integrals and the bell curve, vector fields, and the theorems of Green, Stokes and Gauss.","lessons":[["Functions of two variables","multivariable/01-functions-of-two-variables"],["Partial derivatives and the gradient","multivariable/02-partial-derivatives-and-gradient"],["Optimization","multivariable/03-optimization"],["Lagrange multipliers","multivariable/04-lagrange-multipliers"],["Multiple integrals and the bell curve","multivariable/05-multiple-integrals"],["Vector fields and line integrals","multivariable/06-vector-fields-and-line-integrals"],["Green, Stokes and Gauss","multivariable/07-the-big-theorems"]]},{"id":"complex-analysis","title":"Complex analysis","blurb":"Eight lessons for a first course: pictures of complex functions, analytic functions, contour integrals, Cauchy's theorem, Taylor and Laurent series, residues, real integrals by residues, and conformal maps with the flow around a wing.","lessons":[["Complex functions and how to picture them","complex-analysis/01-complex-functions"],["Analytic functions and the Cauchy–Riemann equations","complex-analysis/02-analytic-functions"],["Contour integrals","complex-analysis/03-contour-integrals"],["Cauchy's theorem and the integral formula","complex-analysis/04-cauchy"],["Taylor and Laurent series","complex-analysis/05-taylor-and-laurent"],["The residue theorem","complex-analysis/06-residues"],["Real integrals by residues","complex-analysis/07-real-integrals"],["Conformal maps and the flow around a wing","complex-analysis/08-conformal-maps"]]},{"id":"number-theory","title":"Number theory","blurb":"Primes, factoring large numbers, algebraic factoring and hunting for identities, modular arithmetic, the cryptography built on them, a lab that searches for new factoring algorithms, and the number field sieve.","lessons":[["Divisibility and primes","number-theory/01-divisibility-and-primes"],["Prime factoring","number-theory/02-prime-factoring"],["Algebraic factoring","number-theory/03-algebraic-factoring"],["Modular arithmetic","number-theory/04-modular-arithmetic"],["Cryptography","number-theory/05-cryptography"],["The factoring lab","number-theory/06-factoring-lab"],["The number field sieve","number-theory/07-number-field-sieve"]]},{"id":"graphs","title":"Graphs and networks","blurb":"Three lessons: Euler's bridges and tours, shortest routes, spanning trees, flows and matchings, then scheduling by coloring, PageRank, the rise of the Medici and random graphs.","lessons":[["Graphs, degrees and tours","graphs/01-graphs-and-tours"],["Shortest paths, trees, flows and matchings","graphs/02-paths-trees-and-flows"],["Colorings, orderings and real networks","graphs/03-colorings-orderings-and-networks"]]},{"id":"random-processes","title":"Random processes","blurb":"Three lessons: Markov chains and the gambler's ruin, random walks and Brownian motion, then noisy differential equations, option prices and the phase transition of a magnet.","lessons":[["Markov chains","random-processes/01-markov-chains"],["Random walks, Brownian motion and arrivals","random-processes/02-random-walks-and-brownian-motion"],["Stochastic differential equations, options and magnets","random-processes/03-sdes-options-and-magnets"]]},{"id":"pde","title":"Partial differential equations","blurb":"Three lessons: how a rod cools and why simulations can explode, waves on a guitar string and its overtones, then steady temperatures, soap films and membranes.","lessons":[["The heat equation","pde/01-the-heat-equation"],["Waves on a string","pde/02-waves-on-a-string"],["Laplace and Poisson","pde/03-laplace-and-poisson"]]},{"id":"variations","title":"Calculus of variations","blurb":"Three lessons: the fastest slide and the cycloid, hanging chains and soap films, and the principle of least action from Newton's law to the chaotic double pendulum.","lessons":[["Shortest paths and the fastest slide","variations/01-shortest-paths-and-the-fastest-slide"],["Hanging chains and soap films","variations/02-hanging-chains-and-soap-films"],["The principle of least action","variations/03-the-principle-of-least-action"]]},{"id":"group-theory","title":"Group theory","blurb":"Eleven lessons: symmetry, cyclic groups, permutations and Lagrange's theorem, groups as objects, rings and finite fields, Galois theory and quaternions, counting with symmetry, polynomials over finite fields, ruler and compass, error-correcting codes, and matrix groups with SU(3) and the quark model.","lessons":[["Symmetry","group-theory/01-symmetry"],["Cyclic groups","group-theory/02-cyclic-groups"],["Permutations and Lagrange's theorem","group-theory/03-permutations-and-lagrange"],["Groups as objects","group-theory/04-groups-as-objects"],["Rings and fields","group-theory/05-rings-and-fields"],["Galois and symmetry","group-theory/06-galois-and-symmetry"],["Group actions and counting","group-theory/07-group-actions-and-counting"],["Polynomials over fields","group-theory/08-polynomials-over-fields"],["Ruler and compass","group-theory/09-ruler-and-compass"],["Error-correcting codes","group-theory/10-error-correcting-codes"],["Matrix groups and SU(3)","group-theory/11-matrix-groups-and-su3"]]},{"id":"chaos","title":"Chaos and fractals","blurb":"The logistic map, bifurcations, the Lorenz butterfly, the Mandelbrot set and Julia sets.","lessons":[["Chaos","chaos/01-chaos"],["Fractals","chaos/02-fractals"]]},{"id":"mechanics","title":"Mechanics","blurb":"Seven lessons for a first physics course: Newton's laws with units and air drag, energy and rockets, rotation and the spinning top, orbits and the three-body problem, Lagrangian and Hamiltonian mechanics with the double pendulum, and rotating frames with Foucault's pendulum.","lessons":[["Motion and Newton's laws","mechanics/01-motion-and-newtons-laws"],["Energy and momentum","mechanics/02-energy-and-momentum"],["Rotation","mechanics/03-rotation"],["Gravity and orbits","mechanics/04-gravity-and-orbits"],["Lagrangian mechanics","mechanics/05-lagrangian-mechanics"],["Hamiltonian mechanics and phase space","mechanics/06-hamiltonian-mechanics"],["Rigid bodies and non-inertial frames","mechanics/07-rigid-bodies-and-frames"]]},{"id":"waves","title":"Oscillations and waves","blurb":"Seven lessons: the harmonic oscillator and resonance, coupled oscillators and normal modes, strings and Fourier series, sound and the Fourier transform, dispersion and wave packets, interference and diffraction of light, and geometric optics with the rainbow.","lessons":[["The harmonic oscillator","waves/01-harmonic-oscillator"],["Coupled oscillators","waves/02-coupled-oscillators"],["The wave equation","waves/03-wave-equation"],["Sound and the Fourier transform","waves/04-sound-and-fourier"],["Dispersion","waves/05-dispersion"],["Light as a wave","waves/06-light-as-a-wave"],["Geometric optics","waves/07-geometric-optics"]]},{"id":"papers","title":"Reading research papers","blurb":"Recent papers built from the ground up: quantum gravity from the null cone (arXiv:2611.34924), from black hole entropy to causal diamonds, focusing and the clock states.","lessons":[["Reading a paper: quantum gravity from the null cone","papers/01-quantum-gravity-null-cone"]]},{"id":"discovery","title":"Discovering physical laws","blurb":"Four lessons that find Kepler's and Newton's laws in planet data, then the term Einstein added for Mercury.","lessons":[["Kepler's third law from planet data","discovery/01-kepler"],["From Kepler to Newton","discovery/02-newton"],["Mercury doesn't fit","discovery/03-mercury"],["Deriving the precession","discovery/04-precession"]]},{"id":"differential-geometry","title":"Differential geometry","blurb":"Seven lessons from curves to the Riemann tensor, drawn in interactive 3D.","lessons":[["Curves","differential-geometry/01-curves"],["Metrics and coordinates","differential-geometry/02-metrics"],["Surfaces","differential-geometry/03-surfaces"],["Gaussian curvature","differential-geometry/04-gaussian-curvature"],["Christoffel symbols and parallel transport","differential-geometry/05-parallel-transport"],["Geodesics","differential-geometry/06-geodesics"],["The Riemann tensor","differential-geometry/07-riemann-tensor"]]},{"id":"general-relativity","title":"General relativity","blurb":"For the adventurous, after differential geometry: nine lessons from flat spacetime to black holes, gravitational waves and the age of the universe.","lessons":[["Spacetime and special relativity","general-relativity/01-spacetime"],["The equivalence principle","general-relativity/02-equivalence-principle"],["Einstein's equations","general-relativity/03-einstein-equations"],["Black holes","general-relativity/04-black-holes"],["Orbits and the precession of Mercury","general-relativity/05-orbits"],["Light bending and black hole shadows","general-relativity/06-light"],["Clocks, redshift and GPS","general-relativity/07-clocks-and-gps"],["Gravitational waves","general-relativity/08-gravitational-waves"],["Cosmology","general-relativity/09-cosmology"]]}]</script>
+    <details class="alllessons"><summary>All lessons as a list</summary>
+      <div class="cols"><div><b>Foundations</b><a href="playground/#lesson/foundations/01-simplify-and-eval">Simplify and eval</a><a href="playground/#lesson/foundations/02-numbers">Numbers and arithmetic</a><a href="playground/#lesson/foundations/03-algebra">Algebra</a><a href="playground/#lesson/foundations/04-functions-and-graphs">Functions and graphs</a><a href="playground/#lesson/foundations/05-polynomials">Polynomials</a><a href="playground/#lesson/foundations/06-trigonometry">Trigonometry</a><a href="playground/#lesson/foundations/07-complex-numbers">Complex numbers</a><a href="playground/#lesson/foundations/08-calculus">Calculus</a><a href="playground/#lesson/foundations/09-differential-equations">Differential equations</a><a href="playground/#lesson/foundations/10-geometry-and-conics">Geometry and conic sections</a></div><div><b>Linear algebra</b><a href="playground/#lesson/linear-algebra/01-vectors-and-matrices">Vectors and matrices</a><a href="playground/#lesson/linear-algebra/02-linear-systems">Linear systems and elimination</a><a href="playground/#lesson/linear-algebra/03-vector-spaces">Vector spaces, bases and dimension</a><a href="playground/#lesson/linear-algebra/04-determinants">Determinants</a><a href="playground/#lesson/linear-algebra/05-orthogonality">Orthogonality, projections and least squares</a><a href="playground/#lesson/linear-algebra/06-eigenvalues">Eigenvalues and eigenvectors</a><a href="playground/#lesson/linear-algebra/07-symmetric-matrices">Symmetric matrices and positive definiteness</a><a href="playground/#lesson/linear-algebra/08-svd">The singular value decomposition</a><a href="playground/#lesson/linear-algebra/09-jordan-and-matrix-exponential">Linear differential equations, the matrix exponential and the Jordan form</a></div><div><b>Differential equations</b><a href="playground/#lesson/differential-equations/01-first-order-equations">First-order equations, slope fields and equilibria</a><a href="playground/#lesson/differential-equations/02-linear-first-order">Linear first-order equations</a><a href="playground/#lesson/differential-equations/03-second-order">Second-order equations, oscillations and resonance</a><a href="playground/#lesson/differential-equations/04-laplace-transforms">Laplace transforms, switches and hammer blows</a><a href="playground/#lesson/differential-equations/05-systems-and-phase-plane">Systems and the phase plane</a><a href="playground/#lesson/differential-equations/06-series-solutions">Series solutions</a><a href="playground/#lesson/differential-equations/07-fourier-series">Fourier series</a><a href="playground/#lesson/differential-equations/08-partial-differential-equations">Heat, waves and potentials</a></div><div><b>Probability and statistics</b><a href="playground/#lesson/statistics/01-describing-data">Describing data</a><a href="playground/#lesson/statistics/02-probability-and-simulation">Probability and simulation</a><a href="playground/#lesson/statistics/03-discrete-distributions">Discrete distributions</a><a href="playground/#lesson/statistics/04-continuous-distributions">Continuous distributions</a><a href="playground/#lesson/statistics/05-sampling-and-clt">Sampling and the central limit theorem</a><a href="playground/#lesson/statistics/06-estimation-and-confidence">Estimation and confidence intervals</a><a href="playground/#lesson/statistics/07-hypothesis-tests">Hypothesis tests</a><a href="playground/#lesson/statistics/08-regression-and-correlation">Regression and correlation</a></div><div><b>Multivariable calculus</b><a href="playground/#lesson/multivariable/01-functions-of-two-variables">Functions of two variables</a><a href="playground/#lesson/multivariable/02-partial-derivatives-and-gradient">Partial derivatives and the gradient</a><a href="playground/#lesson/multivariable/03-optimization">Optimization</a><a href="playground/#lesson/multivariable/04-lagrange-multipliers">Lagrange multipliers</a><a href="playground/#lesson/multivariable/05-multiple-integrals">Multiple integrals and the bell curve</a><a href="playground/#lesson/multivariable/06-vector-fields-and-line-integrals">Vector fields and line integrals</a><a href="playground/#lesson/multivariable/07-the-big-theorems">Green, Stokes and Gauss</a></div><div><b>Complex analysis</b><a href="playground/#lesson/complex-analysis/01-complex-functions">Complex functions and how to picture them</a><a href="playground/#lesson/complex-analysis/02-analytic-functions">Analytic functions and the Cauchy–Riemann equations</a><a href="playground/#lesson/complex-analysis/03-contour-integrals">Contour integrals</a><a href="playground/#lesson/complex-analysis/04-cauchy">Cauchy&#x27;s theorem and the integral formula</a><a href="playground/#lesson/complex-analysis/05-taylor-and-laurent">Taylor and Laurent series</a><a href="playground/#lesson/complex-analysis/06-residues">The residue theorem</a><a href="playground/#lesson/complex-analysis/07-real-integrals">Real integrals by residues</a><a href="playground/#lesson/complex-analysis/08-conformal-maps">Conformal maps and the flow around a wing</a></div><div><b>Number theory</b><a href="playground/#lesson/number-theory/01-divisibility-and-primes">Divisibility and primes</a><a href="playground/#lesson/number-theory/02-prime-factoring">Prime factoring</a><a href="playground/#lesson/number-theory/03-algebraic-factoring">Algebraic factoring</a><a href="playground/#lesson/number-theory/04-modular-arithmetic">Modular arithmetic</a><a href="playground/#lesson/number-theory/05-cryptography">Cryptography</a><a href="playground/#lesson/number-theory/06-factoring-lab">The factoring lab</a><a href="playground/#lesson/number-theory/07-number-field-sieve">The number field sieve</a></div><div><b>Graphs and networks</b><a href="playground/#lesson/graphs/01-graphs-and-tours">Graphs, degrees and tours</a><a href="playground/#lesson/graphs/02-paths-trees-and-flows">Shortest paths, trees, flows and matchings</a><a href="playground/#lesson/graphs/03-colorings-orderings-and-networks">Colorings, orderings and real networks</a></div><div><b>Random processes</b><a href="playground/#lesson/random-processes/01-markov-chains">Markov chains</a><a href="playground/#lesson/random-processes/02-random-walks-and-brownian-motion">Random walks, Brownian motion and arrivals</a><a href="playground/#lesson/random-processes/03-sdes-options-and-magnets">Stochastic differential equations, options and magnets</a></div><div><b>Partial differential equations</b><a href="playground/#lesson/pde/01-the-heat-equation">The heat equation</a><a href="playground/#lesson/pde/02-waves-on-a-string">Waves on a string</a><a href="playground/#lesson/pde/03-laplace-and-poisson">Laplace and Poisson</a></div><div><b>Calculus of variations</b><a href="playground/#lesson/variations/01-shortest-paths-and-the-fastest-slide">Shortest paths and the fastest slide</a><a href="playground/#lesson/variations/02-hanging-chains-and-soap-films">Hanging chains and soap films</a><a href="playground/#lesson/variations/03-the-principle-of-least-action">The principle of least action</a></div><div><b>Group theory</b><a href="playground/#lesson/group-theory/01-symmetry">Symmetry</a><a href="playground/#lesson/group-theory/02-cyclic-groups">Cyclic groups</a><a href="playground/#lesson/group-theory/03-permutations-and-lagrange">Permutations and Lagrange&#x27;s theorem</a><a href="playground/#lesson/group-theory/04-groups-as-objects">Groups as objects</a><a href="playground/#lesson/group-theory/05-rings-and-fields">Rings and fields</a><a href="playground/#lesson/group-theory/06-galois-and-symmetry">Galois and symmetry</a><a href="playground/#lesson/group-theory/07-group-actions-and-counting">Group actions and counting</a><a href="playground/#lesson/group-theory/08-polynomials-over-fields">Polynomials over fields</a><a href="playground/#lesson/group-theory/09-ruler-and-compass">Ruler and compass</a><a href="playground/#lesson/group-theory/10-error-correcting-codes">Error-correcting codes</a><a href="playground/#lesson/group-theory/11-matrix-groups-and-su3">Matrix groups and SU(3)</a></div><div><b>Chaos and fractals</b><a href="playground/#lesson/chaos/01-chaos">Chaos</a><a href="playground/#lesson/chaos/02-fractals">Fractals</a></div><div><b>Mechanics</b><a href="playground/#lesson/mechanics/01-motion-and-newtons-laws">Motion and Newton&#x27;s laws</a><a href="playground/#lesson/mechanics/02-energy-and-momentum">Energy and momentum</a><a href="playground/#lesson/mechanics/03-rotation">Rotation</a><a href="playground/#lesson/mechanics/04-gravity-and-orbits">Gravity and orbits</a><a href="playground/#lesson/mechanics/05-lagrangian-mechanics">Lagrangian mechanics</a><a href="playground/#lesson/mechanics/06-hamiltonian-mechanics">Hamiltonian mechanics and phase space</a><a href="playground/#lesson/mechanics/07-rigid-bodies-and-frames">Rigid bodies and non-inertial frames</a></div><div><b>Oscillations and waves</b><a href="playground/#lesson/waves/01-harmonic-oscillator">The harmonic oscillator</a><a href="playground/#lesson/waves/02-coupled-oscillators">Coupled oscillators</a><a href="playground/#lesson/waves/03-wave-equation">The wave equation</a><a href="playground/#lesson/waves/04-sound-and-fourier">Sound and the Fourier transform</a><a href="playground/#lesson/waves/05-dispersion">Dispersion</a><a href="playground/#lesson/waves/06-light-as-a-wave">Light as a wave</a><a href="playground/#lesson/waves/07-geometric-optics">Geometric optics</a></div><div><b>Reading research papers</b><a href="playground/#lesson/papers/01-quantum-gravity-null-cone">Reading a paper: quantum gravity from the null cone</a></div><div><b>Discovering physical laws</b><a href="playground/#lesson/discovery/01-kepler">Kepler&#x27;s third law from planet data</a><a href="playground/#lesson/discovery/02-newton">From Kepler to Newton</a><a href="playground/#lesson/discovery/03-mercury">Mercury doesn&#x27;t fit</a><a href="playground/#lesson/discovery/04-precession">Deriving the precession</a></div><div><b>Differential geometry</b><a href="playground/#lesson/differential-geometry/01-curves">Curves</a><a href="playground/#lesson/differential-geometry/02-metrics">Metrics and coordinates</a><a href="playground/#lesson/differential-geometry/03-surfaces">Surfaces</a><a href="playground/#lesson/differential-geometry/04-gaussian-curvature">Gaussian curvature</a><a href="playground/#lesson/differential-geometry/05-parallel-transport">Christoffel symbols and parallel transport</a><a href="playground/#lesson/differential-geometry/06-geodesics">Geodesics</a><a href="playground/#lesson/differential-geometry/07-riemann-tensor">The Riemann tensor</a></div><div><b>General relativity</b><a href="playground/#lesson/general-relativity/01-spacetime">Spacetime and special relativity</a><a href="playground/#lesson/general-relativity/02-equivalence-principle">The equivalence principle</a><a href="playground/#lesson/general-relativity/03-einstein-equations">Einstein&#x27;s equations</a><a href="playground/#lesson/general-relativity/04-black-holes">Black holes</a><a href="playground/#lesson/general-relativity/05-orbits">Orbits and the precession of Mercury</a><a href="playground/#lesson/general-relativity/06-light">Light bending and black hole shadows</a><a href="playground/#lesson/general-relativity/07-clocks-and-gps">Clocks, redshift and GPS</a><a href="playground/#lesson/general-relativity/08-gravitational-waves">Gravitational waves</a><a href="playground/#lesson/general-relativity/09-cosmology">Cosmology</a></div></div>
+    </details>
+    <!-- paths:end -->
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap closing">
+    <h2>Bring a problem. <em>Leave with the exact answer.</em></h2>
+    <div class="cta">
+      <a class="btn primary" href="playground/">Open the playground</a>
+      <a class="btn" href="playground/#lesson/foundations/01-simplify-and-eval">Start Foundations 1</a>
+      <a class="btn" href="https://github.com/cascala/galileo">Source on GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Galileo is made by Joris Esch.</span>
+    <span>Free and open source, Apache 2.0.</span>
+    <a href="reference/">Language reference</a>
+    <a href="reference/commands.html">All commands</a>
+    <a href="embed/">Galileo in your own page</a>
+    <a href="https://github.com/cascala/galileo/blob/master/CITATION.cff">How to cite it</a>
+    <a href="https://github.com/cascala/galileo">Engine source</a>
+    <a href="https://github.com/cascala/igalileo">Notebooks and this site</a>
+    <span class="sketch"><svg viewBox="0 0 120 14" data-night="5" aria-hidden="true"></svg>In January 1610 Galileo sketched Jupiter and its moons night after night as a circle among stars. The dividers on this page borrow his notation.</span>
+  </div>
+</footer>
+
+<div id="toast" role="status" hidden></div>
+<div id="sharebox" hidden><span id="sharebox-msg"></span><input id="sharebox-url" readonly aria-label="Share link"></div>
+<script src="playground/vendor/katex/katex.min.js"></script>
+<script src="share.js"></script>
+<script src="landing/baked.js"></script>
+<script src="landing/landing.js"></script>
 </body>
 </html>

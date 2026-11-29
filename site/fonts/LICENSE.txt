@@ -1,0 +1,2 @@
+Newsreader, IBM Plex Sans and IBM Plex Mono (latin subsets), under the SIL Open Font License 1.1.
+https://openfontlicense.org
