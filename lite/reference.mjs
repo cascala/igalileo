@@ -43,14 +43,18 @@ marked.use({ renderer, gfm: true });
 
 const css = `
 :root {
-  --bg: #fbfaf7; --panel: #fff; --ink: #17202f; --muted: #5d6675; --line: #e4e1da;
-  --accent: #d9820b; --code-bg: #f3f1ec; color-scheme: light;
+  --bg: #eef1f7; --panel: #fff; --ink: #121a30; --muted: #56617a; --line: #d6dce9;
+  --accent: #a95f00; --code-bg: #f6f8fc; color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1522; --panel: #161e2e; --ink: #e8eaf0; --muted: #9aa3b5; --line: #273149;
-    --accent: #fca311; --code-bg: #1d2638; color-scheme: dark;
+    --bg: #0a1022; --panel: #111a31; --ink: #e8ebf4; --muted: #98a2bb; --line: #232f4e;
+    --accent: #f4ab3c; --code-bg: #111a31; color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1022; --panel: #111a31; --ink: #e8ebf4; --muted: #98a2bb; --line: #232f4e;
+  --accent: #f4ab3c; --code-bg: #111a31; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -66,9 +70,9 @@ h2 { font-size: 26px; margin: 36px 0 8px; padding-top: 8px; border-top: 1px soli
 h3 { font-size: 19px; margin: 26px 0 6px; }
 h1 a.anchor, h2 a.anchor, h3 a.anchor { color: inherit; text-decoration: none; }
 code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; font-size: .9em; overflow-wrap: anywhere; }
-pre { background: var(--code-bg); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
-pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+code { background: var(--code-bg); border: 1px solid var(--line); padding: .05em .35em; border-radius: 4px; font-size: .9em; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; }
 table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; font-size: 15px; }
 th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
 th { background: var(--panel); }
