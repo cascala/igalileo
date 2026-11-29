@@ -409,8 +409,15 @@
   document.addEventListener('drop', ev => {
     if (!ev.dataTransfer?.files?.length) return;
     ev.preventDefault();
-    $('files').hidden = false;
-    Files.upload([...ev.dataTransfer.files]);
+    // a session file is replayed; anything else goes to the files panel
+    (async () => {
+      const keep = [];
+      for (const f of ev.dataTransfer.files) {
+        const head = f.size < 50e6 && /\.(gg|txt)$/i.test(f.name) ? await f.slice(0, 64).text() : '';
+        if (GalileoShare.isSession(head)) await replayFile(f); else keep.push(f);
+      }
+      if (keep.length) { $('files').hidden = false; Files.upload(keep); }
+    })();
   });
   const filesReady = Files.start();
 
@@ -568,18 +575,45 @@
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => { t.hidden = true; }, 2400);
+    toast.timer = setTimeout(() => { t.hidden = true; }, Math.max(2400, msg.length * 55));
   }
-  // Share: a link that replays the whole session, in order (see ../share.js)
-  $('share').onclick = async () => {
+  // Share: a link or a file that replays the whole session, in order (see ../share.js)
+  const shareEntries = () => {
     const entries = sessionLog.length ? sessionLog : [input.value].filter(x => x.trim());
-    if (!entries.length) { toast('Run something first, then share it.'); return; }
+    if (!entries.length) toast('Run something first, then share it.');
+    return entries;
+  };
+  const shareMenu = open => { $('share-menu').hidden = !open; $('share').setAttribute('aria-expanded', String(open)); };
+  $('share').onclick = () => shareMenu($('share-menu').hidden);
+  document.addEventListener('pointerdown', ev => { if (!ev.target.closest('.share-wrap')) shareMenu(false); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') shareMenu(false); });
+  $('share-link').onclick = async () => {
+    shareMenu(false);
+    const entries = shareEntries();
+    if (!entries.length) return;
     const url = await GalileoShare.link(location.origin + location.pathname, entries);
     const n = entries.length === 1 ? 'this line' : 'all ' + entries.length + ' lines';
-    const long = url.length > GalileoShare.LONG ? ' It is a long link: some apps cut those short.' : '';
+    const long = url.length > GalileoShare.LONG ? ' It is a long link, and some apps cut those short: a file is safer.' : '';
     try { await navigator.clipboard.writeText(url); toast('Link copied: it replays ' + n + '.' + long); }
     catch { prompt('Copy this link', url); }
   };
+  $('share-file').onclick = async () => {
+    shareMenu(false);
+    const entries = shareEntries();
+    if (!entries.length) return;
+    if (await GalileoShare.save(entries) === 'saved') toast('Saved a session file. Whoever gets it drops it on this page to replay it.');
+  };
+  // replay a session file: every entry, in order, in this session
+  async function replayFile(file) {
+    const entries = GalileoShare.fromFile(await file.text());
+    if (!entries.length) { toast(file.name + ' has nothing to run.'); return; }
+    location.hash = '';
+    toast('Replaying ' + file.name + ': ' + entries.length + (entries.length === 1 ? ' entry.' : ' entries.'));
+    await filesReady;
+    for (const e of entries) await runRepl(e);
+  }
+  $('share-open').onclick = () => { shareMenu(false); $('session-input').click(); };
+  $('session-input').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) await replayFile(f); };
 
   $('examples').append(...EXAMPLES.map(x => {
     const b = el('button', 'chip', x);

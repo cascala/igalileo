@@ -54,7 +54,15 @@
   <form class="prompt" id="prompt" autocomplete="off">
     <textarea id="input" rows="1" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="diff(sin(x)^2, x)" aria-label="Galileo input"></textarea>
     <div class="prompt-actions">
-      <button type="button" id="share" class="ghost" title="Copy a link that replays this session">Share</button>
+      <span class="share-wrap">
+        <button type="button" id="share" class="ghost" title="Share this session as a link or a file" aria-haspopup="true" aria-expanded="false" aria-controls="share-menu">Share</button>
+        <span id="share-menu" class="share-menu" hidden>
+          <button type="button" id="share-link">Copy a link<small>Replays this session. Best for short ones.</small></button>
+          <button type="button" id="share-file">Save as a file<small>Any length. Send it as an attachment.</small></button>
+          <button type="button" id="share-open">Open a session file<small>Replay a file someone sent you.</small></button>
+        </span>
+      </span>
+      <input type="file" id="session-input" accept=".gg,.txt,text/plain" hidden>
       <button type="button" id="clear" class="ghost" title="Clear variables and output">Reset</button>
       <button type="submit" class="primary">Run</button>
     </div>

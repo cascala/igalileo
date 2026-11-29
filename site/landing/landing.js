@@ -174,23 +174,38 @@ for (const [label, code] of DEMOS.chips) {
   $('#chips').append(b);
 }
 $('#chips').append(el('span', 'spacer'));
+const shareWrap = el('span', 'share-wrap');
 const shareBtn = el('button', 'chip share', 'Share'); shareBtn.type = 'button'; shareBtn.disabled = true;
-shareBtn.title = 'Copy a link that replays this session in the playground';
-$('#chips').append(shareBtn);
-shareBtn.addEventListener('click', async () => {
-  if (!session.length) return;
+shareBtn.title = 'Share this session as a link or a file';
+shareBtn.setAttribute('aria-haspopup', 'true'); shareBtn.setAttribute('aria-expanded', 'false');
+const shareMenu = el('span', 'share-menu'); shareMenu.hidden = true;
+const menuItem = (label, hint, fn) => {
+  const b = el('button', null, label); b.type = 'button'; b.append(el('small', null, hint));
+  b.addEventListener('click', () => { openMenu(false); fn(); });
+  shareMenu.append(b);
+};
+const openMenu = open => { shareMenu.hidden = !open; shareBtn.setAttribute('aria-expanded', String(open)); };
+shareWrap.append(shareBtn, shareMenu);
+$('#chips').append(shareWrap);
+shareBtn.addEventListener('click', () => { if (session.length) openMenu(shareMenu.hidden); });
+document.addEventListener('pointerdown', ev => { if (!shareWrap.contains(ev.target)) openMenu(false); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') openMenu(false); });
+menuItem('Copy a link', 'Replays this session in the playground. Best for short ones.', async () => {
   const url = await GalileoShare.link(new URL('playground/', location.href).href, session);
   const n = session.length === 1 ? 'this line' : 'all ' + session.length + ' lines';
-  const long = url.length > GalileoShare.LONG ? ' It is a long link: some apps cut those short.' : '';
+  const long = url.length > GalileoShare.LONG ? ' It is a long link, and some apps cut those short: a file is safer.' : '';
   try {
     await navigator.clipboard.writeText(url);
-    toast('Link copied. It replays ' + n + ' in the playground.' + long, long ? 6000 : 3200);
+    toast('Link copied. It replays ' + n + ' in the playground.' + long, long ? 6500 : 3200);
   } catch (e) {
     $('#sharebox-msg').textContent = 'Copy this link. It replays ' + n + ' in the playground.' + long;
     const box = $('#sharebox'), inp = $('#sharebox-url'); inp.value = url; box.hidden = false; inp.focus(); inp.select();
-    const close = ev => { if (!box.contains(ev.target) && ev.target !== shareBtn) { box.hidden = true; document.removeEventListener('pointerdown', close); } };
-    document.addEventListener('pointerdown', close);
+    const close = ev => { if (!box.contains(ev.target)) { box.hidden = true; document.removeEventListener('pointerdown', close); } };
+    setTimeout(() => document.addEventListener('pointerdown', close), 0);
   }
+});
+menuItem('Save as a file', 'Any length. Send it as an attachment; it opens in the playground.', async () => {
+  if (await GalileoShare.save(session) === 'saved') toast('Saved a session file. Whoever gets it drops it on the playground to replay it.', 5200);
 });
 function typeNext() {
   if (userTook || reduce || demoIdx >= DEMOS.hero.length) return;

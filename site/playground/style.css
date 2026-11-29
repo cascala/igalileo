@@ -209,3 +209,11 @@ button.link:hover { background: var(--code-bg); text-decoration: underline; }
 .modal-box p { margin: 0 0 14px; }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 @media (max-width: 600px) { .files { top: 56px; right: 8px; width: calc(100vw - 16px); } }
+
+/* the Share menu: link, file, open a file */
+.share-wrap { position: relative; display: inline-flex; }
+.share-menu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 30; width: 260px; display: grid; gap: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(20, 33, 61, .18); }
+.share-menu[hidden] { display: none; }
+.share-menu button { display: block; width: 100%; text-align: left; font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-radius: 8px; padding: 9px 10px; cursor: pointer; }
+.share-menu button:hover, .share-menu button:focus-visible { background: var(--code-bg); }
+.share-menu small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }
