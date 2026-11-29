@@ -24,8 +24,8 @@ WASM="$ENGINE/target/wasm32-unknown-unknown/release/galileo_rs.wasm"
 
 echo "== check: every example notebook runs in the WebAssembly engine"
 (cd "$ROOT" && node lite/test-notebooks.mjs "$WASM" examples/*.ipynb examples/*/*.ipynb)
-echo "== check: every daily puzzle's picture and answer run, and give the expected answers"
-node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/puzzles.json" --check
+echo "== check: every daily puzzle's picture and answer run, give the expected answers, and draw a card"
+node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/puzzles.json" --preview "$WORK/daily-preview"
 
 echo "== JupyterLite kernel extension"
 cp "$WASM" "$ROOT/lite/kernel/src/galileo.wasm"

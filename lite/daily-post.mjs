@@ -1,6 +1,6 @@
-// Posts today's daily puzzle to Mastodon and Bluesky: the text, the card with its alt text,
+// Posts today's (UTC) daily puzzle to Mastodon and Bluesky: the text, the card with its alt text,
 // and the link to the day's page. Reads what the web site build published under
-// daily/<date>/ (post.json and card.png), so it posts exactly what the site shows.
+// daily/YYYYMMDD/ (post.json and card.png), so it posts exactly what the site shows.
 //
 //   node lite/daily-post.mjs [--now] [--date 2026-12-07]
 //
@@ -13,11 +13,11 @@
 //   MASTODON_TOKEN, MASTODON_URL (default https://mathstodon.xyz)
 //   BLUESKY_HANDLE, BLUESKY_APP_PASSWORD
 import fs from 'node:fs';
-import { SITE, todayNY } from './daily.mjs';
+import { SITE, todayUTC, slug } from './daily.mjs';
 
 const args = process.argv.slice(2);
 const now = args.includes('--now');
-const date = args.includes('--date') ? args[args.indexOf('--date') + 1] : todayNY();
+const date = args.includes('--date') ? args[args.indexOf('--date') + 1] : todayUTC();
 const live = process.env.DAILY_POST === 'on';
 const summary = [];
 const say = s => { console.log(s); summary.push(s); };
@@ -96,7 +96,7 @@ try {
 
 let post, png;
 try {
-  const r = await fetch(`${SITE}daily/${date}/post.json`);
+  const r = await fetch(`${SITE}daily/${slug(date)}/post.json`);
   if (r.status === 404) { say(`No daily puzzle is published for ${date}.`); done(0); }
   if (!r.ok) throw new Error(`post.json: ${r.status}`);
   post = await r.json();

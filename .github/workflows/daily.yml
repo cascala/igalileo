@@ -1,5 +1,5 @@
 # Posts the daily puzzle (daily/puzzles.json, published by the "Web site" workflow under
-# daily/<date>/) to Mastodon and Bluesky at 9 AM New York time. A dry run until the
+# daily/YYYYMMDD/) to Mastodon and Bluesky at 9 AM New York time. A dry run until the
 # repository variable DAILY_POST is "on" (Settings > Secrets and variables > Actions >
 # Variables). Secrets: MASTODON_TOKEN (and the variable MASTODON_URL if the account is not on
 # mathstodon.xyz), BLUESKY_HANDLE, BLUESKY_APP_PASSWORD. Run it by hand to post at once.

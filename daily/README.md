@@ -1,8 +1,10 @@
 # Daily puzzles
 
 `puzzles.json` holds the puzzles. Each one is published at
-`https://cascala.github.io/igalileo/daily/<date>/` on its date (New York time) once its status
-is `"approved"`, and posted to Mastodon and Bluesky at 9 AM New York time.
+`https://cascala.github.io/igalileo/daily/YYYYMMDD/` (such as `daily/20261207/`) once its status
+is `"approved"` and its date has begun in UTC: the web site is rebuilt a few minutes after
+midnight UTC, and until then the day's page does not exist. It is posted to Mastodon and
+Bluesky at 9 AM New York time. The bank itself is public in this repository.
 
 | Field | What it is |
 | --- | --- |

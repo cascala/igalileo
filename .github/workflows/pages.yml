@@ -9,7 +9,7 @@ on:
     branches: [master]
     paths: [site/**, lite/**, examples/**, daily/**, .github/workflows/pages.yml]
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "2 0 * * *"   # just after midnight UTC: publishes the day's puzzle
   workflow_dispatch:
 
 permissions:

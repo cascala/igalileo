@@ -5,7 +5,8 @@
 //   node lite/daily.mjs galileo.wasm daily/puzzles.json --site _site/daily [--today 2026-12-07]
 //   node lite/daily.mjs galileo.wasm daily/puzzles.json --preview out/    every puzzle, for review
 //
-// A puzzle is published once its status is "approved" and its date (New York time) has come.
+// A puzzle is published once its status is "approved" and its date has begun in UTC, at
+// daily/YYYYMMDD/ (the site build runs just after midnight UTC).
 // --site writes, for each published day, daily/<date>/index.html, card.png and post.json, and
 // the archive daily/index.html. Cards are drawn by a headless Chromium (playwright or
 // playwright-core; CHROME=/path/to/chrome picks the browser).
@@ -47,12 +48,13 @@ export function shareLink(entries) {
   return PLAYGROUND + '#s=' + kind + data.length.toString(36) + '.' + data;
 }
 
-// ---- dates: puzzles change at midnight in New York ----
-export const todayNY = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+// ---- dates: a new puzzle at midnight UTC ----
+export const todayUTC = () => new Date().toISOString().slice(0, 10);
+export const slug = date => date.replace(/-/g, '');            // 2026-12-07 -> 20261207
 const longDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 // ---- the post ----
-export const pageUrl = p => SITE + 'daily/' + p.date + '/';
+export const pageUrl = p => SITE + 'daily/' + slug(p.date) + '/';
 export function postText(p, network) {
   const text = `Daily puzzle · ${p.topic}\n\n${p.question}\n\nWorked answer: ${pageUrl(p)}`;
   return network === 'mastodon' ? text + '\n\n#math' : text;
@@ -139,14 +141,14 @@ function dayPage(p, prev) {
 <p class="hint">${esc(p.hint || '')}</p>
 <p><a class="go" href="${esc(p.link)}">Show the answer</a><a class="go quiet" href="../../playground/">Try it in an empty playground</a></p>
 <p>The answer opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
-${prev ? `<p><a href="../${prev.date}/">← The day before: ${esc(prev.question)}</a></p>` : ''}
+${prev ? `<p><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.question)}</a></p>` : ''}
 <footer>A new puzzle every day. <a href="../">All puzzles</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }
 
 function archivePage(days) {
-  const items = days.slice().reverse().map(p => `<li><a href="${p.date}/"><img src="${p.date}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(longDate(p.date))} · ${esc(p.topic)}</small><span>${esc(p.question)}</span></a></li>`).join('\n');
+  const items = days.slice().reverse().map(p => `<li><a href="${slug(p.date)}/"><img src="${slug(p.date)}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(longDate(p.date))} · ${esc(p.topic)}</small><span>${esc(p.question)}</span></a></li>`).join('\n');
   return `${head('Daily puzzles · Galileo', 'A short math puzzle every day, with the answer worked out step by step in Galileo.', '../fonts',
     `<meta property="og:title" content="Daily puzzles · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
 <body><main>${nav('../')}
@@ -216,7 +218,7 @@ async function main() {
     console.error('usage: node lite/daily.mjs galileo.wasm daily/puzzles.json --check | --site DIR [--today YYYY-MM-DD] | --preview DIR');
     process.exit(2);
   }
-  const today = rest[0] === '--today' ? rest[1] : todayNY();
+  const today = rest[0] === '--today' ? rest[1] : todayUTC();
   const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
   const g = engine(wasmPath);
   const failed = [], seen = new Map(), checked = [];
@@ -254,7 +256,7 @@ async function main() {
   fs.mkdirSync(dir, { recursive: true });
   const jobs = [];
   days.forEach((p, k) => {
-    const d = path.join(dir, p.date);
+    const d = path.join(dir, slug(p.date));
     fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(d, 'index.html'), dayPage(p, days[k - 1]));
     fs.writeFileSync(path.join(d, 'post.json'), JSON.stringify({

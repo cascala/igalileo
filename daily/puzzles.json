@@ -2,7 +2,7 @@
   {
     "id": "golden-ratio",
     "date": "2026-12-07",
-    "status": "draft",
+    "status": "approved",
     "topic": "Algebra",
     "question": "What number is 1 + 1/(1 + 1/(1 + 1/(1 + …))), going on forever?",
     "card": "What number is <i>1 + 1/(1 + 1/(1 + …))</i>, going on forever?",
@@ -23,7 +23,7 @@
   {
     "id": "fermat-2-32",
     "date": "2026-12-08",
-    "status": "draft",
+    "status": "approved",
     "topic": "Number theory",
     "question": "3, 5, 17, 257, 65537 are all prime. Fermat bet the next one, 2^32 + 1, is prime too. Was he right?",
     "card": "3, 5, 17, 257, 65537 are all prime. Is <i>2<sup>32</sup> + 1</i>?",
@@ -47,7 +47,7 @@
   {
     "id": "rope-around-earth",
     "date": "2026-12-09",
-    "status": "draft",
+    "status": "approved",
     "topic": "Geometry",
     "question": "A rope fits snugly around the Earth’s equator. Make it 1 meter longer and lift it evenly all around. Can a cat crawl under it?",
     "card": "A rope hugs the equator. Make it <i>1 meter</i> longer and lift it evenly. Can a cat crawl under?",
@@ -68,7 +68,7 @@
   {
     "id": "leaf-area",
     "date": "2026-12-10",
-    "status": "draft",
+    "status": "approved",
     "topic": "Calculus",
     "question": "What is the area of the leaf between y = x² and y = √x? Exactly, as a fraction.",
     "card": "What is the area of the leaf between <i>y = x²</i> and <i>y = √x</i>?",
@@ -92,7 +92,7 @@
   {
     "id": "waiting-for-six",
     "date": "2026-12-11",
-    "status": "draft",
+    "status": "approved",
     "topic": "Probability",
     "question": "Roll a fair die until the first 6. How many rolls does that take, on average?",
     "card": "Roll a fair die until the first <i>6</i>. How many rolls, on average?",
@@ -112,7 +112,7 @@
   {
     "id": "rose-petals",
     "date": "2026-12-12",
-    "status": "draft",
+    "status": "approved",
     "topic": "Pictures",
     "question": "The curve r = cos(3φ) is a rose with 3 petals. How many petals does r = cos(4φ) have?",
     "card": "<i>r = cos(3φ)</i> has 3 petals. How many does <i>r = cos(4φ)</i> have?",
@@ -130,7 +130,7 @@
   {
     "id": "best-throwing-angle",
     "date": "2026-12-13",
-    "status": "draft",
+    "status": "approved",
     "topic": "Physics",
     "question": "Throw a ball at a fixed speed, with no air. Which angle sends it farthest?",
     "card": "Throw a ball at a fixed speed, no air. Which angle sends it <i>farthest</i>?",
@@ -154,7 +154,7 @@
   {
     "id": "root-two-plus-root-three",
     "date": "2026-12-14",
-    "status": "draft",
+    "status": "approved",
     "topic": "Algebra",
     "question": "Find a polynomial with whole-number coefficients that has √2 + √3 as a root.",
     "card": "Find a polynomial with whole-number coefficients that has <i>√2 + √3</i> as a root.",
@@ -175,7 +175,7 @@
   {
     "id": "last-digit-of-7-2026",
     "date": "2026-12-15",
-    "status": "draft",
+    "status": "approved",
     "topic": "Number theory",
     "question": "What is the last digit of 7^2026?",
     "card": "What is the last digit of <i>7<sup>2026</sup></i>?",
@@ -197,7 +197,7 @@
   {
     "id": "rectangle-in-circle",
     "date": "2026-12-16",
-    "status": "draft",
+    "status": "approved",
     "topic": "Geometry",
     "question": "What is the largest area of a rectangle that fits inside a circle of radius 1?",
     "card": "What is the largest rectangle that fits inside a circle of <i>radius 1</i>?",
@@ -222,7 +222,7 @@
   {
     "id": "bell-curve-area",
     "date": "2026-12-17",
-    "status": "draft",
+    "status": "approved",
     "topic": "Calculus",
     "question": "What is the area under the bell curve y = e^(−x²), over the whole line?",
     "card": "What is the area under the bell curve <i>y = e<sup>−x²</sup></i>?",
@@ -241,7 +241,7 @@
   {
     "id": "five-heads-in-ten",
     "date": "2026-12-18",
-    "status": "draft",
+    "status": "approved",
     "topic": "Probability",
     "question": "Flip a fair coin 10 times. What is the chance of exactly 5 heads?",
     "card": "Flip a fair coin <i>10 times</i>. What is the chance of exactly 5 heads?",
@@ -263,7 +263,7 @@
   {
     "id": "e-to-pi-or-pi-to-e",
     "date": "2026-12-19",
-    "status": "draft",
+    "status": "approved",
     "topic": "Analysis",
     "question": "Which is bigger, e^π or π^e? No calculator. One curve settles it.",
     "card": "Which is bigger: <i>e<sup>π</sup></i> or <i>π<sup>e</sup></i>?",
@@ -290,7 +290,7 @@
   {
     "id": "basel-problem",
     "date": "2026-12-20",
-    "status": "draft",
+    "status": "approved",
     "topic": "History",
     "question": "1 + 1/4 + 1/9 + 1/16 + … The best mathematicians of the 1600s could not find the exact sum. Euler did, in 1734. What is it?",
     "card": "<i>1 + 1/4 + 1/9 + 1/16 + …</i> Euler found the exact sum in 1734. What is it?",
