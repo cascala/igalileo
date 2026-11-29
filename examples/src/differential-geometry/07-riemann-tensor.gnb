@@ -36,8 +36,8 @@ riemannsecond(g)
 gausscurvature(g)
 
 %md
-$R^\theta{}_{\phi\theta\phi} = \sin^2\theta = K\,g_{\phi\phi}$ with $K = 1/r^2$. Galileo lists only the non-zero
-components that are not related to others by symmetry.
+$R^\theta{}_{\phi\theta\phi} = \sin^2\theta = K\,g_{\phi\phi}$ with $K = 1/r^2$. The result holds every component; the
+explanation under it lists the non-zero ones that are not related to others by symmetry.
 
 ## 3. Ricci tensor and Ricci scalar
 
