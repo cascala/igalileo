@@ -7,7 +7,7 @@ name: Web site
 on:
   push:
     branches: [master]
-    paths: [site/**, lite/**, examples/**, .github/workflows/pages.yml]
+    paths: [site/**, lite/**, examples/**, daily/**, .github/workflows/pages.yml]
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
@@ -43,6 +43,8 @@ jobs:
           cache: pip
           cache-dependency-path: lite/requirements.txt
       - run: pip install -r lite/requirements.txt
+      # the daily puzzle cards are drawn by the runner's Chrome
+      - run: npm install --no-save --no-package-lock --prefix lite playwright-core@1.49.1
       - run: lite/build.sh lite/.work/galileo
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,36 @@
+# Posts the daily puzzle (daily/puzzles.json, published by the "Web site" workflow under
+# daily/<date>/) to Mastodon and Bluesky at 9 AM New York time. A dry run until the
+# repository variable DAILY_POST is "on" (Settings > Secrets and variables > Actions >
+# Variables). Secrets: MASTODON_TOKEN (and the variable MASTODON_URL if the account is not on
+# mathstodon.xyz), BLUESKY_HANDLE, BLUESKY_APP_PASSWORD. Run it by hand to post at once.
+name: Daily puzzle
+
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 9 AM in New York in summer
+    - cron: "0 14 * * *"   # 9 AM in New York in winter
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-puzzle
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node lite/daily-post.mjs ${{ github.event_name == 'workflow_dispatch' && '--now' || '' }}
+        env:
+          DAILY_POST: ${{ vars.DAILY_POST }}
+          MASTODON_URL: ${{ vars.MASTODON_URL }}
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}

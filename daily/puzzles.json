@@ -1,0 +1,311 @@
+[
+  {
+    "id": "golden-ratio",
+    "date": "2026-12-07",
+    "status": "draft",
+    "topic": "Algebra",
+    "question": "What number is 1 + 1/(1 + 1/(1 + 1/(1 + …))), going on forever?",
+    "card": "What number is <i>1 + 1/(1 + 1/(1 + …))</i>, going on forever?",
+    "hint": "Call it x. The part after the first “1 +” is x again.",
+    "alt": "The curve y = 1 + 1/x and the line y = x, for x from 0.3 to 4. They cross once, a little past x = 1.6.",
+    "picture": [
+      "p = show(plot(1 + 1/x, x, 0.3, 4), plot(x, x, 0.3, 4))",
+      "window(legend(p, \"y = 1 + 1/x\", \"y = x\"), 0.3, 4, 0, 4)"
+    ],
+    "answer": [
+      "// Call the number x. The tail after the first 1 + is the same number again, so x = 1 + 1/x. Multiply by x:",
+      "solve(x^2 == x + 1, x)",
+      "// The number is positive, so it is the golden ratio:",
+      "eval((1 + sqrt(5))/2)"
+    ],
+    "expect": [["solve(x^2 == x + 1, x)", "[(1-sqrt(5))/2, (sqrt(5)+1)/2]"]]
+  },
+  {
+    "id": "fermat-2-32",
+    "date": "2026-12-08",
+    "status": "draft",
+    "topic": "Number theory",
+    "question": "3, 5, 17, 257, 65537 are all prime. Fermat bet the next one, 2^32 + 1, is prime too. Was he right?",
+    "card": "3, 5, 17, 257, 65537 are all prime. Is <i>2<sup>32</sup> + 1</i>?",
+    "hint": "Fermat bet yes. Each of these primes gives a regular polygon you can draw with ruler and compass, like the 17-gon.",
+    "alt": "A circle with a regular 17-sided polygon drawn inside it.",
+    "picture": [
+      "X = []; Y = [];",
+      "for k in 0:17\n  X = append(X, cos(2*pi*k/17)); Y = append(Y, sin(2*pi*k/17));\nend",
+      "p = show(parametric(cos(t), sin(t), t, 0, 2*pi), plot(X, Y));",
+      "legend(p, \"circle\", \"regular 17-gon\")"
+    ],
+    "answer": [
+      "table(2^(2^n) + 1, n, 0, 5)",
+      "isprime(65537)",
+      "isprime(2^32 + 1)",
+      "factor(2^32 + 1)",
+      "// No. Euler found the factor 641 in 1732. No Fermat number past 65537 is known to be prime."
+    ],
+    "expect": [["isprime(2^32 + 1)", "false"]]
+  },
+  {
+    "id": "rope-around-earth",
+    "date": "2026-12-09",
+    "status": "draft",
+    "topic": "Geometry",
+    "question": "A rope fits snugly around the Earth’s equator. Make it 1 meter longer and lift it evenly all around. Can a cat crawl under it?",
+    "card": "A rope hugs the equator. Make it <i>1 meter</i> longer and lift it evenly. Can a cat crawl under?",
+    "hint": "The Earth is about 40,000 km around. Does that matter?",
+    "alt": "Two circles with the same center, the outer one slightly larger than the inner one.",
+    "picture": [
+      "p = show(parametric(cos(t), sin(t), t, 0, 2*pi), parametric(1.12*cos(t), 1.12*sin(t), t, 0, 2*pi));",
+      "legend(p, \"the Earth\", \"the longer rope\")"
+    ],
+    "answer": [
+      "// The rope at height h above a sphere of radius R is 2*pi*(R + h) long. It is 1 meter longer than 2*pi*R:",
+      "solve(2*pi*(R + h) == 2*pi*R + 1, h)",
+      "eval(1/(2*pi))",
+      "// About 16 cm, for a marble or for the Earth: R drops out. Yes, the cat fits."
+    ],
+    "expect": [["solve(2*pi*(R + h) == 2*pi*R + 1, h)", "1/(2*pi)"]]
+  },
+  {
+    "id": "leaf-area",
+    "date": "2026-12-10",
+    "status": "draft",
+    "topic": "Calculus",
+    "question": "What is the area of the leaf between y = x² and y = √x? Exactly, as a fraction.",
+    "card": "What is the area of the leaf between <i>y = x²</i> and <i>y = √x</i>?",
+    "hint": "Exactly, as a fraction. The two curves cross twice.",
+    "alt": "The curves y = √x and y = x² for x from 0 to 1.2. They meet at (0, 0) and (1, 1) and enclose a leaf shape.",
+    "picture": [
+      "p = legend(show(plot(sqrt(x), x, 0, 1.2), plot(x^2, x, 0, 1.2)), \"y = sqrt(x)\", \"y = x^2\")",
+      "window(p, 0, 1.2, 0, 1.2)"
+    ],
+    "answer": [
+      "// Where do the curves meet? Square both sides of sqrt(x) = x^2.",
+      "solve(x^4 == x, x)",
+      "// The real crossings are x = 0 and x = 1. Between them sqrt(x) is on top.",
+      "explain = \"teach\"",
+      "integrate(sqrt(x) - x^2, x, 0, 1)",
+      "p = legend(show(plot(sqrt(x), x, 0, 1.2), plot(x^2, x, 0, 1.2)), \"y = sqrt(x)\", \"y = x^2\")",
+      "window(p, 0, 1.2, 0, 1.2)"
+    ],
+    "expect": [["integrate(sqrt(x) - x^2, x, 0, 1)", "1/3"]]
+  },
+  {
+    "id": "waiting-for-six",
+    "date": "2026-12-11",
+    "status": "draft",
+    "topic": "Probability",
+    "question": "Roll a fair die until the first 6. How many rolls does that take, on average?",
+    "card": "Roll a fair die until the first <i>6</i>. How many rolls, on average?",
+    "hint": "The dots show the chance that the first 6 comes on roll k.",
+    "alt": "Dots for k from 1 to 30 showing the chance that the first 6 comes on roll k. They start at 1/6 and shrink steadily.",
+    "picture": [
+      "P = table([k, (5/6)^(k - 1)/6], k, 1, 30);",
+      "scatter(P, [roll chance])"
+    ],
+    "answer": [
+      "// The first 6 comes on roll k with chance (5/6)^(k-1) * 1/6: k-1 misses, then a hit. The average is the sum of k times that chance:",
+      "sum(k*(5/6)^(k - 1)*(1/6), k, 1, inf)",
+      "// Six rolls. In general, waiting for something with chance p takes 1/p tries on average."
+    ],
+    "expect": [["sum(k*(5/6)^(k - 1)*(1/6), k, 1, inf)", "6"]]
+  },
+  {
+    "id": "rose-petals",
+    "date": "2026-12-12",
+    "status": "draft",
+    "topic": "Pictures",
+    "question": "The curve r = cos(3φ) is a rose with 3 petals. How many petals does r = cos(4φ) have?",
+    "card": "<i>r = cos(3φ)</i> has 3 petals. How many does <i>r = cos(4φ)</i> have?",
+    "hint": "Not 4.",
+    "alt": "A three-petaled rose curve, r = cos(3φ), drawn in polar coordinates.",
+    "picture": [
+      "polarplot(cos(3*phi), phi, 0, 2*pi)"
+    ],
+    "answer": [
+      "polarplot(cos(4*phi), phi, 0, 2*pi)",
+      "// Eight. For odd n, r = cos(n*phi) traces each petal twice as phi goes once around, so you see n petals. For even n each half turn draws new ones: 2n petals.",
+      "polarplot(cos(5*phi), phi, 0, 2*pi)"
+    ]
+  },
+  {
+    "id": "best-throwing-angle",
+    "date": "2026-12-13",
+    "status": "draft",
+    "topic": "Physics",
+    "question": "Throw a ball at a fixed speed, with no air. Which angle sends it farthest?",
+    "card": "Throw a ball at a fixed speed, no air. Which angle sends it <i>farthest</i>?",
+    "hint": "The picture shows 15°, 30°, 60° and 75°. Notice which ones land together.",
+    "alt": "Four throws of a ball, at 15, 30, 60 and 75 degrees. The 15 and 75 degree throws land at the same spot, as do the 30 and 60 degree throws.",
+    "picture": [
+      "path(a) := parametric(10*cos(a)*t, 10*sin(a)*t - 9.81*t^2/2, t, 0, 2*10*sin(a)/9.81)",
+      "p = show(path(pi/12), path(pi/6), path(pi/3), path(5*pi/12));",
+      "labels(legend(p, \"15°\", \"30°\", \"60°\", \"75°\"), \"distance (m)\", \"height (m)\")"
+    ],
+    "answer": [
+      "// At speed v and angle theta the ball is in the air for 2*v*sin(theta)/g seconds and moves at v*cos(theta), so it lands at",
+      "R = v^2*sin(2*theta)/g",
+      "d(R, theta)",
+      "// The slope is zero where cos(2*theta) = 0. With u = 2*theta:",
+      "solve(cos(u) == 0, u)",
+      "// u = pi/2, so theta = pi/4: 45 degrees. Since sin(2*theta) = sin(pi - 2*theta), angles that add up to 90 degrees land at the same spot."
+    ],
+    "expect": [["solve(cos(u) == 0, u)", "[pi/2, 3*pi/2]"]]
+  },
+  {
+    "id": "root-two-plus-root-three",
+    "date": "2026-12-14",
+    "status": "draft",
+    "topic": "Algebra",
+    "question": "Find a polynomial with whole-number coefficients that has √2 + √3 as a root.",
+    "card": "Find a polynomial with whole-number coefficients that has <i>√2 + √3</i> as a root.",
+    "hint": "Square it, and see which square root is left over.",
+    "alt": "A curve p(x) shaped like a W, crossing zero four times, once a little past x = 3.",
+    "picture": [
+      "p = plot(x^4 - 10*x^2 + 1, x, -3.6, 3.6);",
+      "window(legend(p, \"p(x)\"), -3.6, 3.6, -30, 30)"
+    ],
+    "answer": [
+      "expand((sqrt(2) + sqrt(3))^2)",
+      "// So with x = sqrt(2) + sqrt(3): x^2 - 5 = 2*sqrt(6). Square again to clear the root: (x^2 - 5)^2 = 24.",
+      "expand((x^2 - 5)^2 - 24)",
+      "simplify(subs(x^4 - 10*x^2 + 1, x, sqrt(2) + sqrt(3)))"
+    ],
+    "expect": [["expand((x^2 - 5)^2 - 24)", "x^4-10*x^2+1"], ["simplify(subs(x^4 - 10*x^2 + 1, x, sqrt(2) + sqrt(3)))", "0"]]
+  },
+  {
+    "id": "last-digit-of-7-2026",
+    "date": "2026-12-15",
+    "status": "draft",
+    "topic": "Number theory",
+    "question": "What is the last digit of 7^2026?",
+    "card": "What is the last digit of <i>7<sup>2026</sup></i>?",
+    "hint": "No need for all 1,713 digits. The dots show the last digit of 7, 7², 7³, …",
+    "alt": "Dots for n from 1 to 20 showing the last digit of 7 to the power n. They repeat 7, 9, 3, 1 over and over.",
+    "picture": [
+      "D = table([n, mod(7^n, 10)], n, 1, 20);",
+      "scatter(D, [n digit])"
+    ],
+    "answer": [
+      "table(mod(7^n, 10), n, 1, 8)",
+      "// The last digits repeat every 4 steps: 7, 9, 3, 1. So only 2026 mod 4 matters:",
+      "mod(2026, 4)",
+      "// Remainder 2, the same as 7^2, so the last digit is 9. Galileo agrees, working mod 10 all the way:",
+      "powmod(7, 2026, 10)"
+    ],
+    "expect": [["powmod(7, 2026, 10)", "9"]]
+  },
+  {
+    "id": "rectangle-in-circle",
+    "date": "2026-12-16",
+    "status": "draft",
+    "topic": "Geometry",
+    "question": "What is the largest area of a rectangle that fits inside a circle of radius 1?",
+    "card": "What is the largest rectangle that fits inside a circle of <i>radius 1</i>?",
+    "hint": "Its corners touch the circle. Long and thin loses, so does short and wide.",
+    "alt": "A circle of radius 1 with two rectangles drawn inside it, one long and flat, one tall and narrow, each with its corners on the circle.",
+    "picture": [
+      "box(a) := [cos(a), -cos(a), -cos(a), cos(a), cos(a); sin(a), sin(a), -sin(a), -sin(a), sin(a)]",
+      "B = box(pi/9); C = box(2*pi/5);",
+      "p = show(parametric(cos(t), sin(t), t, 0, 2*pi), plot(B(1, :), B(2, :)), plot(C(1, :), C(2, :)));",
+      "legend(p, \"circle\", \"flat\", \"tall\")"
+    ],
+    "answer": [
+      "// Put a corner at (x, sqrt(1 - x^2)). The rectangle is 2x wide and 2*sqrt(1 - x^2) tall:",
+      "A = 4*x*sqrt(1 - x^2)",
+      "// A is largest where A^2 is. Set the slope of A^2 to zero:",
+      "solve(d(16*x^2*(1 - x^2), x) == 0, x)",
+      "// x = sqrt(2)/2, so the width equals the height: a square.",
+      "simplify(subs(A, x, sqrt(2)/2))"
+    ],
+    "expect": [["simplify(subs(A, x, sqrt(2)/2))", "2"]]
+  },
+  {
+    "id": "bell-curve-area",
+    "date": "2026-12-17",
+    "status": "draft",
+    "topic": "Calculus",
+    "question": "What is the area under the bell curve y = e^(−x²), over the whole line?",
+    "card": "What is the area under the bell curve <i>y = e<sup>−x²</sup></i>?",
+    "hint": "No antiderivative in sight, yet the answer is exact. And π shows up.",
+    "alt": "The bell-shaped curve y = e^(−x²) for x from −3 to 3, peaking at 1 above x = 0.",
+    "picture": [
+      "plot(exp(-x^2), x, -3, 3)"
+    ],
+    "answer": [
+      "integrate(exp(-x^2), x, -inf, inf)",
+      "eval(sqrt(pi))",
+      "// The classic trick: square the integral, read it as a double integral over the plane, and switch to polar coordinates, where it becomes integrate(r*exp(-r^2)) and works out to pi."
+    ],
+    "expect": [["integrate(exp(-x^2), x, -inf, inf)", "sqrt(pi)"]]
+  },
+  {
+    "id": "five-heads-in-ten",
+    "date": "2026-12-18",
+    "status": "draft",
+    "topic": "Probability",
+    "question": "Flip a fair coin 10 times. What is the chance of exactly 5 heads?",
+    "card": "Flip a fair coin <i>10 times</i>. What is the chance of exactly 5 heads?",
+    "hint": "It is the most likely count. Is it likely?",
+    "alt": "Dots for 0 to 10 heads showing the chance of each count in 10 flips, highest in the middle.",
+    "picture": [
+      "H = table([k, binomial(10, k)/2^10], k, 0, 10);",
+      "scatter(H, [heads chance])"
+    ],
+    "answer": [
+      "// There are 2^10 equally likely sequences, and binomial(10, 5) of them have 5 heads:",
+      "binomial(10, 5)",
+      "binomial(10, 5)/2^10",
+      "eval(63/256)",
+      "// Under 25%: the most likely count still happens less than one time in four."
+    ],
+    "expect": [["binomial(10, 5)/2^10", "63/256"]]
+  },
+  {
+    "id": "e-to-pi-or-pi-to-e",
+    "date": "2026-12-19",
+    "status": "draft",
+    "topic": "Analysis",
+    "question": "Which is bigger, e^π or π^e? No calculator. One curve settles it.",
+    "card": "Which is bigger: <i>e<sup>π</sup></i> or <i>π<sup>e</sup></i>?",
+    "hint": "No calculator. One curve settles it, and it is drawn on the right.",
+    "alt": "A graph of y = x^(1/x) for x from 0.5 to 8. It rises steeply, peaks a little before x = 3, then falls slowly.",
+    "picture": [
+      "q = window(plot(x^(1/x), x, 0.5, 8), 0.5, 8, 0.6, 1.5);",
+      "labels(q, \"x\", \"y\")"
+    ],
+    "answer": [
+      "// Take logs: e^pi > pi^e exactly when log(e)/e > log(pi)/pi, the same as e^(1/e) > pi^(1/pi). So look at f = x^(1/x).",
+      "f = x^(1/x)",
+      "explain = \"teach\"",
+      "d(f, x)",
+      "explain = \"brief\"",
+      "solve(1 - log(x) == 0, x)",
+      "// The slope is zero only where log(x) = 1, at x = e, and f is largest there. So e^(1/e) > pi^(1/pi); raise both sides to the power e*pi.",
+      "eval(e^pi) > eval(pi^e)",
+      "[eval(e^pi), eval(pi^e)]",
+      "plot(f, x, 0.5, 8)"
+    ],
+    "expect": [["solve(1 - log(x) == 0, x)", "e"]]
+  },
+  {
+    "id": "basel-problem",
+    "date": "2026-12-20",
+    "status": "draft",
+    "topic": "History",
+    "question": "1 + 1/4 + 1/9 + 1/16 + … The best mathematicians of the 1600s could not find the exact sum. Euler did, in 1734. What is it?",
+    "card": "<i>1 + 1/4 + 1/9 + 1/16 + …</i> Euler found the exact sum in 1734. What is it?",
+    "hint": "The dots show the sum of the first n terms. It creeps up toward a number just under 1.65.",
+    "alt": "Dots for n from 1 to 40 showing the sum of the first n terms of 1 + 1/4 + 1/9 + …, rising quickly and then leveling off just under 1.65.",
+    "picture": [
+      "S = table([n, sum(1/k^2, k, 1, n)], n, 1, 40);",
+      "scatter(S, [n total])"
+    ],
+    "answer": [
+      "sum(1/k^2, k, 1, inf)",
+      "eval(pi^2/6)",
+      "// Euler compared sin(x)/x = (1 - x^2/pi^2)(1 - x^2/(4*pi^2))... with its series 1 - x^2/6 + ...; matching the x^2 terms gives the sum of 1/(k^2*pi^2) = 1/6.",
+      "taylor(sin(x)/x, x, 0, 4)"
+    ],
+    "expect": [["sum(1/k^2, k, 1, inf)", "pi^2/6"]]
+  }
+]

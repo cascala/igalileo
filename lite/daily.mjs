@@ -1,0 +1,270 @@
+// The daily puzzle: checks every puzzle in the bank with the WebAssembly engine, draws its
+// picture, and builds the pages and the social media post of each published day.
+//
+//   node lite/daily.mjs galileo.wasm daily/puzzles.json --check          answers only, no files
+//   node lite/daily.mjs galileo.wasm daily/puzzles.json --site _site/daily [--today 2026-12-07]
+//   node lite/daily.mjs galileo.wasm daily/puzzles.json --preview out/    every puzzle, for review
+//
+// A puzzle is published once its status is "approved" and its date (New York time) has come.
+// --site writes, for each published day, daily/<date>/index.html, card.png and post.json, and
+// the archive daily/index.html. Cards are drawn by a headless Chromium (playwright or
+// playwright-core; CHROME=/path/to/chrome picks the browser).
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const SITE = (process.env.GALILEO_SITE || 'https://cascala.github.io/igalileo/').replace(/\/?$/, '/');
+const PLAYGROUND = SITE + 'playground/';
+const BLUESKY_LIMIT = 300;
+const TOPICS = ['Algebra', 'Number theory', 'Geometry', 'Calculus', 'Probability', 'Pictures', 'Physics', 'History', 'Analysis'];
+
+// ---- the engine ----
+function engine(wasmPath) {
+  const mod = new WebAssembly.Module(fs.readFileSync(wasmPath));
+  const e = new WebAssembly.Instance(mod, {}).exports, enc = new TextEncoder(), dec = new TextDecoder();
+  const put = s => { const b = enc.encode(s), p = e.galileo_alloc(b.length); new Uint8Array(e.memory.buffer, p, b.length).set(b); return [p, b.length]; };
+  const reply = n => dec.decode(new Uint8Array(e.memory.buffer, e.galileo_reply_ptr(), n));
+  return {
+    run: code => JSON.parse(reply(e.galileo_execute(...put(code)))),
+    png: svg => Buffer.from(reply(e.galileo_export(...put(svg), 0)), 'base64'),
+    reset: () => e.galileo_reset(),
+  };
+}
+const shown = r => {                               // the value an entry shows (not its notes)
+  const o = (r.outputs || []).find(o => !o.notes && (o.text != null || o.data));
+  return o ? (o.text != null ? o.text : o.data['text/plain']) : undefined;
+};
+
+// ---- share links, the same format as site/share.js ----
+const b64url = b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export function shareLink(entries) {
+  const raw = Buffer.from(JSON.stringify(entries.map(String)));
+  let kind = 'u', data = b64url(raw);
+  const packed = b64url(zlib.deflateRawSync(raw, { level: 9 }));
+  if (packed.length < data.length) { kind = 'z'; data = packed; }
+  return PLAYGROUND + '#s=' + kind + data.length.toString(36) + '.' + data;
+}
+
+// ---- dates: puzzles change at midnight in New York ----
+export const todayNY = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+const longDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+// ---- the post ----
+export const pageUrl = p => SITE + 'daily/' + p.date + '/';
+export function postText(p, network) {
+  const text = `Daily puzzle · ${p.topic}\n\n${p.question}\n\nWorked answer: ${pageUrl(p)}`;
+  return network === 'mastodon' ? text + '\n\n#math' : text;
+}
+const graphemes = s => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s)].length;
+
+// ---- checking ----
+function check(g, p) {
+  const errs = [];
+  for (const k of ['id', 'topic', 'question', 'alt', 'picture', 'answer']) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
+  if (p.date && !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) errs.push(`date "${p.date}" is not YYYY-MM-DD`);
+  if (!['draft', 'approved'].includes(p.status)) errs.push(`status is "${p.status}", not "draft" or "approved"`);
+  if (p.topic && !TOPICS.includes(p.topic)) errs.push(`topic "${p.topic}" is not one of ${TOPICS.join(', ')}`);
+  if (p.date && p.question && graphemes(postText(p, 'bluesky')) > BLUESKY_LIMIT) errs.push(`the post is longer than ${BLUESKY_LIMIT} characters`);
+  if (errs.length) return { errs };
+  // the picture: the last entry must show a plot
+  g.reset();
+  let svg;
+  for (const code of p.picture) {
+    const r = g.run(code);
+    if (r.error) { errs.push(`picture: ${code}: ${r.error}`); break; }
+    for (const o of r.outputs || []) if (o.data && o.data['image/svg+xml']) svg = o.data['image/svg+xml'];
+  }
+  if (!svg && !errs.length) errs.push('picture: no plot');
+  const png = svg ? g.png(svg) : null;
+  if (svg && !png.length) errs.push('picture: the plot could not be turned into a PNG');
+  // the answer: every entry runs, and the expected values come out
+  g.reset();
+  const got = {};
+  for (const code of p.answer) {
+    const r = g.run(code);
+    if (r.error) { errs.push(`answer: ${code}: ${r.error}`); break; }
+    got[code] = shown(r);
+  }
+  for (const [code, want] of p.expect || []) {
+    if (!(code in got)) errs.push(`expect: "${code}" is not one of the answer's entries`);
+    else if (got[code] !== want) errs.push(`expect: ${code} gives ${got[code]}, not ${want}`);
+  }
+  g.reset();
+  return { errs, png };
+}
+
+// ---- pages ----
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const STYLE = `
+:root{--bg:#eef1f7;--panel:#fff;--ink:#121a30;--dim:#56617a;--line:#d6dce9;--brass:#a95f00;--brass-ink:#fff;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1022;--panel:#111a31;--ink:#e8ebf4;--dim:#98a2bb;--line:#232f4e;--brass:#f4ab3c;--brass-ink:#1a1205}}
+@font-face{font-family:Newsreader;src:url(FONTS/newsreader-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(FONTS/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(FONTS/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 64px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;margin-bottom:24px}
+a{color:var(--brass)}nav a{color:var(--ink);text-decoration:none}nav b{font-family:Newsreader,serif;font-size:22px;font-weight:600}
+.kick{color:var(--brass);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+h1{font:500 clamp(26px,5vw,38px)/1.18 Newsreader,Georgia,serif;margin:8px 0 18px}
+.card{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.hint{color:var(--dim)}
+.go{display:inline-block;margin:10px 12px 10px 0;padding:11px 18px;border-radius:999px;background:var(--brass);color:var(--brass-ink);font-weight:600;text-decoration:none}
+.go.quiet{background:transparent;color:var(--ink);border:1px solid var(--line)}
+ol{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+ol a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);text-decoration:none}
+ol img{width:100%;height:auto;border-radius:8px;display:block}ol small{color:var(--dim)}ol span{display:block;margin-top:6px;font-size:15px}
+footer{margin-top:40px;color:var(--dim);font-size:14px}`;
+const head = (title, desc, fonts, extra = '') => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${extra}
+<link rel="icon" href="${fonts.replace('fonts', 'logo.svg')}" type="image/svg+xml">
+<style>${STYLE.replace(/FONTS/g, fonts)}</style></head>`;
+const nav = up => `<nav><a href="${up}"><b>Galileo</b></a><span><a href="${up}daily/">Daily puzzles</a> · <a href="${up}playground/">Playground</a></span></nav>`;
+
+function dayPage(p, prev) {
+  const img = pageUrl(p) + 'card.png';
+  const meta = `
+<meta property="og:type" content="article"><meta property="og:title" content="Daily puzzle · ${esc(p.topic)}">
+<meta property="og:description" content="${esc(p.question)}"><meta property="og:url" content="${pageUrl(p)}">
+<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="${esc(p.alt)}"><meta name="twitter:card" content="summary_large_image">`;
+  return `${head('Daily puzzle · ' + p.topic + ' · Galileo', p.question, '../../fonts', meta)}
+<body><main>${nav('../../')}
+<div class="kick">Daily puzzle · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
+<h1>${esc(p.question)}</h1>
+<img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
+<p class="hint">${esc(p.hint || '')}</p>
+<p><a class="go" href="${esc(p.link)}">Show the answer</a><a class="go quiet" href="../../playground/">Try it in an empty playground</a></p>
+<p>The answer opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
+${prev ? `<p><a href="../${prev.date}/">← The day before: ${esc(prev.question)}</a></p>` : ''}
+<footer>A new puzzle every day. <a href="../">All puzzles</a> · Galileo is made by Joris Esch.</footer>
+</main></body></html>
+`;
+}
+
+function archivePage(days) {
+  const items = days.slice().reverse().map(p => `<li><a href="${p.date}/"><img src="${p.date}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(longDate(p.date))} · ${esc(p.topic)}</small><span>${esc(p.question)}</span></a></li>`).join('\n');
+  return `${head('Daily puzzles · Galileo', 'A short math puzzle every day, with the answer worked out step by step in Galileo.', '../fonts',
+    `<meta property="og:title" content="Daily puzzles · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
+<body><main>${nav('../')}
+<div class="kick">Daily puzzles</div>
+<h1>A short math puzzle every day, with the answer worked out step by step.</h1>
+${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first puzzle is coming soon.</p>'}
+<footer>Galileo is made by Joris Esch.</footer>
+</main></body></html>
+`;
+}
+
+// ---- cards: the question beside the picture, 1200 x 675, drawn by a browser ----
+const fontUrl = f => pathToFileURL(path.join(ROOT, 'site/fonts', f)).href;
+function cardHtml(p, png) {
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:N;src:url(${fontUrl('newsreader-latin-wght-normal.woff2')}) format("woff2");font-weight:200 800}
+@font-face{font-family:N;font-style:italic;src:url(${fontUrl('newsreader-latin-wght-italic.woff2')}) format("woff2");font-weight:200 800}
+@font-face{font-family:P;src:url(${fontUrl('ibm-plex-sans-latin-500-normal.woff2')}) format("woff2");font-weight:500}
+@font-face{font-family:M;src:url(${fontUrl('ibm-plex-mono-latin-400-normal.woff2')}) format("woff2")}
+html,body{margin:0}
+.c{width:1200px;height:675px;box-sizing:border-box;padding:56px 60px;display:grid;grid-template-columns:1fr 560px;gap:48px;position:relative;overflow:hidden;
+ background:radial-gradient(1200px 600px at 85% 10%,#16224a 0%,#0a1022 60%);color:#e8ebf4;font-family:P,sans-serif}
+.k{font:500 18px/1 P;letter-spacing:.14em;text-transform:uppercase;color:#f4ab3c;display:flex;gap:14px;align-items:center}
+.k i{width:8px;height:8px;border-radius:50%;background:#f4ab3c;box-shadow:0 0 12px #f4ab3c}
+h1{font:500 46px/1.12 N,serif;margin:26px 0 0;letter-spacing:-.01em}h1 i{color:#f4ab3c;white-space:nowrap}
+p{font:400 23px/1.45 N,serif;color:#b7bfd3;margin:22px 0 0}
+.f{position:absolute;left:60px;bottom:48px;font:400 17px/1 M,monospace;color:#98a2bb}.f b{color:#e8ebf4;font-weight:400}
+.pl{align-self:center;background:#f4f6fb;border-radius:14px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 1px #232f4e}
+.pl img{display:block;width:100%;border-radius:6px}
+.s{position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 33% 82%,#dfe6ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 47% 9%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 8% 64%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 55% 94%,#dfe6ff 50%,transparent 51%);opacity:.6}
+</style></head><body><div class="c"><div class="s"></div>
+<div><div class="k"><i></i>Daily puzzle · ${esc(p.topic)}</div><h1>${p.card || esc(p.question)}</h1><p>${esc(p.hint || '')}</p></div>
+<div class="pl"><img src="data:image/png;base64,${png.toString('base64')}"></div>
+<div class="f"><b>Galileo</b> · answer worked out step by step, link in the post</div>
+</div></body></html>`;
+}
+async function browser() {
+  let pw;
+  for (const name of ['playwright', 'playwright-core']) {
+    try { pw = await import(name); break; } catch (e) { /* try the next */ }
+    try { pw = (await import('node:module')).createRequire(import.meta.url)(name); break; } catch (e) { /* try the next */ }
+  }
+  if (!pw) throw new Error('drawing the cards needs playwright or playwright-core (npm install playwright-core)');
+  const chromium = pw.chromium || pw.default.chromium;
+  if (process.env.CHROME) return chromium.launch({ executablePath: process.env.CHROME });
+  try { return await chromium.launch(); } catch (e) { return chromium.launch({ channel: 'chrome' }); }
+}
+async function drawCards(jobs) {               // jobs: [{p, png, out}]
+  if (!jobs.length) return;
+  const b = await browser();
+  const page = await b.newPage({ viewport: { width: 1200, height: 675 }, deviceScaleFactor: 1.5 });
+  const tmp = path.join(fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || '/tmp', 'cards-')), 'card.html');
+  for (const { p, png, out } of jobs) {
+    fs.writeFileSync(tmp, cardHtml(p, png));
+    await page.goto(pathToFileURL(tmp).href);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: out });
+    if (fs.statSync(out).size > 950_000) throw new Error(`${p.id}: card.png is over 950 kB, too large for Bluesky`);
+  }
+  await b.close();
+}
+
+// ---- main ----
+async function main() {
+  const [wasmPath, bankPath, mode, dir, ...rest] = process.argv.slice(2);
+  if (!wasmPath || !bankPath || !['--check', '--site', '--preview'].includes(mode)) {
+    console.error('usage: node lite/daily.mjs galileo.wasm daily/puzzles.json --check | --site DIR [--today YYYY-MM-DD] | --preview DIR');
+    process.exit(2);
+  }
+  const today = rest[0] === '--today' ? rest[1] : todayNY();
+  const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
+  const g = engine(wasmPath);
+  const failed = [], seen = new Map(), checked = [];
+  for (const p of bank) {
+    const { errs, png } = check(g, p);
+    if (seen.has(p.id)) errs.push(`the id is used twice`);
+    if (p.date && [...seen.values()].includes(p.date)) errs.push(`another puzzle is on ${p.date} too`);
+    seen.set(p.id, p.date);
+    if (errs.length) failed.push(`${p.id || '(no id)'}:\n    ${errs.join('\n    ')}`);
+    checked.push({ ...p, png, link: shareLink(p.answer) });
+  }
+  if (failed.length) { console.error('daily puzzles failed:\n  ' + failed.join('\n  ')); process.exit(1); }
+  const approved = checked.filter(p => p.status === 'approved' && p.date);
+  const ahead = approved.filter(p => p.date > today).length;
+  console.log(`daily puzzles: ${bank.length} checked, ${approved.length} approved, ${ahead} still to come`);
+  if (mode === '--check') return;
+
+  if (mode === '--preview') {
+    fs.mkdirSync(dir, { recursive: true });
+    const jobs = checked.map(p => ({ p, png: p.png, out: path.join(dir, p.id + '.png') }));
+    await drawCards(jobs);
+    const rows = checked.map(p => `<section><h2>${esc(p.date || 'no date')} · ${esc(p.topic)} · ${esc(p.status)}</h2>
+<img src="${p.id}.png" alt="${esc(p.alt)}"><pre>${esc(postText(p, 'bluesky'))}</pre><p><b>Alt text:</b> ${esc(p.alt)}</p>
+<p><a href="${esc(p.link)}">Worked answer in the playground</a></p></section>`).join('\n');
+    fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Daily puzzles: preview</title>
+<style>body{font:16px/1.5 system-ui;max-width:900px;margin:auto;padding:16px}img{width:100%;border-radius:10px}pre{white-space:pre-wrap;background:#f3f4f8;padding:12px;border-radius:8px}</style>
+<h1>Daily puzzles: preview</h1>${rows}`);
+    fs.writeFileSync(path.join(dir, 'links.json'), JSON.stringify(Object.fromEntries(checked.map(p => [p.id, p.link])), null, 1));
+    console.log(`preview: ${checked.length} puzzles in ${dir}`);
+    return;
+  }
+
+  // --site: the published days, their cards, pages and posts, and the archive
+  const days = approved.filter(p => p.date <= today).sort((a, b) => a.date.localeCompare(b.date));
+  fs.mkdirSync(dir, { recursive: true });
+  const jobs = [];
+  days.forEach((p, k) => {
+    const d = path.join(dir, p.date);
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, 'index.html'), dayPage(p, days[k - 1]));
+    fs.writeFileSync(path.join(d, 'post.json'), JSON.stringify({
+      id: p.id, date: p.date, url: pageUrl(p), image: pageUrl(p) + 'card.png', alt: p.alt,
+      bluesky: postText(p, 'bluesky'), mastodon: postText(p, 'mastodon')
+    }, null, 1) + '\n');
+    jobs.push({ p, png: p.png, out: path.join(d, 'card.png') });
+  });
+  await drawCards(jobs);
+  fs.writeFileSync(path.join(dir, 'index.html'), archivePage(days));
+  console.log(`daily puzzles: ${days.length} published up to ${today}`);
+}
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();

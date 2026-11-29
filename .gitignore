@@ -16,3 +16,7 @@ _site/
 # secrets
 .dockerhub-token
 .env
+
+# playwright-core for the daily puzzle cards (installed by the site build)
+lite/node_modules/
+lite/package.json
