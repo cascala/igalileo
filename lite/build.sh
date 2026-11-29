@@ -24,6 +24,8 @@ WASM="$ENGINE/target/wasm32-unknown-unknown/release/galileo_rs.wasm"
 
 echo "== check: every example notebook runs in the WebAssembly engine"
 (cd "$ROOT" && node lite/test-notebooks.mjs "$WASM" examples/*.ipynb examples/*/*.ipynb)
+echo "== check: every daily puzzle's picture and answer run, and give the expected answers"
+node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/puzzles.json" --check
 
 echo "== JupyterLite kernel extension"
 cp "$WASM" "$ROOT/lite/kernel/src/galileo.wasm"
@@ -53,6 +55,8 @@ cp -r "$ROOT/site" "$OUT"
 (cd "$ROOT/lite" && jupyter lite build --no-sourcemaps --lite-dir . --contents "$WORK/contents" \
   --output-dir "$OUT/lab" --FederatedExtensionAddon.extra_labextensions_path=kernel/build/labextensions)
 rm -f "$ROOT/lite/.jupyterlite.doit.db"
+echo "== daily puzzles published so far: pages, cards and posts (cards need playwright-core)"
+node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/puzzles.json" --site "$OUT/daily"
 echo "== language reference, from the engine's docs/"
 node "$ROOT/lite/reference.mjs" "$ENGINE" "$OUT"
 echo "== galileo-embed.zip, for offline use"
