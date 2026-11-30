@@ -3,6 +3,7 @@
     "id": "einstein-mercury",
     "date": "2026-12-01",
     "status": "approved",
+    "live": "2026-11-30",
     "topic": "Relativity",
     "title": "Explanation of the perihelion motion of Mercury from the general theory of relativity",
     "authors": "Albert Einstein",
@@ -83,7 +84,8 @@
   {
     "id": "schwarzschild",
     "date": "2026-12-02",
-    "status": "draft",
+    "status": "approved",
+    "live": "2026-11-30",
     "topic": "Relativity",
     "title": "On the gravitational field of a mass point according to Einstein's theory",
     "authors": "Karl Schwarzschild",

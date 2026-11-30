@@ -51,5 +51,6 @@ for the puzzles (`id`, `date`, `status`, `alt`, `picture`, `answer`, `expect`), 
 | `summary` | what the paper found, for the post |
 | `about` | short paragraphs for the page: who, what problem, why it mattered |
 | `tags` | the Bluesky tags, when a paper needs others than the series' |
+| `live` | a date from which the page is public, when that is before `date` (optional; the post still goes out on `date`) |
 
     node lite/daily.mjs path/to/galileo.wasm daily/papers.json --check

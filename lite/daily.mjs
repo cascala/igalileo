@@ -329,7 +329,8 @@ async function main() {
   }
 
   // --site: the published days, their cards, pages and posts, and the archive
-  const days = approved.filter(p => p.date <= today).sort((a, b) => a.date.localeCompare(b.date));
+  // an entry with "live" (a date) has its page from that day on; it is still posted on its own date
+  const days = approved.filter(p => (p.live || p.date) <= today).sort((a, b) => a.date.localeCompare(b.date));
   fs.mkdirSync(dir, { recursive: true });
   const jobs = [];
   days.forEach((p, k) => {
