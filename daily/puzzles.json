@@ -94,9 +94,10 @@
       "// R dropped out: the gap does not depend on the size of the sphere at all.",
       "eval(1/(2*pi))",
       "// Answer: yes. The rope rises about 16 cm all around, the same for the Earth, a football or a marble.",
-      "// With the Earth's radius filled in, the numbers agree:",
-      "Re = 6371000",
-      "eval(1/(2*pi) + 0*Re)",
+      "// With the Earth's real radius (6371 km): the snug rope is C = 2*pi*Re meters long. The longer rope has radius (C + 1)/(2*pi), so the gap is",
+      "Re = 6371000; C = 2*pi*Re;",
+      "(C + 1)/(2*pi) - Re",
+      "// Exactly 1/(2*pi) again: the Earth's 6371 km cancels out.",
       "// Going further: how much longer would the rope need to be to lift it 2 meters? Change the 1 in the first equation."
     ],
     "expect": [
