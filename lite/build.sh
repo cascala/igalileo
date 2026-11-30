@@ -59,6 +59,21 @@ echo "== daily puzzles published so far: pages, cards and posts (cards need play
 node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/puzzles.json" --site "$OUT/daily"
 echo "== language reference, from the engine's docs/"
 node "$ROOT/lite/reference.mjs" "$ENGINE" "$OUT"
+echo "== visitor counts (GoatCounter: no cookies, no personal data) on every page but the embed kit"
+python3 - "$OUT" <<'PY'
+import pathlib, sys
+tag = '<script data-goatcounter="https://mathgalileo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+n = 0
+for f in pathlib.Path(sys.argv[1]).rglob('*.html'):
+    if 'embed' in f.parts:
+        continue
+    s = f.read_text(encoding='utf-8')
+    if 'data-goatcounter' in s or '</head>' not in s:
+        continue
+    f.write_text(s.replace('</head>', tag + '\n</head>', 1), encoding='utf-8')
+    n += 1
+print(f'counter added to {n} pages')
+PY
 echo "== galileo-embed.zip, for offline use"
 python3 "$ROOT/lite/embed_zip.py" "$OUT/embed"
 touch "$OUT/.nojekyll"
