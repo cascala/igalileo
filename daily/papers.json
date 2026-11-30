@@ -14,9 +14,9 @@
     "card": "Why Mercury's orbit turns <i>43″</i> a century",
     "summary": "Einstein shows that his new theory of gravity turns Mercury's orbit by 43 arcseconds a century: the gap Newton's theory had never closed.",
     "about": [
-      "Since the 1850s astronomers knew that Mercury's perihelion, the point where it passes closest to the Sun, creeps forward faster than the pull of the other planets explains: about 43 arcseconds a century too fast.",
-      "On 18 November 1915, a week before he wrote down the final field equations, Einstein presented this short paper to the Prussian Academy. In his new theory a planet's orbit does not quite close: each turn, the ellipse rotates by 6πGM/(c²a(1 − e²)). For Mercury that is 43 arcseconds a century, the missing amount. Einstein later said the result kept him beside himself with excitement for days.",
-      "The calculation behind the button uses the exact field of the Sun that Schwarzschild found two months later, and gives the same result: from the quantities an orbit keeps, to the orbit equation, to the small extra term that makes the ellipse turn, to the 43 arcseconds."
+      "A planet in Newton's theory, alone with the Sun, moves on an ellipse that closes on itself: after one orbit it is back where it started, and its perihelion, the point closest to the Sun, stays put. Mercury's perihelion does move, by 574 arcseconds a century (an arcsecond is 1/3600 of a degree). The pull of the other planets explains 531 of them. The last 43 arcseconds a century had puzzled astronomers since the 1850s.",
+      "On 18 November 1915, a week before he wrote down the final field equations, Einstein presented this short paper to the Prussian Academy. In his theory a planet's orbit does not quite close: each turn, the ellipse rotates by 6πGM/(c²a(1 − e²)), where a is the orbit's semi-major axis and e its eccentricity. For Mercury that is 43 arcseconds a century, the missing amount. Einstein later said the result kept him beside himself with excitement for days.",
+      "The calculation behind the button follows the argument step by step, with a note before every line. It uses the exact field of the Sun that Schwarzschild found two months later: from the two quantities every orbit keeps, to the equation for the orbit's shape, to the small extra term that makes the ellipse turn, to the 43 arcseconds. It needs calculus and Newton's orbits, and no earlier relativity."
     ],
     "alt": "An orbit close to a black hole, in units where the mass is 1, starting at r = 20. It is a rosette: an ellipse whose closest point moves forward by a large angle on every orbit.",
     "picture": [
@@ -24,42 +24,630 @@
       "window(legend(o, \"orbit near a black hole\"), -24, 24, -24, 24)"
     ],
     "answer": [
-      "// The Sun's field is the Schwarzschild metric, with r_s = 2GM/c^2 (about 3 km for the Sun) and units where c = 1:",
+      "// STEP 1. The field of the Sun. In general relativity gravity is the geometry of spacetime, described by a metric: the rule that turns small steps dt, dr, dtheta, dphi into the time a clock measures along them. Outside a round, non-spinning body the metric is Schwarzschild's. We use units with c = 1 and write r_s = 2 G M/c^2, the Schwarzschild radius (about 3 km for the Sun).",
       "g = metric.schwarzschild",
-      "// The metric does not depend on t or phi, so every orbit keeps two numbers: its energy E and its angular momentum L.",
+      "ds2(g)",
+      "// Far from the Sun (r much bigger than r_s) this is the flat spacetime of special relativity, -dt^2 + dr^2 + r^2 (angles). The factors 1 - r_s/r are where gravity lives.",
+      "// STEP 2. Two quantities every orbit keeps. A planet in free fall follows a geodesic: the path along which its own clock ticks the most. geodesics(g) would give four coupled equations. There is a shortcut: when the metric does not depend on a coordinate, a matching quantity stays constant along every geodesic (the same idea as in Newton's mechanics: no change in time means energy is conserved, no change under rotation means angular momentum is conserved). conserved(g) finds them. Velocities are written d(x, s), with s the planet's own time:",
       "conserved(g)",
-      "// Put the orbit in the plane theta = pi/2 and write u = 1/r. With E and L fixed, the line element gives (du/dphi)^2 = F(u):",
-      "F = (E^2 - (1 - r_s*u)*(1 + L^2*u^2))/L^2",
-      "// Differentiate once more: d^2u/dphi^2 = F'(u)/2. That is the orbit equation u'' + u = r_s/(2 L^2) + (3/2) r_s u^2.",
-      "explain = \"teach\"",
+      "// The metric does not contain t or phi, so we get two constants. The first, (1 - r_s/r) dt/ds up to sign, is the energy per unit mass E. The second, r^2 dphi/ds in the plane of the orbit (theta = pi/2), is the angular momentum per unit mass L. Solve them for the two rates:",
+      "tdot = E/(1 - r_s/r); phidot = L/r^2",
+      "// STEP 3. How fast r changes. The planet's own clock ticks by ds, so along its path ds^2 = -1 per unit of s (the metric's line element, with a minus sign for time). With theta = pi/2 that reads -(1 - r_s/r) tdot^2 + rdot^2/(1 - r_s/r) + r^2 phidot^2 = -1. Solve it for rdot^2:",
+      "rdot2 = simplify((1 - r_s/r)*((1 - r_s/r)*tdot^2 - 1 - r^2*phidot^2))",
+      "// Written out: rdot^2 = E^2 - 1 + r_s/r - L^2/r^2 + r_s L^2/r^3. The first four terms are Newton's energy equation (r_s/r = 2 G M/r is the gravity, L^2/r^2 the centrifugal barrier). The last term, r_s L^2/r^3, is new: an extra pull that grows quickly close to the Sun.",
+      "// STEP 4. The shape of the orbit. We want r as a function of the angle phi, not of time. Newton's orbits are simplest in u = 1/r: an ellipse is u = (1 + e cos(phi))/p. Since dr/ds = (dr/dphi) phidot = -L du/dphi, we get (du/dphi)^2 = rdot^2/L^2. In u:",
+      "F = expand(simplify(subs(rdot2, r, 1/u)/L^2))",
+      "// So (du/dphi)^2 = F(u). Differentiate both sides with respect to phi: 2 u' u'' = F'(u) u', so u'' = F'(u)/2:",
       "expand(d(F, u)/2)",
-      "explain = \"brief\"",
-      "// Without the last term this is Newton's orbit equation. Its solutions are ellipses that close: call m = r_s/(2 L^2), then",
+      "// This is the orbit equation: u'' + u = r_s/(2 L^2) + (3/2) r_s u^2. Newton's version is u'' + u = G M/L^2, and r_s/(2 L^2) is exactly G M/L^2. Everything new is the term (3/2) r_s u^2. How big is it next to Newton's term? Their ratio is 3 u^2 L^2, about 3 v^2/c^2 with v the orbital speed. For Mercury, v = 47.36 km/s:",
+      "eval(3*(47.36e3 m/s/const.c)^2)",
+      "// About 7.5e-8: tiny, which is why Newton works so well. But it acts on every orbit, and its effect adds up.",
+      "// STEP 5. Newton's orbit. Drop the small term and call m = r_s/(2 L^2) = G M/L^2:",
       "dsolve(d(u, phi, 2) + u == m, u, phi)",
-      "// that is u0 = m (1 + k cos(phi)), with k the eccentricity. Now feed the ellipse into the small extra term (3/2) r_s u^2:",
+      "// Choosing the angle so that the perihelion is at phi = 0, that is u0 = m (1 + k cos(phi)): an ellipse with eccentricity k and semi-latus rectum 1/m. It repeats every 2 pi, so it closes.",
       "u0 = m*(1 + k*cos(phi))",
+      "// STEP 6. The correction. Write u = u0 + w with w small. Putting it in the full equation and keeping only first-order terms leaves w'' + w = (3/2) r_s u0^2. Expand the right side:",
       "expand(3/2*r_s*u0^2)",
-      "// The constant and cos(phi)^2 parts only stretch the ellipse a little. The cos(phi) part pushes at the orbit's own rhythm, so its effect grows turn after turn:",
+      "// Three kinds of terms: a constant, cos(phi)^2 and cos(phi). The first two only nudge the size and shape of the ellipse a little. The cos(phi) term is different: it pushes at exactly the orbit's own rhythm, like pushing a swing at the right moment each time, so its effect grows orbit after orbit. Solve for its effect:",
       "dsolve(d(w, phi, 2) + w == 3*r_s*m^2*k*cos(phi), w, phi)",
-      "// So u = m (1 + k cos(phi) + k x phi sin(phi)) with x = (3/2) r_s m. To first order in x that is m (1 + k cos((1 - x) phi)):",
+      "// The term phi sin(phi) grows with every turn. Call x = (3/2) r_s m; then u = m (1 + k cos(phi) + k x phi sin(phi)) + (small bounded terms).",
+      "// STEP 7. Why that means a turning ellipse. For small x, cos((1 - x) phi) = cos(phi) + x phi sin(phi) to first order. Check:",
       "taylor(cos((1 - x)*phi) - (cos(phi) + x*phi*sin(phi)), x, 0, 1)",
-      "// The closest point comes back after phi = 2 pi/(1 - x), a little more than one full turn. The extra angle per orbit:",
+      "// So u = m (1 + k cos((1 - x) phi)): still an ellipse, but the perihelion (where the cosine is 1) comes back only after (1 - x) phi = 2 pi, a little more than one full turn. The extra angle per orbit:",
       "taylor(2*pi/(1 - 3/2*r_s*m) - 2*pi, r_s, 0, 1)",
-      "// For an ellipse with semi-major axis a, 1/m = a (1 - k^2), so the orbit turns by 3 pi r_s/(a (1 - k^2)) = 6 pi G M/(c^2 a (1 - k^2)). Now Mercury's numbers:",
-      "rs = 2*const.G*const.Msun/const.c^2",
+      "// Delta phi = 3 pi r_s m. For an ellipse with semi-major axis a, 1/m = a (1 - k^2), and r_s = 2 G M/c^2, so Delta phi = 6 pi G M/(c^2 a (1 - k^2)): Einstein's formula.",
+      "// STEP 8. Mercury's numbers. The Sun's r_s:",
+      "rs = eval(2*const.G*const.Msun/const.c^2)",
       "convert(rs, km)",
+      "// Mercury's orbit: semi-major axis 57.909 million km, eccentricity 0.2056. The turn per orbit, in radians:",
       "a = 57.909e9 m; ecc = 0.2056",
       "shift = eval(3*pi*rs/(a*(1 - ecc^2)))",
-      "// That is radians per orbit. Mercury goes round 36525/87.969 times a century; in arcseconds:",
+      "// Mercury goes round the Sun every 87.969 days, so 36525/87.969 = 415 times a century. One radian is 180/pi degrees, one degree 3600 arcseconds. Per century, in arcseconds:",
       "eval(shift*36525/87.969*180/pi*3600)",
-      "// 43 arcseconds a century, the amount astronomers could not explain. Close to a black hole the same effect is huge: the orbit becomes a rosette.",
+      "// 43 arcseconds a century: exactly the part of Mercury's motion that Newton's theory could not explain.",
+      "// Near a black hole the same effect is enormous. Here is a numerically integrated geodesic around a black hole, in units where its mass is 1 (so r_s = 2), swinging between about r = 8 and r = 20: each loop turns by a large angle, and the orbit draws a rosette.",
       "o = geodesic(metric([t r theta phi], -(1 - 2/r)*dt^2 + dr^2/(1 - 2/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2), [0 20 pi/2 0], [1.02 0 0 0.0095], 1700, [r*cos(phi) r*sin(phi)])",
       "window(legend(o, \"orbit near a black hole\"), -24, 24, -24, 24)"
     ],
     "expect": [
       [
         "eval(shift*36525/87.969*180/pi*3600)",
-        "42.9815077997613"
+        "42.981507799761296"
+      ],
+      [
+        "expand(d(F, u)/2)",
+        "r_s/(2*L^2)+3*r_s*u^2/2-u"
+      ]
+    ]
+  },
+  {
+    "id": "schwarzschild",
+    "date": "2026-12-02",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "On the gravitational field of a mass point according to Einstein's theory",
+    "authors": "Karl Schwarzschild",
+    "year": "1916",
+    "journal": "Proceedings of the Prussian Academy of Sciences",
+    "source": "https://arxiv.org/abs/physics/9905030",
+    "question": "What is the exact gravitational field outside a single round mass, such as a star?",
+    "headline": "Weeks after Einstein published his field equations, Schwarzschild solved them exactly, from the Russian front.",
+    "card": "The first exact solution, <i>1 − r<sub>s</sub>/r</i>",
+    "summary": "Schwarzschild finds the first exact solution of Einstein's equations, the field of a star, written while serving on the Russian front.",
+    "about": [
+      "Einstein's field equations of November 1915 are ten coupled nonlinear partial differential equations. Einstein himself solved them only approximately, and expected no exact solution to be found soon.",
+      "Karl Schwarzschild, director of the Potsdam observatory, was then an artillery officer on the Russian front. Within weeks he sent Einstein the exact field outside a round mass. Einstein had it presented to the Prussian Academy in January 1916. Schwarzschild died that May of an illness caught at the front.",
+      "His solution still describes the field of the Sun and of every non-spinning black hole. The calculation behind the button finds it from a general round, static metric in a few steps."
+    ],
+    "alt": "The two metric functions of the Schwarzschild solution against r, with r_s = 1: 1 - r_s/r rises from below zero to 1, and 1/(1 - r_s/r) falls from infinity at r = r_s toward 1.",
+    "picture": [
+      "p = show(plot(1 - 1/r, r, 0.05, 5), plot(1/(1 - 1/r), r, 1.05, 5))",
+      "window(legend(p, \"-g_tt = 1 - r_s/r\", \"g_rr = 1/(1 - r_s/r)\"), 0, 5, -3, 5)"
+    ],
+    "answer": [
+      "// Round and unchanging in time: the most general such metric has two unknown functions of r, f(r) and h(r). Units with G = c = 1.",
+      "g = metric([t r theta phi], -f(r)*dt^2 + dr^2/h(r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)",
+      "// Empty space outside the star: the field equations with no matter.",
+      "e = fieldeqs(g)",
+      "// The first equation holds h alone: r h' + h = 1.",
+      "dsolve(e[0], h, r)",
+      "// So h = 1 + C1/r. Far away gravity must be Newton's, which fixes C1 = -r_s with r_s = 2 G M/c^2, the Schwarzschild radius. Put that in and solve for f:",
+      "g = metric([t r theta phi], -f(r)*dt^2 + dr^2/(1 - r_s/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)",
+      "dsolve(fieldeqs(g)[0], f, r)",
+      "// C1 only rescales the clock t; with C1 = 1 time runs normally far away. That is Schwarzschild's metric:",
+      "s = metric([t r theta phi], -(1 - r_s/r)*dt^2 + dr^2/(1 - r_s/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)",
+      "// It solves every field equation:",
+      "fieldeqs(s)",
+      "// At r = r_s the metric misbehaves, but the curvature does not: the Kretschmann invariant is finite there and blows up only at r = 0.",
+      "kretschmann(s)",
+      "// How big is r_s? For the Sun and for the Earth:",
+      "convert(2*const.G*const.Msun/const.c^2, km)",
+      "convert(2*const.G*const.Mearth/const.c^2, mm)",
+      "// Both lie deep inside the body, where this outside solution does not apply. A body smaller than its r_s is a black hole.",
+      "p = show(plot(1 - 1/r, r, 0.05, 5), plot(1/(1 - 1/r), r, 1.05, 5))",
+      "window(legend(p, \"-g_tt = 1 - r_s/r\", \"g_rr = 1/(1 - r_s/r)\"), 0, 5, -3, 5)"
+    ],
+    "expect": [
+      [
+        "fieldeqs(s)",
+        "[]"
+      ],
+      [
+        "dsolve(e[0], h, r)",
+        "(C1+r)/r"
+      ]
+    ]
+  },
+  {
+    "id": "reissner-nordstrom",
+    "date": "2026-12-03",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "On the self-gravitation of the electric field according to Einstein's theory",
+    "authors": "Hans Reissner",
+    "year": "1916",
+    "journal": "<i>Annalen der Physik</i>",
+    "source": "https://doi.org/10.1002/andp.19163550905",
+    "question": "What is the gravitational field of a round mass that also carries an electric charge?",
+    "headline": "A charged mass has two horizons, and with enough charge none at all.",
+    "card": "A charged mass: <i>1 − r<sub>s</sub>/r + r<sub>Q</sub><sup>2</sup>/r<sup>2</sup></i>",
+    "summary": "Reissner adds electric charge to Schwarzschild's solution. The field's own energy bends space too, and a charged black hole gets two horizons.",
+    "about": [
+      "An electric field carries energy, and in Einstein's theory energy is a source of gravity. Hans Reissner, an engineer who worked on aircraft, worked out what that means for a charged ball in 1916. Gunnar Nordström found the same solution independently in 1918.",
+      "The charge adds one term, r_Q²/r², to Schwarzschild's metric. It pushes back against the mass: the single horizon splits in two, and with enough charge both disappear.",
+      "The calculation behind the button checks that the field of a point charge is exactly the source this metric needs, then finds the horizons."
+    ],
+    "alt": "g_tt of a charged mass with r_s = 2, for three charges. With r_Q = 0.8 the curve dips below zero between two horizons; with r_Q = 1 it touches zero once; with r_Q = 1.2 it stays above zero.",
+    "picture": [
+      "p = show(plot(1 - 2/r + 0.64/r^2, r, 0.3, 6), plot(1 - 2/r + 1/r^2, r, 0.3, 6), plot(1 - 2/r + 1.44/r^2, r, 0.3, 6))",
+      "window(legend(p, \"r_Q = 0.8: two horizons\", \"r_Q = 1: they meet\", \"r_Q = 1.2: none\"), 0, 6, -1, 2)"
+    ],
+    "answer": [
+      "// The charged mass, with r_s = 2 M and r_Q^2 proportional to the charge squared (units with G = c = 1):",
+      "R = metric.rn",
+      "ds2(R)",
+      "// The electric field of a point charge Q: F = dA with the potential A = -Q/r dt.",
+      "F = ext(tensor(R, \"d\", [-Q/r, 0, 0, 0]))",
+      "nonzero(F)",
+      "// Put the field's energy and stress into Einstein's equations. One condition is left:",
+      "fieldeqs(R, emtensor(F))",
+      "// So r_Q^2 = 4 pi Q^2: the metric is exactly the field of the charge. The horizons are where g_tt = 0:",
+      "solve(R[0,0] == 0, r)",
+      "// Two horizons while r_s > 2 r_Q. They meet when r_s = 2 r_Q, and for more charge there is no horizon at all, only a bare singularity at r = 0.",
+      "p = show(plot(1 - 2/r + 0.64/r^2, r, 0.3, 6), plot(1 - 2/r + 1/r^2, r, 0.3, 6), plot(1 - 2/r + 1.44/r^2, r, 0.3, 6))",
+      "window(legend(p, \"r_Q = 0.8: two horizons\", \"r_Q = 1: they meet\", \"r_Q = 1.2: none\"), 0, 6, -1, 2)"
+    ]
+  },
+  {
+    "id": "einstein-static",
+    "date": "2026-12-04",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "Cosmological considerations in the general theory of relativity",
+    "authors": "Albert Einstein",
+    "year": "1917",
+    "journal": "Proceedings of the Prussian Academy of Sciences",
+    "source": "https://einsteinpapers.press.princeton.edu/vol6-trans/433",
+    "question": "Can the whole universe be finite, filled with matter and unchanging in time?",
+    "headline": "To keep the universe still, Einstein added one term to his equations: the cosmological constant.",
+    "card": "A still universe needs <i>Λ = 1/A<sup>2</sup></i>",
+    "summary": "Einstein builds the first model of the whole universe: a closed, unchanging space. To hold it still he adds the cosmological constant.",
+    "about": [
+      "In 1917 nobody knew the universe was expanding. Einstein wanted a model of the whole cosmos that was finite, evenly filled with matter and the same at all times.",
+      "His equations would not allow it: matter alone makes a closed universe collapse. So he added a term, Λ g, the cosmological constant, whose push balances the pull of the matter. When Hubble found the expansion in 1929, Einstein dropped it. Today Λ is back, as the dark energy that speeds the expansion up.",
+      "The calculation behind the button takes a closed space of radius A filled with still dust, shows that it fails without Λ, and finds the Λ and the density that hold it still."
+    ],
+    "alt": "The radius A of Einstein's static universe against its matter density rho: A = 1/sqrt(4 pi rho), large for thin matter and smaller as the density grows.",
+    "picture": [
+      "plot(1/sqrt(4*pi*x), x, 0.01, 0.5)",
+      "legend(ans, \"radius A against density rho (G = c = 1)\")"
+    ],
+    "answer": [
+      "// A closed space: a 3-sphere of radius A (angle c from the pole), the same at all times. Units with G = c = 1.",
+      "g = metric([t c th ph], -dt^2 + A^2*(dc^2 + sin(c)^2*dth^2 + sin(c)^2*sin(th)^2*dph^2))",
+      "// Fill it with dust at rest, density rho and no pressure. Einstein's original equations:",
+      "fieldeqs(g, fluid(g, rho, 0))",
+      "// The second equation says -1/A^2 == 0: impossible. Matter alone cannot keep a closed universe still. Now add the cosmological constant Lambda:",
+      "e = fieldeqs(g, fluid(g, rho, 0), Lambda)",
+      "solve(e, [rho, Lambda])",
+      "// Lambda = 1/A^2 and 4 pi rho = 1/A^2: the density sets the size. With a density of about 1e-26 kg/m^3, the radius would be",
+      "eval(convert(const.c/sqrt(4*pi*const.G*1e-26 kg/m^3), ly))",
+      "// about ten billion light-years. Eddington showed in 1930 that the balance is unstable: a little more or less matter and the universe collapses or expands.",
+      "plot(1/sqrt(4*pi*x), x, 0.01, 0.5)",
+      "legend(ans, \"radius A against density rho (G = c = 1)\")"
+    ],
+    "expect": [
+      [
+        "solve(e, [rho, Lambda])",
+        "[1/(4*pi*A^2), 1/A^2]"
+      ]
+    ]
+  },
+  {
+    "id": "de-sitter",
+    "date": "2026-12-05",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "On Einstein's theory of gravitation and its astronomical consequences, third paper",
+    "authors": "Willem de Sitter",
+    "year": "1917",
+    "journal": "<i>Monthly Notices of the Royal Astronomical Society</i>",
+    "source": "https://doi.org/10.1093/mnras/78.1.3",
+    "question": "What does a universe with the cosmological constant and no matter at all look like?",
+    "headline": "A universe with no matter, only the cosmological constant, grows exponentially.",
+    "card": "An empty universe that grows like <i>e<sup>Ht</sup></i>",
+    "summary": "Months after Einstein's static universe, de Sitter finds a different solution: no matter, only the cosmological constant. It expands exponentially.",
+    "about": [
+      "Willem de Sitter, an astronomer in Leiden, took Einstein's new cosmological constant and asked what it does on its own, with no matter at all.",
+      "The answer was a universe that is not empty of motion: test particles fly apart, faster and faster. Light from far away arrives reddened, which is how astronomers would later find the expansion. Today de Sitter space describes both cosmic inflation and the far future of our own universe, as dark energy takes over.",
+      "The calculation behind the button finds the condition Lambda = 3 H^2 twice: in de Sitter's static coordinates and in the expanding form a = exp(H t)."
+    ],
+    "alt": "Two scale factors against time: exp(t - 1) for de Sitter's empty universe curves up ever faster, while t^(2/3) for a matter-filled universe grows ever slower.",
+    "picture": [
+      "p = show(plot(exp(t - 1), t, 0, 3), plot(t^(2/3), t, 0, 3))",
+      "legend(p, \"empty with Lambda: a = exp(H t)\", \"dust, no Lambda: a = t^(2/3)\")"
+    ],
+    "answer": [
+      "// De Sitter's solution, in static coordinates with H a constant (units with c = 1):",
+      "g = metric.desitter",
+      "ds2(g)",
+      "// No matter, only Lambda. The field equations leave one condition:",
+      "fieldeqs(g, 0, Lambda)",
+      "// Its curvature is the same everywhere:",
+      "ricciscalar(g)",
+      "// The same space, sliced by moving observers, is a flat universe whose scale factor grows like exp(H t):",
+      "u = metric([t x y z], -dt^2 + exp(2*H*t)*(dx^2 + dy^2 + dz^2))",
+      "fieldeqs(u, 0, Lambda)",
+      "// Again Lambda = 3 H^2. The expansion rate a'/a = H stays constant, so distances double again and again in equal times:",
+      "dsolve(d(a, t) == H*a, a, t, 0, 1)",
+      "p = show(plot(exp(t - 1), t, 0, 3), plot(t^(2/3), t, 0, 3))",
+      "legend(p, \"empty with Lambda: a = exp(H t)\", \"dust, no Lambda: a = t^(2/3)\")"
+    ],
+    "expect": [
+      [
+        "fieldeqs(u, 0, Lambda)",
+        "[Lambda-3*H^2 == 0]"
+      ]
+    ]
+  },
+  {
+    "id": "eclipse-1919",
+    "date": "2026-12-06",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "A determination of the deflection of light by the Sun's gravitational field, from observations made at the total eclipse of May 29, 1919",
+    "authors": "Dyson, Eddington and Davidson",
+    "year": "1920",
+    "journal": "<i>Philosophical Transactions of the Royal Society A</i>",
+    "source": "https://doi.org/10.1098/rsta.1920.0009",
+    "question": "How much does the Sun bend starlight passing its edge: Newton's value, or twice that?",
+    "headline": "The 1919 eclipse measured starlight bent by the Sun, by twice the Newtonian amount.",
+    "card": "Starlight bent by <i>1.75″</i>",
+    "summary": "The 1919 eclipse shows the Sun bending starlight by about Einstein's 1.75 arcseconds, not Newton's half of it. Einstein becomes famous overnight.",
+    "about": [
+      "Light has energy, so even Newton's gravity bends it: a grazing ray turns by 2GM/(c²R), 0.87 arcseconds at the Sun's edge. Einstein's theory predicts twice that, because space itself is curved as well.",
+      "Stars near the Sun can only be seen during a total eclipse. In May 1919 Eddington went to the island of Príncipe and Andrew Crommelin to Sobral in Brazil. Their plates, read in this paper, sided with Einstein. The announcement in London in November 1919 made headlines around the world.",
+      "The calculation behind the button works out both predictions with the Sun's mass and radius."
+    ],
+    "alt": "The predicted deflection of starlight against how far from the Sun's center the ray passes: 1.75 arcseconds at the edge, falling off as 1/x.",
+    "picture": [
+      "plot(1.75/x, x, 1, 10)",
+      "legend(ans, \"deflection in arcseconds, at x solar radii from the center\")"
+    ],
+    "answer": [
+      "// A ray passing the Sun at distance b, its radius for a grazing ray:",
+      "b = const.Rsun",
+      "// Newton's gravity, treating light as fast particles, bends it by 2 G M/(c^2 b) radians:",
+      "newton = eval(convert(2*const.G*const.Msun/(const.c^2*b)))",
+      "// Einstein's theory gives twice that, 4 G M/(c^2 b): time and space both bend. In arcseconds:",
+      "eval(newton*180/pi*3600)",
+      "eval(2*newton*180/pi*3600)",
+      "// 0.88 against 1.75 arcseconds. Sobral measured 1.98 and Principe 1.61, both much closer to Einstein. The deflection falls off as 1/b: twice as far out, half the bending.",
+      "plot(1.75/x, x, 1, 10)",
+      "legend(ans, \"deflection in arcseconds, at x solar radii from the center\")"
+    ]
+  },
+  {
+    "id": "kasner",
+    "date": "2026-12-07",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "Geometrical theorems on Einstein's cosmological equations",
+    "authors": "Edward Kasner",
+    "year": "1921",
+    "journal": "<i>American Journal of Mathematics</i>",
+    "source": "https://doi.org/10.2307/2370192",
+    "question": "Can an empty universe expand differently in different directions?",
+    "headline": "An empty universe can expand: it grows in two directions while it shrinks in the third.",
+    "card": "<i>p<sub>1</sub> + p<sub>2</sub> + p<sub>3</sub> = 1</i> and <i>p<sub>1</sub><sup>2</sup> + p<sub>2</sub><sup>2</sup> + p<sub>3</sub><sup>2</sup> = 1</i>",
+    "summary": "Kasner finds universes with no matter at all that still change: stretching in two directions while squeezing in the third.",
+    "about": [
+      "Edward Kasner, a geometer at Columbia (who also gave the world the word googol), looked for the simplest changing solutions of Einstein's equations in empty space: each direction scales as its own power of time, t^p1, t^p2, t^p3.",
+      "The equations allow exactly the exponents with p1 + p2 + p3 = 1 and p1² + p2² + p3² = 1. Apart from the trivial case, one of them is always negative: space grows in two directions and shrinks in the third. Decades later these solutions became the building blocks of the chaotic \"mixmaster\" approach to the Big Bang.",
+      "The calculation behind the button derives the conditions and checks Kasner's family of solutions."
+    ],
+    "alt": "The three Kasner exponents along Kasner's family, for u from 0 to 6: p1 stays negative, p2 and p3 positive, always summing to 1.",
+    "picture": [
+      "p = show(plot(-x/(1 + x + x^2), x, 0, 6), plot((1 + x)/(1 + x + x^2), x, 0, 6), plot(x*(1 + x)/(1 + x + x^2), x, 0, 6))",
+      "legend(p, \"p1\", \"p2\", \"p3\")"
+    ],
+    "answer": [
+      "// Each direction stretches as its own power of time (units with c = 1):",
+      "g = metric([t x y z], -dt^2 + t^(2*p1)*dx^2 + t^(2*p2)*dy^2 + t^(2*p3)*dz^2)",
+      "// Empty space: the field equations with no matter.",
+      "fieldeqs(g)",
+      "// The first says p1 p2 + p1 p3 + p2 p3 = 0. Adding the other three then gives p1 + p2 + p3 = p1^2 + p2^2 + p3^2. And (p1 + p2 + p3)^2 = p1^2 + p2^2 + p3^2 + 2 (p1 p2 + p1 p3 + p2 p3) is that same sum, so both sums are 1.",
+      "// Kasner's family, one number u for all of them:",
+      "D = 1 + u + u^2",
+      "p1 = -u/D; p2 = (1 + u)/D; p3 = u*(1 + u)/D",
+      "simplify(p1 + p2 + p3)",
+      "simplify(p1^2 + p2^2 + p3^2)",
+      "fieldeqs(metric([t x y z], -dt^2 + t^(2*p1)*dx^2 + t^(2*p2)*dy^2 + t^(2*p3)*dz^2))",
+      "// [] means every equation holds. For u = 1 the exponents are -1/3, 2/3, 2/3: two directions grow, one shrinks.",
+      "p = show(plot(-x/(1 + x + x^2), x, 0, 6), plot((1 + x)/(1 + x + x^2), x, 0, 6), plot(x*(1 + x)/(1 + x + x^2), x, 0, 6))",
+      "legend(p, \"p1\", \"p2\", \"p3\")"
+    ],
+    "expect": [
+      [
+        "simplify(p1^2 + p2^2 + p3^2)",
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "friedmann",
+    "date": "2026-12-08",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "On the curvature of space",
+    "authors": "Alexander Friedmann",
+    "year": "1922",
+    "journal": "<i>Zeitschrift für Physik</i>",
+    "source": "https://doi.org/10.1007/BF01332580",
+    "question": "If the universe is filled evenly with matter, must it be static, or can its size change in time?",
+    "headline": "Friedmann showed that Einstein's equations let the universe expand, or collapse.",
+    "card": "The universe can grow: <i>(a′/a)<sup>2</sup> = 8πρ/3 − k/a<sup>2</sup></i>",
+    "summary": "Friedmann, a mathematician in Petrograd, shows that a universe filled with matter need not stand still: its size can grow or shrink with time.",
+    "about": [
+      "Einstein assumed the universe was static and added the cosmological constant to keep it so. Alexander Friedmann, a mathematician and meteorologist in Petrograd, dropped that assumption and let the radius of the universe depend on time.",
+      "He found the two equations that still govern every model of the expanding universe. Einstein first answered that the paper contained an error, then withdrew the remark a year later. Friedmann died in 1925, before Hubble's observations proved him right.",
+      "The calculation behind the button gets both of Friedmann's equations straight from the metric, then the conservation of energy they imply."
+    ],
+    "alt": "The size a of a dust-filled universe against time t for the three curvatures: the closed universe rises and falls back like a cycloid, the flat one grows as t^(2/3), the open one grows fastest.",
+    "picture": [
+      "p = show(parametric(n - sin(n), 1 - cos(n), n, 0, 2*pi), plot((9/2)^(1/3)*t^(2/3), t, 0, 6.3), parametric(sinh(n) - n, cosh(n) - 1, n, 0, 2.6))",
+      "legend(p, \"k = 1, closed\", \"k = 0, flat\", \"k = -1, open\")"
+    ],
+    "answer": [
+      "// The same at every point and in every direction: space curves with k (1 closed, 0 flat, -1 open) and its size a(t) may change. Units with G = c = 1.",
+      "g = metric.frw",
+      "ds2(g)",
+      "// Fill it with a perfect fluid of density rho(t) and pressure p(t), and ask Einstein's equations:",
+      "fieldeqs(g, fluid(g, rho(t), p(t)))",
+      "// These are Friedmann's equations: (a'/a)^2 = 8 pi rho/3 - k/a^2, and a second for a''. A static a is not forced on the universe. Energy conservation, the divergence of the fluid's tensor:",
+      "simplify(div(raise(raise(fluid(g, rho(t), p(t)), 0), 1)))",
+      "// rho' + 3 (a'/a)(rho + p) = 0. For dust (p = 0) that means rho a^3 stays constant: the matter thins out as the universe grows.",
+      "// The dust solutions for the three curvatures, in the picture:",
+      "p = show(parametric(n - sin(n), 1 - cos(n), n, 0, 2*pi), plot((9/2)^(1/3)*t^(2/3), t, 0, 6.3), parametric(sinh(n) - n, cosh(n) - 1, n, 0, 2.6))",
+      "legend(p, \"k = 1, closed\", \"k = 0, flat\", \"k = -1, open\")"
+    ]
+  },
+  {
+    "id": "lemaitre",
+    "date": "2026-12-09",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "A homogeneous universe of constant mass and increasing radius accounting for the radial velocity of extra-galactic nebulae",
+    "authors": "Georges Lemaître",
+    "year": "1927",
+    "journal": "<i>Annales de la Société Scientifique de Bruxelles</i>",
+    "source": "https://doi.org/10.1093/mnras/91.5.483",
+    "question": "Why do distant galaxies rush away from us, faster the farther they are?",
+    "headline": "Two years before Hubble, Lemaître explained the receding galaxies with an expanding universe.",
+    "card": "Galaxies recede: <i>v = H d</i>",
+    "summary": "Lemaître, a Belgian priest and physicist, explains the receding galaxies with an expanding universe and estimates the expansion rate, two years before Hubble.",
+    "about": [
+      "By 1927 astronomers had measured that most spiral nebulae, other galaxies, move away from us. Georges Lemaître, a Catholic priest with a doctorate from MIT, found Friedmann's expanding solutions on his own and saw that they explain it.",
+      "In an expanding universe every distance grows at the same rate, so a galaxy twice as far recedes twice as fast: v = H d. Lemaître derived this law and estimated H from published data, two years before Hubble's famous paper. His French paper went largely unread until Eddington had it translated in 1931.",
+      "The calculation behind the button derives v = H d from the scale factor and, for a universe of dust, finds the age it implies."
+    ],
+    "alt": "The scale factor of a dust universe, a = t^(2/3) with today at t = 1, and its tangent line today. The tangent reaches zero at t = -1/2, so the age is two thirds of 1/H0.",
+    "picture": [
+      "p = show(plot(x^(2/3), x, 0, 2), plot(1 + 2/3*(x - 1), x, -0.6, 2))",
+      "legend(p, \"a(t) for dust, t in units of today\", \"the tangent today: slope H0\")"
+    ],
+    "answer": [
+      "// Distances in an expanding universe all scale with a(t): d = a(t) d0. Their rate of change:",
+      "dist = a(t)*d0",
+      "v = d(dist, t)",
+      "simplify(v/dist)",
+      "// v/d = a'/a is the same for every galaxy: v = H d with H = a'/a. That is the law of the receding galaxies.",
+      "// For a flat universe of dust, Friedmann's equation says (a'/a)^2 = 8 pi rho/3 with rho a^3 constant. Try a = (t/t0)^(2/3):",
+      "a = (t/t0)^(2/3)",
+      "simplify(3*d(a, t)^2/a^2*a^3)",
+      "// Constant, so it solves the equation. Then H = a'/a:",
+      "H = simplify(d(a, t)/a)",
+      "// Today H0 = 2/(3 t0): the universe's age is t0 = 2/(3 H0). With H0 = 70 km/s per megaparsec, in years:",
+      "H0 = 70 km/s/(3.0857e22 m)",
+      "eval(convert(2/(3*H0), yr))",
+      "// About 9.3 billion years, shorter than the oldest stars: one of the clues that led to dark energy.",
+      "p = show(plot(x^(2/3), x, 0, 2), plot(1 + 2/3*(x - 1), x, -0.6, 2))",
+      "legend(p, \"a(t) for dust, t in units of today\", \"the tangent today: slope H0\")"
+    ]
+  },
+  {
+    "id": "einstein-rosen",
+    "date": "2026-12-10",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "The particle problem in the general theory of relativity",
+    "authors": "Albert Einstein and Nathan Rosen",
+    "year": "1935",
+    "journal": "<i>Physical Review</i>",
+    "source": "https://doi.org/10.1103/PhysRev.48.73",
+    "question": "What happens to Schwarzschild's solution at r = r_s if you change coordinates cleverly?",
+    "headline": "Einstein and Rosen found that Schwarzschild's space is two sheets joined by a bridge.",
+    "card": "The Einstein–Rosen bridge: <i>r = w<sup>2</sup> + r<sub>s</sub></i>",
+    "summary": "Einstein and Rosen remove the trouble at r = r_s with a change of coordinates and find two copies of space joined by a bridge, the first wormhole.",
+    "about": [
+      "Einstein hoped to describe particles as smooth solutions of his equations, with no point where they break down. Schwarzschild's solution misbehaves at r = r_s, so Einstein and his assistant Nathan Rosen looked for coordinates in which it does not.",
+      "With r = w² + r_s, the metric is smooth everywhere, and w runs from minus to plus infinity: two copies of space, joined at w = 0 by a throat of radius r_s. This \"bridge\" was later called a wormhole. It cannot be crossed: it pinches off faster than light can pass.",
+      "The calculation behind the button makes the change of coordinates and checks that the curvature is finite at the throat."
+    ],
+    "alt": "The areal radius r = w^2 + 1 against the new coordinate w from -2 to 2: a parabola with its lowest point, the throat, at r = 1.",
+    "picture": [
+      "plot(x^2 + 1, x, -2, 2)",
+      "legend(ans, \"areal radius r = w^2 + r_s, with r_s = 1\")"
+    ],
+    "answer": [
+      "// Schwarzschild's metric, with r_s = 2 G M/c^2 (units with c = 1):",
+      "ds2(metric.schwarzschild)",
+      "// Einstein and Rosen's new coordinate: r = w^2 + r_s. recoord rewrites the metric in t, w, theta, phi:",
+      "b = recoord(metric.schwarzschild, [t w theta phi], [t, w^2 + r_s, theta, phi])",
+      "ds2(b)",
+      "// Nothing blows up any more: g_ww = 4 (w^2 + r_s) is smooth, and g_tt just touches zero at w = 0. The metric is the same for w and -w: two copies of the outside world, one for w > 0 and one for w < 0.",
+      "// The curvature at the throat w = 0 is finite:",
+      "K = kretschmann(b)",
+      "subs(K, w, 0)",
+      "// 12/r_s^4: the throat is an ordinary place, with the bridge of radius r_s between the two sheets.",
+      "plot(x^2 + 1, x, -2, 2)",
+      "legend(ans, \"areal radius r = w^2 + r_s, with r_s = 1\")"
+    ],
+    "expect": [
+      [
+        "subs(K, w, 0)",
+        "12/r_s^4"
+      ]
+    ]
+  },
+  {
+    "id": "oppenheimer-snyder",
+    "date": "2026-12-11",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "On continued gravitational contraction",
+    "authors": "Oppenheimer and Snyder",
+    "year": "1939",
+    "journal": "<i>Physical Review</i>",
+    "source": "https://doi.org/10.1103/PhysRev.56.455",
+    "question": "When a star has burned out and nothing holds it up, what happens as it collapses?",
+    "headline": "Oppenheimer and Snyder showed a dead star can collapse without end, cut off from the outside: the first black hole.",
+    "card": "A star collapses in <i>π/2 √(R<sup>3</sup>/2GM)</i>",
+    "summary": "Oppenheimer and Snyder follow a burned-out star as it collapses inside its own horizon, cut off from the outside: the first black hole.",
+    "about": [
+      "When a heavy star runs out of fuel, nothing may be left to hold it up against its own gravity. J. Robert Oppenheimer and his student Hartland Snyder took the simplest case, a ball of dust with no pressure, and followed its collapse exactly.",
+      "Inside, the ball is a piece of a closed Friedmann universe running backward. Seen by someone riding on it, it collapses to a point in a finite time. Seen from far away, it slows near r = r_s, its light reddens and dims, and it disappears. The paper appeared on September 1, 1939, the day the Second World War began, and was little noticed for twenty years.",
+      "The calculation behind the button solves the collapse inside the star and works out how long a star like the Sun would take."
+    ],
+    "alt": "The radius of a collapsing dust star against time: it starts at rest, falls slowly at first, then faster and faster, reaching zero in finite time.",
+    "picture": [
+      "parametric(n + sin(n), 1 + cos(n), n, 0, pi)",
+      "legend(ans, \"size of the collapsing ball against time, in units of A\")"
+    ],
+    "answer": [
+      "// Inside the dust ball the geometry is a closed Friedmann universe. For dust its size a obeys Friedmann's equation, (da/dt)^2 = 2 A/a - 1, with a = 2 A at rest at the start (units with G = c = 1).",
+      "// Its solution is a cycloid, with n running from 0 to pi:",
+      "a = A*(1 + cos(n)); t = A*(n + sin(n))",
+      "simplify((d(a, n)/d(t, n))^2 - (2*A/a - 1))",
+      "// 0: it solves the equation. It starts at a = 2 A at rest and reaches a = 0 at n = pi, after t = pi A.",
+      "// For a ball of mass M that starts at rest with radius R, the same cycloid gives the collapse time pi/2 sqrt(R^3/(2 G M)). For a ball with the mass and radius of the Sun, in minutes:",
+      "R = const.Rsun; M = const.Msun",
+      "eval(convert(pi/2*sqrt(R^3/(2*const.G*M)), min))",
+      "// Half an hour on the falling star's own clock. A distant observer never sees it end: the light from near r_s takes ever longer to climb out.",
+      "parametric(n + sin(n), 1 + cos(n), n, 0, pi)",
+      "legend(ans, \"size of the collapsing ball against time, in units of A\")"
+    ]
+  },
+  {
+    "id": "godel",
+    "date": "2026-12-12",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "An example of a new type of cosmological solutions of Einstein's field equations of gravitation",
+    "authors": "Kurt Gödel",
+    "year": "1949",
+    "journal": "<i>Reviews of Modern Physics</i>",
+    "source": "https://doi.org/10.1103/RevModPhys.21.447",
+    "question": "Do Einstein's equations allow a universe in which you could travel into your own past?",
+    "headline": "Gödel found a rotating universe in which you can travel into your own past.",
+    "card": "A rotating universe: <i>8πρ = 1, Λ = −1/2</i>",
+    "summary": "For Einstein's 70th birthday, Gödel finds a rotating universe filled with dust in which paths loop back in time.",
+    "about": [
+      "Kurt Gödel, the logician of the incompleteness theorems, was Einstein's close friend and walking companion in Princeton. For a volume celebrating Einstein's 70th birthday he found an exact solution of a new kind: a universe of dust that rotates everywhere.",
+      "Far enough from any observer, the light cones tip over so far that a path can go round a circle and arrive back before it left. Einstein's equations, it turned out, do not forbid travel into the past. Our universe does not rotate measurably, but the question Gödel raised is still open.",
+      "The calculation behind the button checks that Gödel's metric solves Einstein's equations and finds the density and cosmological constant it needs."
+    ],
+    "alt": "g_phi,phi of Gödel's universe against the distance r from an observer, in units of 4 a^2: positive near the observer, it falls to zero at r = 0.88 and turns negative beyond, where circles become closed paths in time.",
+    "picture": [
+      "plot(sinh(x)^2 - sinh(x)^4, x, 0, 1.05)",
+      "legend(ans, \"g_phi,phi in units of 4 a^2: negative past r = log(1 + sqrt(2))\")"
+    ],
+    "answer": [
+      "// Gödel's universe, with its size a set to 1 (units with G = c = 1):",
+      "g = metric([t x y z], -(dt + exp(x)*dy)^2 + dx^2 + exp(2*x)*dy^2/2 + dz^2)",
+      "// Its curvature is the same everywhere:",
+      "ricciscalar(g)",
+      "nonzero(riccitensor(g))",
+      "// Fill it with dust that rests in these coordinates, add a cosmological constant, and ask Einstein's equations:",
+      "e = fieldeqs(g, fluid(g, rho, 0, tensor(g, \"u\", [1 0 0 0])), Lambda)",
+      "solve(e, [rho, Lambda])",
+      "// 8 pi rho = 1 and Lambda = -1/2: dust held in balance by a negative cosmological constant, all of it rotating.",
+      "// In cylindrical coordinates around any observer, the circles at distance r have g_phi,phi = 4 (sinh(r)^2 - sinh(r)^4). It turns negative where sinh(r) = 1:",
+      "eval(asinh(1))",
+      "// Beyond r = log(1 + sqrt(2)) = 0.88, going round a circle is a path through time: it closes on itself.",
+      "plot(sinh(x)^2 - sinh(x)^4, x, 0, 1.05)",
+      "legend(ans, \"g_phi,phi in units of 4 a^2: negative past r = log(1 + sqrt(2))\")"
+    ],
+    "expect": [
+      [
+        "solve(e, [rho, Lambda])",
+        "[1/(8*pi), -1/2]"
+      ]
+    ]
+  },
+  {
+    "id": "pound-rebka",
+    "date": "2026-12-13",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "Apparent weight of photons",
+    "authors": "Robert Pound and Glen Rebka",
+    "year": "1960",
+    "journal": "<i>Physical Review Letters</i>",
+    "source": "https://doi.org/10.1103/PhysRevLett.4.337",
+    "question": "Does light gain energy when it falls 22.5 meters down a tower?",
+    "headline": "Pound and Rebka measured light falling 22.5 meters gain energy, by 2.5 parts in a thousand million million.",
+    "card": "Light falling 22.5 m shifts by <i>2.5 × 10<sup>−15</sup></i>",
+    "summary": "Pound and Rebka send gamma rays down a 22.5 m tower at Harvard and measure them gain energy, exactly as Einstein's theory predicts.",
+    "about": [
+      "Einstein predicted in 1907 that clocks run slower lower down in gravity, so light climbing up loses frequency and light falling down gains it. Over the height of a building the effect is a few parts in 10¹⁵, far too small to see with any light source of the day.",
+      "Robert Pound and his student Glen Rebka used the Mössbauer effect, which gives gamma rays of extremely sharp frequency, and sent them up and down the 22.5 meter Jefferson tower at Harvard. They found the predicted shift to within 10 percent, the first laboratory test of general relativity. Today the same effect is corrected in every GPS satellite.",
+      "The calculation behind the button derives the shift from the Schwarzschild metric and puts in the tower's height."
+    ],
+    "alt": "The predicted fractional frequency shift of light falling a height h near the Earth's surface: a straight line, 2.5e-15 at the tower's 22.5 meters.",
+    "picture": [
+      "plot(0.10904*x, x, 0, 30)",
+      "legend(ans, \"frequency shift g h/c^2 in units of 1e-15, against height in meters\")"
+    ],
+    "answer": [
+      "// A clock at rest at radius r in Schwarzschild's field ticks at the rate sqrt(1 - r_s/r) of a clock far away. Light sent down from height x above radius R arrives with its frequency raised by the ratio of the two rates:",
+      "shift = taylor(sqrt(1 - r_s/(R + x))/sqrt(1 - r_s/R), x, 0, 1)",
+      "// To first order the gain is x r_s/(2 R^2) (r_s is tiny next to R): with r_s = 2 G M/c^2 and g = G M/R^2, that is g x/c^2.",
+      "h = 22.5 m",
+      "eval(convert(const.g*h/const.c^2))",
+      "// 2.5e-15. Pound and Rebka measured 1.05 ± 0.10 times this value.",
+      "plot(0.10904*x, x, 0, 30)",
+      "legend(ans, \"frequency shift g h/c^2 in units of 1e-15, against height in meters\")"
+    ]
+  },
+  {
+    "id": "kerr",
+    "date": "2026-12-14",
+    "status": "draft",
+    "topic": "Relativity",
+    "title": "Gravitational field of a spinning mass as an example of algebraically special metrics",
+    "authors": "Roy Kerr",
+    "year": "1963",
+    "journal": "<i>Physical Review Letters</i>",
+    "source": "https://doi.org/10.1103/PhysRevLett.11.237",
+    "question": "What is the gravitational field of a spinning mass?",
+    "headline": "Kerr found the field of a spinning mass: every black hole in the universe is described by it.",
+    "card": "The spinning black hole",
+    "summary": "After almost 50 years of searching, Kerr finds the exact field of a spinning mass. Every black hole astronomers see is one of his.",
+    "about": [
+      "Real stars spin, and for nearly half a century nobody could find the exact field of a spinning mass. Roy Kerr, a New Zealander working in Texas, found it in 1963 by looking among metrics whose curvature has a special algebraic form, Petrov type D.",
+      "His paper was little more than a page long. The solution has two numbers, the mass and the spin a. It has two horizons and, outside them, an ergosphere where nothing can stand still. The theorems of the 1970s showed that every black hole settles down to a Kerr black hole, and the black holes seen by gravitational wave detectors and the Event Horizon Telescope match it.",
+      "The calculation behind the button checks that Kerr's metric solves the field equations, finds the horizons and the ergosphere, and confirms its Petrov type."
+    ],
+    "alt": "The two horizons of a spinning black hole with r_s = 2, against the spin a from 0 to 1: the outer horizon falls from 2 and the inner one rises from 0, until they meet at r = 1 when a = 1.",
+    "picture": [
+      "p = show(plot(1 + sqrt(1 - x^2), x, 0, 1), plot(1 - sqrt(1 - x^2), x, 0, 1))",
+      "legend(p, \"outer horizon r+ (r_s = 2)\", \"inner horizon r-\")"
+    ],
+    "answer": [
+      "// Kerr's metric (in Boyer-Lindquist coordinates), with r_s = 2 M and spin a (units with G = c = 1):",
+      "g = metric.kerr",
+      "ds2(g)",
+      "// Empty space outside: every field equation holds.",
+      "fieldeqs(g)",
+      "// The horizons are where g_rr blows up, that is where 1/g_rr = 0:",
+      "solve(1/g[1,1] == 0, r)",
+      "// Two horizons while a < r_s/2. Static observers are possible only where g_tt < 0. It changes sign where r^2 - r_s r + a^2 cos(theta)^2 = 0:",
+      "solve(r^2 - r_s*r + a^2*cos(theta)^2 == 0, r)",
+      "// The outer root is the edge of the ergosphere. It touches the horizon at the poles and bulges out at the equator. Inside it everything is dragged round with the spin.",
+      "// The algebraic type Kerr was looking for:",
+      "petrov(g)",
+      "p = show(plot(1 + sqrt(1 - x^2), x, 0, 1), plot(1 - sqrt(1 - x^2), x, 0, 1))",
+      "legend(p, \"outer horizon r+ (r_s = 2)\", \"inner horizon r-\")"
+    ],
+    "expect": [
+      [
+        "fieldeqs(g)",
+        "[]"
+      ],
+      [
+        "petrov(g)",
+        "\"D\""
       ]
     ]
   }
