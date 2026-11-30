@@ -1,12 +1,14 @@
-// Posts today's (UTC) daily puzzle to Bluesky and Threads (and Mastodon if set up): the text, the card with its alt text,
-// and the link to the day's page. Reads what the web site build published under
-// daily/YYYYMMDD/ (post.json and card.png), so it posts exactly what the site shows.
+// Posts today's (UTC) daily puzzle or classic paper to Bluesky and Threads (and Mastodon if set
+// up): the text, the card with its alt text, and the link to the day's page. Reads what the web
+// site build published under daily/YYYYMMDD/ or papers/YYYYMMDD/ (post.json and card.png), so
+// it posts exactly what the site shows.
 //
-//   node lite/daily-post.mjs [--now] [--date 2026-12-07]
+//   node lite/daily-post.mjs [--series puzzle|paper] [--now] [--date 2026-12-07]
 //   node lite/daily-post.mjs --check-logins     sign in to each network, post nothing
 //
-// Runs at 13:00 and 14:00 UTC and goes ahead only at 9 AM in New York (so daylight saving
-// time needs no change), unless --now. Nothing is posted unless DAILY_POST=on: otherwise it
+// Runs every hour the workflow starts it; the puzzle goes out at 9 AM and the paper at 1 PM in
+// New York (so daylight saving time needs no change). Without --series the hour picks the
+// series; --now posts the given series (the puzzle by default) at once. Nothing is posted unless DAILY_POST=on: otherwise it
 // is a dry run that shows the post in the job summary. A network whose secrets are missing
 // is skipped. A puzzle already posted (its link is in the account's latest posts) is not
 // posted again.
@@ -17,10 +19,14 @@
 //     write this repository's secrets) it stores the renewed token itself.
 //   MASTODON_TOKEN, MASTODON_URL (default https://mathstodon.xyz), optional
 import fs from 'node:fs';
-import { SITE, todayUTC, slug } from './daily.mjs';
+import { SITE, SERIES, todayUTC, slug } from './daily.mjs';
 
 const args = process.argv.slice(2);
 const now = args.includes('--now');
+const nyHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+const named = args.includes('--series') ? args[args.indexOf('--series') + 1] : null;
+if (named && !SERIES[named]) { console.error(`--series is puzzle or paper, not ${named}`); process.exit(2); }
+const S = named ? SERIES[named] : (now ? SERIES.puzzle : Object.values(SERIES).find(s => s.hour === nyHour));
 const date = args.includes('--date') ? args[args.indexOf('--date') + 1] : todayUTC();
 const live = process.env.DAILY_POST === 'on';
 const summary = [];
@@ -53,7 +59,7 @@ async function mastodon(post, png) {
   }
   const status = await (await get(base + '/api/v1/statuses', {
     method: 'POST',
-    headers: { ...auth, 'Content-Type': 'application/json', 'Idempotency-Key': 'galileo-daily-' + post.date },
+    headers: { ...auth, 'Content-Type': 'application/json', 'Idempotency-Key': 'galileo-' + post.url },
     body: JSON.stringify({ status: post.mastodon, media_ids: [media.id], language: 'en', visibility: 'public' })
   })).json();
   return status.url;
@@ -154,26 +160,26 @@ if (args.includes('--check-logins')) {
 }
 
 // ---- the day's post ----
-const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
-if (!now && hour !== 9) { console.log(`It is ${hour}:00 in New York, not 9:00: nothing to do in this run.`); process.exit(0); }
+if (!S) { console.log(`It is ${nyHour}:00 in New York, not 9:00 or 13:00: nothing to do in this run.`); process.exit(0); }
+const what = S.name.toLowerCase();
 
-// the backlog: ask for more puzzles before it runs out
+// the backlog: ask for more before it runs out
 try {
-  const bank = JSON.parse(fs.readFileSync(new URL('../daily/puzzles.json', import.meta.url), 'utf8'));
+  const bank = JSON.parse(fs.readFileSync(new URL('../daily/' + S.bank, import.meta.url), 'utf8'));
   const ahead = bank.filter(p => p.status === 'approved' && p.date > date).length;
-  if (ahead < 7) say(`::warning::Only ${ahead} approved daily puzzle${ahead === 1 ? '' : 's'} left after ${date}. Time for the next batch.`);
+  if (ahead < 7) say(`::warning::Only ${ahead} approved ${S.plural.toLowerCase()} left after ${date}. Time for the next batch.`);
 } catch (e) { /* the bank is optional here */ }
 
 let post, png;
 try {
-  const r = await fetch(`${SITE}daily/${slug(date)}/post.json`);
-  if (r.status === 404) { say(`No daily puzzle is published for ${date}.`); done(0); }
+  const r = await fetch(`${SITE}${S.dir}/${slug(date)}/post.json`);
+  if (r.status === 404) { say(`No ${what} is published for ${date}.`); done(0); }
   if (!r.ok) throw new Error(`post.json: ${r.status}`);
   post = await r.json();
   png = Buffer.from(await (await get(post.image)).arrayBuffer());
-} catch (e) { say(`Could not read the puzzle for ${date}: ${e.message}`); done(1); }
+} catch (e) { say(`Could not read the ${what} for ${date}: ${e.message}`); done(1); }
 
-say(`### Daily puzzle, ${date}${live ? '' : ' (dry run: set the repository variable DAILY_POST to "on" to post)'}`);
+say(`### ${S.name}, ${date}${live ? '' : ' (dry run: set the repository variable DAILY_POST to "on" to post)'}`);
 say('Bluesky:\n```\n' + post.bluesky + '\n```');
 say('Threads:\n```\n' + (post.threads || post.bluesky) + '\n```');
 say(`Image: ${post.image} (${png.length} bytes)\n\nAlt text: ${post.alt}`);
@@ -192,7 +198,7 @@ for (const [name, secrets, send] of networks) {
   }
   try { say(`${name}: ${await send(post, png)}`); } catch (e) { failed = true; say(`${name}: failed: ${e.message}`); }
 }
-if (process.env.THREADS_TOKEN && new Date().getUTCDay() === 1) {
+if (process.env.THREADS_TOKEN && new Date().getUTCDay() === 1 && S === SERIES.puzzle) {
   try { say(await renewThreadsToken()); } catch (e) { failed = true; say(`Threads token: renewing failed: ${e.message}`); }
 }
 done(failed ? 1 : 0);

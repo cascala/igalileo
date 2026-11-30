@@ -33,3 +33,23 @@ The web site build (`lite/build.sh`) runs the check and builds the published day
 repository variable `DAILY_POST` is `on`. It needs the secrets `BLUESKY_HANDLE`,
 `BLUESKY_APP_PASSWORD` and `THREADS_TOKEN`, and `SECRETS_PAT` so the Threads token (valid 60
 days) is renewed and stored every Monday. Mastodon is optional (`MASTODON_TOKEN`).
+
+# Classic papers
+
+`papers.json` holds the classic papers: one landmark paper a day, its calculation redone in
+Galileo. Each one is published at `https://cascala.github.io/igalileo/papers/YYYYMMDD/` on the
+same rules as the puzzles, and posted at 1 PM New York time by the same workflow. Fields as
+for the puzzles (`id`, `date`, `status`, `alt`, `picture`, `answer`, `expect`), plus:
+
+| Field | What it is |
+| --- | --- |
+| `topic` | Relativity, Electromagnetics, Mechanics, Quantum or Mathematics |
+| `title`, `authors`, `year`, `journal` | the paper; `journal` may hold `<i>` |
+| `source` | a link to the paper or a translation |
+| `question` | the paper's question in one sentence: it opens the calculation |
+| `headline` | the page's heading; `card` is the card's shorter heading, with `<i>` (optional) |
+| `summary` | what the paper found, for the post |
+| `about` | short paragraphs for the page: who, what problem, why it mattered |
+| `tags` | the Bluesky tags, when a paper needs others than the series' |
+
+    node lite/daily.mjs path/to/galileo.wasm daily/papers.json --check

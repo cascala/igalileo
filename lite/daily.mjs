@@ -1,12 +1,14 @@
-// The daily puzzle: checks every puzzle in the bank with the WebAssembly engine, draws its
-// picture, and builds the pages and the social media post of each published day.
+// The daily series: the puzzle (daily/puzzles.json) and the classic paper (daily/papers.json).
+// Checks every entry in a bank with the WebAssembly engine, draws its picture, and builds the
+// pages and the social media post of each published day.
 //
 //   node lite/daily.mjs galileo.wasm daily/puzzles.json --check          answers only, no files
 //   node lite/daily.mjs galileo.wasm daily/puzzles.json --site _site/daily [--today 2026-12-07]
 //   node lite/daily.mjs galileo.wasm daily/puzzles.json --preview out/    every puzzle, for review
+//   node lite/daily.mjs galileo.wasm daily/papers.json --site _site/papers
 //
-// A puzzle is published once its status is "approved" and its date has begun in UTC, at
-// daily/YYYYMMDD/ (the site build runs just after midnight UTC).
+// An entry is published once its status is "approved" and its date has begun in UTC, at
+// daily/YYYYMMDD/ or papers/YYYYMMDD/ (the site build runs just after midnight UTC).
 // --site writes, for each published day, daily/<date>/index.html, card.png and post.json, and
 // the archive daily/index.html. Cards are drawn by a headless Chromium (playwright or
 // playwright-core; CHROME=/path/to/chrome picks the browser).
@@ -19,7 +21,24 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = (process.env.GALILEO_SITE || 'https://cascala.github.io/igalileo/').replace(/\/?$/, '/');
 const PLAYGROUND = SITE + 'playground/';
 const BLUESKY_LIMIT = 300;
-const TOPICS = ['Algebra', 'Number theory', 'Geometry', 'Calculus', 'Probability', 'Pictures', 'Physics', 'History', 'Analysis'];
+// The two series. A bank named papers.json is the classic paper; any other bank is the puzzle.
+export const SERIES = {
+  puzzle: {
+    dir: 'daily', name: 'Daily puzzle', plural: 'Daily puzzles', hour: 9, bank: 'puzzles.json',
+    topics: ['Algebra', 'Number theory', 'Geometry', 'Calculus', 'Probability', 'Pictures', 'Physics', 'History', 'Analysis'],
+    fields: ['id', 'topic', 'question', 'alt', 'picture', 'answer'],
+    tags: { bluesky: ['#MathSky', '#math', '#puzzle'], threads: ['#math'], mastodon: ['#math', '#puzzle'] },
+  },
+  paper: {
+    dir: 'papers', name: 'Classic paper', plural: 'Classic papers', hour: 13, bank: 'papers.json',
+    topics: ['Relativity', 'Electromagnetics', 'Mechanics', 'Quantum', 'Mathematics'],
+    fields: ['id', 'topic', 'title', 'authors', 'year', 'journal', 'source', 'question', 'headline', 'summary', 'about', 'alt', 'picture', 'answer'],
+    tags: { bluesky: ['#PhysicsSky', '#physics', '#relativity'], threads: ['#physics'], mastodon: ['#physics', '#relativity'] },
+  },
+};
+let S = SERIES.puzzle;
+export const seriesOf = bankPath => path.basename(bankPath) === 'papers.json' ? SERIES.paper : SERIES.puzzle;
+const tagsOf = (p, network) => (p.tags && network === 'bluesky' ? p.tags : (S.tags[network] || []));
 
 // ---- the engine ----
 function engine(wasmPath) {
@@ -54,13 +73,14 @@ export const slug = date => date.replace(/-/g, '');            // 2026-12-07 -> 
 const longDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 // ---- the post ----
-export const pageUrl = p => SITE + 'daily/' + slug(p.date) + '/';
+export const pageUrl = p => SITE + S.dir + '/' + slug(p.date) + '/';
 // The tags each network gets; Bluesky drops the last ones when a long question needs the room
-// (Threads takes one topic tag per post).
-const TAGS = { bluesky: ['#MathSky', '#math', '#puzzle'], threads: ['#math'], mastodon: ['#math', '#puzzle'] };
+// (Threads takes one topic tag per post). A paper may name its own Bluesky tags.
 export function postText(p, network) {
-  const base = `Daily puzzle · ${p.topic}\n\n${p.question}\n\nReply with your answer! Worked answer: ${pageUrl(p)}`;
-  const tags = TAGS[network] || [];
+  const base = S === SERIES.paper
+    ? `${S.name} · ${p.authors}, ${p.year}\n\n${p.summary}\n\nRedo it in Galileo: ${pageUrl(p)}`
+    : `Daily puzzle · ${p.topic}\n\n${p.question}\n\nReply with your answer! Worked answer: ${pageUrl(p)}`;
+  const tags = tagsOf(p, network);
   for (let n = tags.length; n > 0; n--) {
     const text = `${base}\n\n${tags.slice(0, n).join(' ')}`;
     if (network !== 'bluesky' || graphemes(text) <= BLUESKY_LIMIT || n === 1) return text;
@@ -73,15 +93,17 @@ const graphemes = s => [...new Intl.Segmenter('en', { granularity: 'grapheme' })
 const errText = e => typeof e === 'string' ? e : (e && (e.evalue || e.message || e.text)) || JSON.stringify(e);
 // The session the answer link replays: the puzzle word for word, then the worked answer.
 export const session = p => [
-  `// Daily puzzle · ${p.topic}${p.date ? ` · ${longDate(p.date)}` : ""}\n` + p.question.split('\n').map(l => `// ${l}`).join('\n'),
+  (S === SERIES.paper
+    ? `// ${S.name} · ${p.authors}, ${p.year}: ${p.title}\n`
+    : `// Daily puzzle · ${p.topic}${p.date ? ` · ${longDate(p.date)}` : ""}\n`) + p.question.split('\n').map(l => `// ${l}`).join('\n'),
   ...p.answer,
 ];
 function check(g, p) {
   const errs = [];
-  for (const k of ['id', 'topic', 'question', 'alt', 'picture', 'answer']) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
+  for (const k of S.fields) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
   if (p.date && !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) errs.push(`date "${p.date}" is not YYYY-MM-DD`);
   if (!['draft', 'approved'].includes(p.status)) errs.push(`status is "${p.status}", not "draft" or "approved"`);
-  if (p.topic && !TOPICS.includes(p.topic)) errs.push(`topic "${p.topic}" is not one of ${TOPICS.join(', ')}`);
+  if (p.topic && !S.topics.includes(p.topic)) errs.push(`topic "${p.topic}" is not one of ${S.topics.join(', ')}`);
   if (p.date && p.question && graphemes(postText(p, 'bluesky')) > BLUESKY_LIMIT) errs.push(`the post is longer than ${BLUESKY_LIMIT} characters`);
   if (errs.length) return { errs };
   // the picture: the last entry must show a plot
@@ -138,7 +160,44 @@ const head = (title, desc, fonts, extra = '') => `<!doctype html>
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${extra}
 <link rel="icon" href="${fonts.replace('fonts', 'logo.svg')}" type="image/svg+xml">
 <style>${STYLE.replace(/FONTS/g, fonts)}</style></head>`;
-const nav = up => `<nav><a href="${up}"><b>Galileo</b></a><span><a href="${up}daily/">Daily puzzles</a> · <a href="${up}playground/">Playground</a></span></nav>`;
+const nav = up => `<nav><a href="${up}"><b>Galileo</b></a><span><a href="${up}daily/">Daily puzzles</a> · <a href="${up}papers/">Classic papers</a> · <a href="${up}playground/">Playground</a></span></nav>`;
+const follow = '<a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a>';
+
+// ---- classic paper pages ----
+const cite = p => `${esc(p.authors)}, “${esc(p.title)}”, ${p.journal} (${esc(p.year)})`;
+function paperPage(p, prev) {
+  const img = pageUrl(p) + 'card.png';
+  const meta = `
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(S.name)} · ${esc(p.authors)}, ${esc(p.year)}">
+<meta property="og:description" content="${esc(p.summary)}"><meta property="og:url" content="${pageUrl(p)}">
+<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="${esc(p.alt)}"><meta name="twitter:card" content="summary_large_image">`;
+  return `${head(`${p.title} (${p.year}) · Galileo`, p.summary, '../../fonts', meta)}
+<body><main>${nav('../../')}
+<div class="kick">${esc(S.name)} · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
+<h1>${esc(p.headline)}</h1>
+<img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
+${p.about.map(t => `<p>${t}</p>`).join('\n')}
+<p class="hint">The paper: <a href="${esc(p.source)}">${cite(p)}</a>.</p>
+<p><a class="go" href="${esc(p.link)}">Redo it in Galileo</a><a class="go quiet" href="../../playground/">Open an empty playground</a></p>
+<p>The calculation opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
+${prev ? `<p><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.authors)}, ${esc(prev.year)}, ${esc(prev.title)}</a></p>` : ''}
+<footer>A classic paper every day. ${follow} · <a href="../">All papers</a> · Galileo is made by Joris Esch.</footer>
+</main></body></html>
+`;
+}
+function paperArchive(days) {
+  const items = days.slice().reverse().map(p => `<li><a href="${slug(p.date)}/"><img src="${slug(p.date)}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(p.authors)}, ${esc(p.year)}</small><span>${esc(p.headline)}</span></a></li>`).join('\n');
+  return `${head('Classic papers · Galileo', 'A landmark paper every day, its calculation redone step by step in Galileo.', '../fonts',
+    `<meta property="og:title" content="Classic papers · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
+<body><main>${nav('../')}
+<div class="kick">Classic papers</div>
+<h1>A landmark paper every day, its calculation redone step by step.</h1>
+${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first paper is coming soon.</p>'}
+<footer>A classic paper every day. ${follow} · Galileo is made by Joris Esch.</footer>
+</main></body></html>
+`;
+}
 
 function dayPage(p, prev) {
   const img = pageUrl(p) + 'card.png';
@@ -194,9 +253,11 @@ p{font:400 23px/1.45 N,serif;color:#b7bfd3;margin:22px 0 0}
 .pl img{display:block;width:100%;border-radius:6px}
 .s{position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 33% 82%,#dfe6ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 47% 9%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 8% 64%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 55% 94%,#dfe6ff 50%,transparent 51%);opacity:.6}
 </style></head><body><div class="c"><div class="s"></div>
-<div><div class="k"><i></i>Daily puzzle · ${esc(p.topic)}</div><h1>${p.card || esc(p.question)}</h1><p>${esc(p.hint || '')}</p></div>
+${S === SERIES.paper
+  ? `<div><div class="k"><i></i>${esc(S.name)} · ${esc(p.topic)}</div><h1>${p.card || esc(p.headline)}</h1><p><i>${esc(p.title)}</i><br>${esc(p.authors)} · ${p.journal} · ${esc(p.year)}</p></div>`
+  : `<div><div class="k"><i></i>Daily puzzle · ${esc(p.topic)}</div><h1>${p.card || esc(p.question)}</h1><p>${esc(p.hint || '')}</p></div>`}
 <div class="pl"><img src="data:image/png;base64,${png.toString('base64')}"></div>
-<div class="f"><b>Galileo</b> · answer worked out step by step, link in the post</div>
+<div class="f"><b>Galileo</b> · ${S === SERIES.paper ? 'the calculation redone step by step' : 'answer worked out step by step'}, link in the post</div>
 </div></body></html>`;
 }
 async function browser() {
@@ -233,35 +294,37 @@ async function main() {
     process.exit(2);
   }
   const today = rest[0] === '--today' ? rest[1] : todayUTC();
+  S = seriesOf(bankPath);
   const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
   const g = engine(wasmPath);
   const failed = [], seen = new Map(), checked = [];
   for (const p of bank) {
     const { errs, png } = check(g, p);
     if (seen.has(p.id)) errs.push(`the id is used twice`);
-    if (p.date && [...seen.values()].includes(p.date)) errs.push(`another puzzle is on ${p.date} too`);
+    if (p.date && [...seen.values()].includes(p.date)) errs.push(`another entry is on ${p.date} too`);
     seen.set(p.id, p.date);
     if (errs.length) failed.push(`${p.id || '(no id)'}:\n    ${errs.join('\n    ')}`);
     checked.push({ ...p, png, link: shareLink(session(p)) });
   }
-  if (failed.length) { console.error('daily puzzles failed:\n  ' + failed.join('\n  ')); process.exit(1); }
+  const what = S.plural.toLowerCase();
+  if (failed.length) { console.error(`${what} failed:\n  ` + failed.join('\n  ')); process.exit(1); }
   const approved = checked.filter(p => p.status === 'approved' && p.date);
   const ahead = approved.filter(p => p.date > today).length;
-  console.log(`daily puzzles: ${bank.length} checked, ${approved.length} approved, ${ahead} still to come`);
+  console.log(`${what}: ${bank.length} checked, ${approved.length} approved, ${ahead} still to come`);
   if (mode === '--check') return;
 
   if (mode === '--preview') {
     fs.mkdirSync(dir, { recursive: true });
     const jobs = checked.map(p => ({ p, png: p.png, out: path.join(dir, p.id + '.png') }));
     await drawCards(jobs);
-    const rows = checked.map(p => `<section><h2>${esc(p.date || 'no date')} · ${esc(p.topic)} · ${esc(p.status)}</h2>
+    const rows = checked.map(p => `<section><h2>${esc(p.date || 'no date')} · ${esc(p.topic)} · ${esc(p.status)}</h2>${p.about ? p.about.map(t => `<p>${t}</p>`).join('') : ''}
 <img src="${p.id}.png" alt="${esc(p.alt)}"><pre>${esc(postText(p, 'bluesky'))}</pre><p><b>Alt text:</b> ${esc(p.alt)}</p>
 <p><a href="${esc(p.link)}">Worked answer in the playground</a></p></section>`).join('\n');
-    fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Daily puzzles: preview</title>
+    fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><title>${S.plural}: preview</title>
 <style>body{font:16px/1.5 system-ui;max-width:900px;margin:auto;padding:16px}img{width:100%;border-radius:10px}pre{white-space:pre-wrap;background:#f3f4f8;padding:12px;border-radius:8px}</style>
-<h1>Daily puzzles: preview</h1>${rows}`);
+<h1>${S.plural}: preview</h1>${rows}`);
     fs.writeFileSync(path.join(dir, 'links.json'), JSON.stringify(Object.fromEntries(checked.map(p => [p.id, p.link])), null, 1));
-    console.log(`preview: ${checked.length} puzzles in ${dir}`);
+    console.log(`preview: ${checked.length} ${what} in ${dir}`);
     return;
   }
 
@@ -272,7 +335,7 @@ async function main() {
   days.forEach((p, k) => {
     const d = path.join(dir, slug(p.date));
     fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, 'index.html'), dayPage(p, days[k - 1]));
+    fs.writeFileSync(path.join(d, 'index.html'), (S === SERIES.paper ? paperPage : dayPage)(p, days[k - 1]));
     fs.writeFileSync(path.join(d, 'post.json'), JSON.stringify({
       id: p.id, date: p.date, url: pageUrl(p), image: pageUrl(p) + 'card.png', alt: p.alt,
       bluesky: postText(p, 'bluesky'), threads: postText(p, 'threads'), mastodon: postText(p, 'mastodon')
@@ -280,7 +343,7 @@ async function main() {
     jobs.push({ p, png: p.png, out: path.join(d, 'card.png') });
   });
   await drawCards(jobs);
-  fs.writeFileSync(path.join(dir, 'index.html'), archivePage(days));
-  console.log(`daily puzzles: ${days.length} published up to ${today}`);
+  fs.writeFileSync(path.join(dir, 'index.html'), (S === SERIES.paper ? paperArchive : archivePage)(days));
+  console.log(`${what}: ${days.length} published up to ${today}`);
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();

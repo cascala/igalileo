@@ -1,0 +1,66 @@
+[
+  {
+    "id": "einstein-mercury",
+    "date": "2026-12-01",
+    "status": "approved",
+    "topic": "Relativity",
+    "title": "Explanation of the perihelion motion of Mercury from the general theory of relativity",
+    "authors": "Albert Einstein",
+    "year": "1915",
+    "journal": "Proceedings of the Prussian Academy of Sciences",
+    "source": "https://einsteinpapers.press.princeton.edu/vol6-trans/124",
+    "question": "Can the new theory of gravity explain why Mercury's orbit turns 43 arcseconds a century more than Newton's theory allows?",
+    "headline": "Mercury's orbit turns 43 arcseconds a century more than Newton allows. Einstein's new theory gave exactly that.",
+    "card": "Why Mercury's orbit turns <i>43″</i> a century",
+    "summary": "Einstein shows that his new theory of gravity turns Mercury's orbit by 43 arcseconds a century: the gap Newton's theory had never closed.",
+    "about": [
+      "Since the 1850s astronomers knew that Mercury's perihelion, the point where it passes closest to the Sun, creeps forward faster than the pull of the other planets explains: about 43 arcseconds a century too fast.",
+      "On 18 November 1915, a week before he wrote down the final field equations, Einstein presented this short paper to the Prussian Academy. In his new theory a planet's orbit does not quite close: each turn, the ellipse rotates by 6πGM/(c²a(1 − e²)). For Mercury that is 43 arcseconds a century, the missing amount. Einstein later said the result kept him beside himself with excitement for days.",
+      "The calculation behind the button uses the exact field of the Sun that Schwarzschild found two months later, and gives the same result: from the quantities an orbit keeps, to the orbit equation, to the small extra term that makes the ellipse turn, to the 43 arcseconds."
+    ],
+    "alt": "An orbit close to a black hole, in units where the mass is 1, starting at r = 20. It is a rosette: an ellipse whose closest point moves forward by a large angle on every orbit.",
+    "picture": [
+      "o = geodesic(metric([t r theta phi], -(1 - 2/r)*dt^2 + dr^2/(1 - 2/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2), [0 20 pi/2 0], [1.02 0 0 0.0095], 1700, [r*cos(phi) r*sin(phi)])",
+      "window(legend(o, \"orbit near a black hole\"), -24, 24, -24, 24)"
+    ],
+    "answer": [
+      "// The Sun's field is the Schwarzschild metric, with r_s = 2GM/c^2 (about 3 km for the Sun) and units where c = 1:",
+      "g = metric.schwarzschild",
+      "// The metric does not depend on t or phi, so every orbit keeps two numbers: its energy E and its angular momentum L.",
+      "conserved(g)",
+      "// Put the orbit in the plane theta = pi/2 and write u = 1/r. With E and L fixed, the line element gives (du/dphi)^2 = F(u):",
+      "F = (E^2 - (1 - r_s*u)*(1 + L^2*u^2))/L^2",
+      "// Differentiate once more: d^2u/dphi^2 = F'(u)/2. That is the orbit equation u'' + u = r_s/(2 L^2) + (3/2) r_s u^2.",
+      "explain = \"teach\"",
+      "expand(d(F, u)/2)",
+      "explain = \"brief\"",
+      "// Without the last term this is Newton's orbit equation. Its solutions are ellipses that close: call m = r_s/(2 L^2), then",
+      "dsolve(d(u, phi, 2) + u == m, u, phi)",
+      "// that is u0 = m (1 + k cos(phi)), with k the eccentricity. Now feed the ellipse into the small extra term (3/2) r_s u^2:",
+      "u0 = m*(1 + k*cos(phi))",
+      "expand(3/2*r_s*u0^2)",
+      "// The constant and cos(phi)^2 parts only stretch the ellipse a little. The cos(phi) part pushes at the orbit's own rhythm, so its effect grows turn after turn:",
+      "dsolve(d(w, phi, 2) + w == 3*r_s*m^2*k*cos(phi), w, phi)",
+      "// So u = m (1 + k cos(phi) + k x phi sin(phi)) with x = (3/2) r_s m. To first order in x that is m (1 + k cos((1 - x) phi)):",
+      "taylor(cos((1 - x)*phi) - (cos(phi) + x*phi*sin(phi)), x, 0, 1)",
+      "// The closest point comes back after phi = 2 pi/(1 - x), a little more than one full turn. The extra angle per orbit:",
+      "taylor(2*pi/(1 - 3/2*r_s*m) - 2*pi, r_s, 0, 1)",
+      "// For an ellipse with semi-major axis a, 1/m = a (1 - k^2), so the orbit turns by 3 pi r_s/(a (1 - k^2)) = 6 pi G M/(c^2 a (1 - k^2)). Now Mercury's numbers:",
+      "rs = 2*const.G*const.Msun/const.c^2",
+      "convert(rs, km)",
+      "a = 57.909e9 m; ecc = 0.2056",
+      "shift = eval(3*pi*rs/(a*(1 - ecc^2)))",
+      "// That is radians per orbit. Mercury goes round 36525/87.969 times a century; in arcseconds:",
+      "eval(shift*36525/87.969*180/pi*3600)",
+      "// 43 arcseconds a century, the amount astronomers could not explain. Close to a black hole the same effect is huge: the orbit becomes a rosette.",
+      "o = geodesic(metric([t r theta phi], -(1 - 2/r)*dt^2 + dr^2/(1 - 2/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2), [0 20 pi/2 0], [1.02 0 0 0.0095], 1700, [r*cos(phi) r*sin(phi)])",
+      "window(legend(o, \"orbit near a black hole\"), -24, 24, -24, 24)"
+    ],
+    "expect": [
+      [
+        "eval(shift*36525/87.969*180/pi*3600)",
+        "42.9815077997613"
+      ]
+    ]
+  }
+]
