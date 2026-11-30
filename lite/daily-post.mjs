@@ -1,4 +1,4 @@
-// Posts today's (UTC) daily puzzle to Mastodon and Bluesky: the text, the card with its alt text,
+// Posts today's (UTC) daily puzzle to Bluesky and Threads (and Mastodon if set up): the text, the card with its alt text,
 // and the link to the day's page. Reads what the web site build published under
 // daily/YYYYMMDD/ (post.json and card.png), so it posts exactly what the site shows.
 //
@@ -10,8 +10,11 @@
 // is skipped. A puzzle already posted (its link is in the account's latest posts) is not
 // posted again.
 //
-//   MASTODON_TOKEN, MASTODON_URL (default https://mathstodon.xyz)
 //   BLUESKY_HANDLE, BLUESKY_APP_PASSWORD
+//   THREADS_TOKEN: a long-lived Threads access token (threads_basic, threads_content_publish).
+//     It lasts 60 days; every Monday the run renews it, and with SECRETS_PAT (a token that may
+//     write this repository's secrets) it stores the renewed token itself.
+//   MASTODON_TOKEN, MASTODON_URL (default https://mathstodon.xyz), optional
 import fs from 'node:fs';
 import { SITE, todayUTC, slug } from './daily.mjs';
 
@@ -53,6 +56,36 @@ async function mastodon(post, png) {
     body: JSON.stringify({ status: post.mastodon, media_ids: [media.id], language: 'en', visibility: 'public' })
   })).json();
   return status.url;
+}
+
+// ---- Threads ----
+const THREADS = 'https://graph.threads.net/v1.0/';
+async function threads(post) {
+  const token = process.env.THREADS_TOKEN;
+  const q = o => new URLSearchParams({ ...o, access_token: token }).toString();
+  const mine = await (await get(THREADS + 'me/threads?' + q({ fields: 'text,permalink', limit: '20' }))).json();
+  if ((mine.data || []).some(t => (t.text || '').includes(post.url))) return 'already posted';
+  // Threads fetches the image itself, from the published card
+  const box = await (await get(THREADS + 'me/threads?' + q({ media_type: 'IMAGE', image_url: post.image, text: post.threads || post.bluesky, alt_text: post.alt }), { method: 'POST' })).json();
+  for (let k = 0; k < 30; k++) {                           // wait until Threads has the image
+    const st = await (await get(THREADS + box.id + '?' + q({ fields: 'status,error_message' }))).json();
+    if (st.status === 'FINISHED') break;
+    if (st.status === 'ERROR' || st.status === 'EXPIRED') throw new Error('Threads could not take the post: ' + (st.error_message || st.status));
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  const done = await (await get(THREADS + 'me/threads_publish?' + q({ creation_id: box.id }), { method: 'POST' })).json();
+  const link = await (await get(THREADS + done.id + '?' + q({ fields: 'permalink' }))).json();
+  return link.permalink || 'posted';
+}
+// a Threads token lasts 60 days: renew it once a week (on Mondays) and store it if allowed to
+async function renewThreadsToken() {
+  const r = await (await get('https://graph.threads.net/refresh_access_token?' + new URLSearchParams({ grant_type: 'th_refresh_token', access_token: process.env.THREADS_TOKEN }))).json();
+  const until = new Date(Date.now() + r.expires_in * 1000).toISOString().slice(0, 10);
+  if (r.access_token === process.env.THREADS_TOKEN) return `Threads token renewed, valid until ${until}.`;
+  if (!process.env.SECRETS_PAT) return `::warning::Threads gave a new token (valid until ${until}) but SECRETS_PAT is not set, so it was not stored. Store it as THREADS_TOKEN by hand before the old one runs out.`;
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('gh', ['secret', 'set', 'THREADS_TOKEN', '--repo', process.env.GITHUB_REPOSITORY], { input: r.access_token, env: { ...process.env, GH_TOKEN: process.env.SECRETS_PAT } });
+  return `Threads token renewed and stored, valid until ${until}.`;
 }
 
 // ---- Bluesky ----
@@ -105,17 +138,24 @@ try {
 
 say(`### Daily puzzle, ${date}${live ? '' : ' (dry run: set the repository variable DAILY_POST to "on" to post)'}`);
 say('Bluesky:\n```\n' + post.bluesky + '\n```');
-say('Mastodon:\n```\n' + post.mastodon + '\n```');
+say('Threads:\n```\n' + (post.threads || post.bluesky) + '\n```');
 say(`Image: ${post.image} (${png.length} bytes)\n\nAlt text: ${post.alt}`);
 if (!live) done(0);
 
 let failed = false;
 const networks = [
-  ['Mastodon', ['MASTODON_TOKEN'], mastodon],
   ['Bluesky', ['BLUESKY_HANDLE', 'BLUESKY_APP_PASSWORD'], bluesky],
+  ['Threads', ['THREADS_TOKEN'], threads],
+  ['Mastodon', ['MASTODON_TOKEN'], mastodon],
 ];
 for (const [name, secrets, send] of networks) {
-  if (secrets.some(s => !process.env[s])) { say(`${name}: skipped (no ${secrets.join(' / ')}).`); continue; }
+  if (secrets.some(s => !process.env[s])) {
+    if (name !== 'Mastodon') say(`${name}: skipped (no ${secrets.join(' / ')}).`);
+    continue;
+  }
   try { say(`${name}: ${await send(post, png)}`); } catch (e) { failed = true; say(`${name}: failed: ${e.message}`); }
+}
+if (process.env.THREADS_TOKEN && new Date().getUTCDay() === 1) {
+  try { say(await renewThreadsToken()); } catch (e) { failed = true; say(`Threads token: renewing failed: ${e.message}`); }
 }
 done(failed ? 1 : 0);

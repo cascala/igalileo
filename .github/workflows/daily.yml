@@ -1,8 +1,9 @@
 # Posts the daily puzzle (daily/puzzles.json, published by the "Web site" workflow under
-# daily/YYYYMMDD/) to Mastodon and Bluesky at 9 AM New York time. A dry run until the
+# daily/YYYYMMDD/) to Bluesky and Threads at 9 AM New York time. A dry run until the
 # repository variable DAILY_POST is "on" (Settings > Secrets and variables > Actions >
-# Variables). Secrets: MASTODON_TOKEN (and the variable MASTODON_URL if the account is not on
-# mathstodon.xyz), BLUESKY_HANDLE, BLUESKY_APP_PASSWORD. Run it by hand to post at once.
+# Variables). Secrets: BLUESKY_HANDLE, BLUESKY_APP_PASSWORD, THREADS_TOKEN, and SECRETS_PAT
+# (a fine-grained token with "Secrets: read and write" on this repository) so the Threads
+# token can renew itself. MASTODON_TOKEN is optional. Run it by hand to post at once.
 name: Daily puzzle
 
 on:
@@ -32,5 +33,7 @@ jobs:
           DAILY_POST: ${{ vars.DAILY_POST }}
           MASTODON_URL: ${{ vars.MASTODON_URL }}
           MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          SECRETS_PAT: ${{ secrets.SECRETS_PAT }}
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}

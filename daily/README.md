@@ -3,8 +3,8 @@
 `puzzles.json` holds the puzzles. Each one is published at
 `https://cascala.github.io/igalileo/daily/YYYYMMDD/` (such as `daily/20261207/`) once its status
 is `"approved"` and its date has begun in UTC: the web site is rebuilt a few minutes after
-midnight UTC, and until then the day's page does not exist. It is posted to Mastodon and
-Bluesky at 9 AM New York time. The bank itself is public in this repository.
+midnight UTC, and until then the day's page does not exist. It is posted to Bluesky and
+Threads at 9 AM New York time. The bank itself is public in this repository.
 
 | Field | What it is |
 | --- | --- |
@@ -30,6 +30,6 @@ See every card and post, drafts included:
 
 The web site build (`lite/build.sh`) runs the check and builds the published days. The
 "Daily puzzle" workflow posts them: a dry run (the post in the job summary) until the
-repository variable `DAILY_POST` is `on`. It needs the secrets `MASTODON_TOKEN`,
-`BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`, and the variable `MASTODON_URL` if the account
-is not on mathstodon.xyz.
+repository variable `DAILY_POST` is `on`. It needs the secrets `BLUESKY_HANDLE`,
+`BLUESKY_APP_PASSWORD` and `THREADS_TOKEN`, and `SECRETS_PAT` so the Threads token (valid 60
+days) is renewed and stored every Monday. Mastodon is optional (`MASTODON_TOKEN`).

@@ -261,7 +261,7 @@ async function main() {
     fs.writeFileSync(path.join(d, 'index.html'), dayPage(p, days[k - 1]));
     fs.writeFileSync(path.join(d, 'post.json'), JSON.stringify({
       id: p.id, date: p.date, url: pageUrl(p), image: pageUrl(p) + 'card.png', alt: p.alt,
-      bluesky: postText(p, 'bluesky'), mastodon: postText(p, 'mastodon')
+      bluesky: postText(p, 'bluesky'), threads: postText(p, 'threads'), mastodon: postText(p, 'mastodon')
     }, null, 1) + '\n');
     jobs.push({ p, png: p.png, out: path.join(d, 'card.png') });
   });
