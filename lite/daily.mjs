@@ -62,6 +62,12 @@ export function postText(p, network) {
 const graphemes = s => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s)].length;
 
 // ---- checking ----
+const errText = e => typeof e === 'string' ? e : (e && (e.evalue || e.message || e.text)) || JSON.stringify(e);
+// The session the answer link replays: the puzzle word for word, then the worked answer.
+export const session = p => [
+  `// Daily puzzle · ${p.topic}${p.date ? ` · ${longDate(p.date)}` : ""}\n` + p.question.split('\n').map(l => `// ${l}`).join('\n'),
+  ...p.answer,
+];
 function check(g, p) {
   const errs = [];
   for (const k of ['id', 'topic', 'question', 'alt', 'picture', 'answer']) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
@@ -75,7 +81,7 @@ function check(g, p) {
   let svg;
   for (const code of p.picture) {
     const r = g.run(code);
-    if (r.error) { errs.push(`picture: ${code}: ${r.error}`); break; }
+    if (r.error) { errs.push(`picture: ${code}: ${errText(r.error)}`); break; }
     for (const o of r.outputs || []) if (o.data && o.data['image/svg+xml']) svg = o.data['image/svg+xml'];
   }
   if (!svg && !errs.length) errs.push('picture: no plot');
@@ -84,9 +90,9 @@ function check(g, p) {
   // the answer: every entry runs, and the expected values come out
   g.reset();
   const got = {};
-  for (const code of p.answer) {
+  for (const code of session(p)) {
     const r = g.run(code);
-    if (r.error) { errs.push(`answer: ${code}: ${r.error}`); break; }
+    if (r.error) { errs.push(`answer: ${code}: ${errText(r.error)}`); break; }
     got[code] = shown(r);
   }
   for (const [code, want] of p.expect || []) {
@@ -228,7 +234,7 @@ async function main() {
     if (p.date && [...seen.values()].includes(p.date)) errs.push(`another puzzle is on ${p.date} too`);
     seen.set(p.id, p.date);
     if (errs.length) failed.push(`${p.id || '(no id)'}:\n    ${errs.join('\n    ')}`);
-    checked.push({ ...p, png, link: shareLink(p.answer) });
+    checked.push({ ...p, png, link: shareLink(session(p)) });
   }
   if (failed.length) { console.error('daily puzzles failed:\n  ' + failed.join('\n  ')); process.exit(1); }
   const approved = checked.filter(p => p.status === 'approved' && p.date);

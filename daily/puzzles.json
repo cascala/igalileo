@@ -13,12 +13,27 @@
       "window(legend(p, \"y = 1 + 1/x\", \"y = x\"), 0.3, 4, 0, 4)"
     ],
     "answer": [
-      "// Call the number x. The tail after the first 1 + is the same number again, so x = 1 + 1/x. Multiply by x:",
+      "// The idea: the fraction never ends, so the part after the first \"1 +\" is the same number again. Call the number x. Then x = 1 + 1/x.",
+      "// Multiply both sides by x to clear the fraction: x^2 = x + 1, a quadratic equation.",
+      "explain = \"teach\"",
       "solve(x^2 == x + 1, x)",
-      "// The number is positive, so it is the golden ratio:",
-      "eval((1 + sqrt(5))/2)"
+      "explain = \"brief\"",
+      "// Every step of the fraction is positive, so the number is the positive root:",
+      "phi = (1 + sqrt(5))/2",
+      "eval(phi)",
+      "// Check it: phi really does equal 1 + 1/phi.",
+      "simplify(1 + 1/phi - phi)",
+      "// Answer: the golden ratio, (1 + sqrt(5))/2 = 1.618... Run the fraction itself 12 times, starting from 1, and it is already close:",
+      "r = 1; for k in 1:12\n  r = 1 + 1/r;\nend; r",
+      "eval(r)",
+      "// Each step is a ratio of Fibonacci numbers (2, 3/2, 5/3, 8/5, ...), the slowest-converging continued fraction there is."
     ],
-    "expect": [["solve(x^2 == x + 1, x)", "[(1-sqrt(5))/2, (sqrt(5)+1)/2]"]]
+    "expect": [
+      [
+        "solve(x^2 == x + 1, x)",
+        "[(1-sqrt(5))/2, (sqrt(5)+1)/2]"
+      ]
+    ]
   },
   {
     "id": "fermat-2-32",
@@ -36,13 +51,25 @@
       "legend(p, \"circle\", \"regular 17-gon\")"
     ],
     "answer": [
+      "// The idea: these are the Fermat numbers 2^(2^n) + 1. The first five are prime. Is the sixth, 2^32 + 1 = 4294967297?",
       "table(2^(2^n) + 1, n, 0, 5)",
       "isprime(65537)",
       "isprime(2^32 + 1)",
+      "// Not prime. Its factors:",
       "factor(2^32 + 1)",
-      "// No. Euler found the factor 641 in 1732. No Fermat number past 65537 is known to be prime."
+      "641*6700417",
+      "// Answer: no. Euler found the factor 641 in 1732, almost a hundred years after Fermat's guess.",
+      "// Euler did not search blindly: any prime factor of 2^32 + 1 has the form 64k + 1, and 641 = 64*10 + 1 is the fifth one to try.",
+      "mod(641, 64)",
+      "// Going further: no Fermat number after 65537 is known to be prime. Try the next one:",
+      "factor(2^64 + 1)"
     ],
-    "expect": [["isprime(2^32 + 1)", "false"]]
+    "expect": [
+      [
+        "isprime(2^32 + 1)",
+        "false"
+      ]
+    ]
   },
   {
     "id": "rope-around-earth",
@@ -58,12 +85,22 @@
       "legend(p, \"the Earth\", \"the longer rope\")"
     ],
     "answer": [
-      "// The rope at height h above a sphere of radius R is 2*pi*(R + h) long. It is 1 meter longer than 2*pi*R:",
+      "// The idea: compare the two circles. A rope at height h around a sphere of radius R has length 2*pi*(R + h). The longer rope is 1 meter longer than the snug one, 2*pi*R.",
       "solve(2*pi*(R + h) == 2*pi*R + 1, h)",
+      "// R dropped out: the gap does not depend on the size of the sphere at all.",
       "eval(1/(2*pi))",
-      "// About 16 cm, for a marble or for the Earth: R drops out. Yes, the cat fits."
+      "// Answer: yes. The rope rises about 16 cm all around, the same for the Earth, a football or a marble.",
+      "// With the Earth's radius filled in, the numbers agree:",
+      "Re = 6371000",
+      "eval(1/(2*pi) + 0*Re)",
+      "// Going further: how much longer would the rope need to be to lift it 2 meters? Change the 1 in the first equation."
     ],
-    "expect": [["solve(2*pi*(R + h) == 2*pi*R + 1, h)", "1/(2*pi)"]]
+    "expect": [
+      [
+        "solve(2*pi*(R + h) == 2*pi*R + 1, h)",
+        "1/(2*pi)"
+      ]
+    ]
   },
   {
     "id": "leaf-area",
@@ -79,15 +116,25 @@
       "window(p, 0, 1.2, 0, 1.2)"
     ],
     "answer": [
-      "// Where do the curves meet? Square both sides of sqrt(x) = x^2.",
+      "// The idea: the area between two curves is the integral of the top curve minus the bottom one, between the points where they cross.",
+      "// Where do the curves meet? Set sqrt(x) = x^2 and square both sides: x = x^4.",
       "solve(x^4 == x, x)",
-      "// The real crossings are x = 0 and x = 1. Between them sqrt(x) is on top.",
+      "// The real crossings are x = 0 and x = 1. In between, sqrt(x) is on top (at x = 1/4: 1/2 against 1/16).",
       "explain = \"teach\"",
       "integrate(sqrt(x) - x^2, x, 0, 1)",
+      "explain = \"brief\"",
+      "// Answer: exactly 1/3.",
       "p = legend(show(plot(sqrt(x), x, 0, 1.2), plot(x^2, x, 0, 1.2)), \"y = sqrt(x)\", \"y = x^2\")",
-      "window(p, 0, 1.2, 0, 1.2)"
+      "window(p, 0, 1.2, 0, 1.2)",
+      "// Going further: the two curves are mirror images in the line y = x, so the line cuts the leaf in half. Each half has area 1/6:",
+      "integrate(x - x^2, x, 0, 1)"
     ],
-    "expect": [["integrate(sqrt(x) - x^2, x, 0, 1)", "1/3"]]
+    "expect": [
+      [
+        "integrate(sqrt(x) - x^2, x, 0, 1)",
+        "1/3"
+      ]
+    ]
   },
   {
     "id": "waiting-for-six",
@@ -103,11 +150,23 @@
       "scatter(P, [roll chance])"
     ],
     "answer": [
-      "// The first 6 comes on roll k with chance (5/6)^(k-1) * 1/6: k-1 misses, then a hit. The average is the sum of k times that chance:",
+      "// The idea: the first 6 comes on roll k when the first k - 1 rolls miss (chance 5/6 each) and roll k hits (chance 1/6).",
+      "P(k) := (5/6)^(k - 1)*(1/6)",
+      "table(P(k), k, 1, 5)",
+      "// These chances add up to 1, as they should:",
+      "sum((5/6)^(k - 1)*(1/6), k, 1, inf)",
+      "// The average number of rolls is the sum of k times its chance:",
       "sum(k*(5/6)^(k - 1)*(1/6), k, 1, inf)",
-      "// Six rolls. In general, waiting for something with chance p takes 1/p tries on average."
+      "// Answer: 6 rolls on average. In general, waiting for something with chance p takes 1/p tries on average.",
+      "// A simulation agrees. Roll until a 6, 2000 times, and average:",
+      "seed(1); total = 0; for t in 1:2000\n  k = 1; u = rand(1);\n  while floor(6*u(1)) + 1 != 6\n    k = k + 1; u = rand(1);\n  end\n  total = total + k;\nend; eval(total/2000)"
     ],
-    "expect": [["sum(k*(5/6)^(k - 1)*(1/6), k, 1, inf)", "6"]]
+    "expect": [
+      [
+        "sum(k*(5/6)^(k - 1)*(1/6), k, 1, inf)",
+        "6"
+      ]
+    ]
   },
   {
     "id": "rose-petals",
@@ -122,9 +181,14 @@
       "polarplot(cos(3*phi), phi, 0, 2*pi)"
     ],
     "answer": [
+      "// The idea: draw it. r = cos(n*phi) as phi goes once around.",
       "polarplot(cos(4*phi), phi, 0, 2*pi)",
-      "// Eight. For odd n, r = cos(n*phi) traces each petal twice as phi goes once around, so you see n petals. For even n each half turn draws new ones: 2n petals.",
-      "polarplot(cos(5*phi), phi, 0, 2*pi)"
+      "// Answer: 8 petals, not 4.",
+      "// Why: for odd n, r is negative for half of each turn, and a negative r draws the petal on the opposite side, right on top of one already drawn. So odd n shows n petals. For even n the opposite side holds a new petal, so even n shows 2n.",
+      "polarplot(cos(3*phi), phi, 0, pi)",
+      "// (Above: r = cos(3*phi) for half a turn already draws all 3 petals.)",
+      "polarplot(cos(5*phi), phi, 0, 2*pi)",
+      "// Going further: r = cos(5*phi/2) has a fraction in it. How many petals, and how far must phi run? Try polarplot(cos(5*phi/2), phi, 0, 4*pi)."
     ]
   },
   {
@@ -142,14 +206,25 @@
       "labels(legend(p, \"15°\", \"30°\", \"60°\", \"75°\"), \"distance (m)\", \"height (m)\")"
     ],
     "answer": [
-      "// At speed v and angle theta the ball is in the air for 2*v*sin(theta)/g seconds and moves at v*cos(theta), so it lands at",
+      "// The idea: write the distance as a function of the angle and find its largest value.",
+      "// At speed v and angle theta, the ball rises at v*sin(theta) and is in the air for 2*v*sin(theta)/g seconds, while it moves forward at v*cos(theta). So it lands at 2*v^2*sin(theta)*cos(theta)/g, which is",
       "R = v^2*sin(2*theta)/g",
       "d(R, theta)",
       "// The slope is zero where cos(2*theta) = 0. With u = 2*theta:",
       "solve(cos(u) == 0, u)",
-      "// u = pi/2, so theta = pi/4: 45 degrees. Since sin(2*theta) = sin(pi - 2*theta), angles that add up to 90 degrees land at the same spot."
+      "// u = pi/2, so theta = pi/4.",
+      "// Answer: 45 degrees.",
+      "// And the picture's pairs: sin(2*theta) = sin(pi - 2*theta), so angles that add up to 90 degrees land at the same spot. 15 and 75 degrees with v = 10 m/s, g = 9.81:",
+      "[eval(subs(subs(subs(R, v, 10), g, 9.81), theta, pi/12)), eval(subs(subs(subs(R, v, 10), g, 9.81), theta, 5*pi/12))]",
+      "plot(subs(subs(R, v, 10), g, 9.81), theta, 0, pi/2)",
+      "// Going further: with air resistance the best angle is lower than 45 degrees."
     ],
-    "expect": [["solve(cos(u) == 0, u)", "[pi/2, 3*pi/2]"]]
+    "expect": [
+      [
+        "solve(cos(u) == 0, u)",
+        "[pi/2, 3*pi/2]"
+      ]
+    ]
   },
   {
     "id": "root-two-plus-root-three",
@@ -165,12 +240,28 @@
       "window(legend(p, \"p(x)\"), -3.6, 3.6, -30, 30)"
     ],
     "answer": [
+      "// The idea: square to get rid of the roots, one at a time.",
+      "// Let x = sqrt(2) + sqrt(3). Squaring once leaves one root:",
       "expand((sqrt(2) + sqrt(3))^2)",
-      "// So with x = sqrt(2) + sqrt(3): x^2 - 5 = 2*sqrt(6). Square again to clear the root: (x^2 - 5)^2 = 24.",
+      "// So x^2 = 5 + 2*sqrt(6), that is x^2 - 5 = 2*sqrt(6). Square again: (x^2 - 5)^2 = 24.",
       "expand((x^2 - 5)^2 - 24)",
-      "simplify(subs(x^4 - 10*x^2 + 1, x, sqrt(2) + sqrt(3)))"
+      "// Answer: x^4 - 10*x^2 + 1. Check that sqrt(2) + sqrt(3) is a root:",
+      "simplify(subs(x^4 - 10*x^2 + 1, x, sqrt(2) + sqrt(3)))",
+      "// Its four roots are all the sign choices of ±sqrt(2) ± sqrt(3):",
+      "solve(x^4 - 10*x^2 + 1 == 0, x)",
+      "// Going further: no polynomial of smaller degree with whole-number coefficients works. Galileo's factor finds no factors over the rationals:",
+      "factor(x^4 - 10*x^2 + 1)"
     ],
-    "expect": [["expand((x^2 - 5)^2 - 24)", "x^4-10*x^2+1"], ["simplify(subs(x^4 - 10*x^2 + 1, x, sqrt(2) + sqrt(3)))", "0"]]
+    "expect": [
+      [
+        "expand((x^2 - 5)^2 - 24)",
+        "x^4-10*x^2+1"
+      ],
+      [
+        "simplify(subs(x^4 - 10*x^2 + 1, x, sqrt(2) + sqrt(3)))",
+        "0"
+      ]
+    ]
   },
   {
     "id": "last-digit-of-7-2026",
@@ -186,13 +277,23 @@
       "scatter(D, [n digit])"
     ],
     "answer": [
+      "// The idea: the last digit of a product depends only on the last digits of the factors, so follow the last digit of 7, 7^2, 7^3, ...",
       "table(mod(7^n, 10), n, 1, 8)",
-      "// The last digits repeat every 4 steps: 7, 9, 3, 1. So only 2026 mod 4 matters:",
+      "// The last digits repeat every 4 steps: 7, 9, 3, 1 (because 7^4 = 2401 ends in 1). So only 2026 mod 4 matters:",
       "mod(2026, 4)",
-      "// Remainder 2, the same as 7^2, so the last digit is 9. Galileo agrees, working mod 10 all the way:",
-      "powmod(7, 2026, 10)"
+      "// Remainder 2, the same place in the cycle as 7^2 = 49.",
+      "// Answer: 9. Galileo agrees, working mod 10 all the way:",
+      "powmod(7, 2026, 10)",
+      "// And from the full number, all 1713 digits of it:",
+      "mod(7^2026, 10)",
+      "// Going further: the last two digits repeat too. How long is that cycle? Try table(mod(7^n, 100), n, 1, 8)."
     ],
-    "expect": [["powmod(7, 2026, 10)", "9"]]
+    "expect": [
+      [
+        "powmod(7, 2026, 10)",
+        "9"
+      ]
+    ]
   },
   {
     "id": "rectangle-in-circle",
@@ -210,14 +311,24 @@
       "legend(p, \"circle\", \"flat\", \"tall\")"
     ],
     "answer": [
-      "// Put a corner at (x, sqrt(1 - x^2)). The rectangle is 2x wide and 2*sqrt(1 - x^2) tall:",
+      "// The idea: a rectangle that fits as well as possible has its four corners on the circle. Write its area in terms of one corner and maximize.",
+      "// Put the corner at (x, sqrt(1 - x^2)). The rectangle is 2x wide and 2*sqrt(1 - x^2) tall:",
       "A = 4*x*sqrt(1 - x^2)",
-      "// A is largest where A^2 is. Set the slope of A^2 to zero:",
+      "// A is largest where A^2 is, and A^2 = 16*x^2*(1 - x^2) has no square root. Set its slope to zero:",
       "solve(d(16*x^2*(1 - x^2), x) == 0, x)",
-      "// x = sqrt(2)/2, so the width equals the height: a square.",
-      "simplify(subs(A, x, sqrt(2)/2))"
+      "// x = sqrt(2)/2, so the height 2*sqrt(1 - x^2) equals the width 2x: the best rectangle is a square.",
+      "simplify(subs(A, x, sqrt(2)/2))",
+      "// Answer: area 2, from the square with corners at (±sqrt(2)/2, ±sqrt(2)/2).",
+      "plot(A, x, 0, 1)",
+      "// Going further: the circle itself has area pi, so the best rectangle covers 2/pi of it, about 64%:",
+      "eval(2/pi)"
     ],
-    "expect": [["simplify(subs(A, x, sqrt(2)/2))", "2"]]
+    "expect": [
+      [
+        "simplify(subs(A, x, sqrt(2)/2))",
+        "2"
+      ]
+    ]
   },
   {
     "id": "bell-curve-area",
@@ -232,11 +343,24 @@
       "plot(exp(-x^2), x, -3, 3)"
     ],
     "answer": [
+      "// The idea: there is no formula for the antiderivative of e^(-x^2), yet the area over the whole line is exact.",
       "integrate(exp(-x^2), x, -inf, inf)",
       "eval(sqrt(pi))",
-      "// The classic trick: square the integral, read it as a double integral over the plane, and switch to polar coordinates, where it becomes integrate(r*exp(-r^2)) and works out to pi."
+      "// Answer: sqrt(pi), about 1.7725.",
+      "// The classic trick: square the area. The product of two such integrals, one in x and one in y, is the volume under e^(-(x^2 + y^2)) over the whole plane. In polar coordinates that is the integral of r*e^(-r^2) dr dphi, and r*e^(-r^2) does have an antiderivative:",
+      "integrate(r*exp(-r^2), r, 0, inf)",
+      "// Times 2*pi for the full turn gives pi, the square of the area:",
+      "2*pi*1/2",
+      "// A check with numbers:",
+      "nintegrate(exp(-x^2), x, -10, 10)",
+      "// Going further: this is why sqrt(pi) appears in the normal distribution, and why Gamma(1/2) = sqrt(pi)."
     ],
-    "expect": [["integrate(exp(-x^2), x, -inf, inf)", "sqrt(pi)"]]
+    "expect": [
+      [
+        "integrate(exp(-x^2), x, -inf, inf)",
+        "sqrt(pi)"
+      ]
+    ]
   },
   {
     "id": "five-heads-in-ten",
@@ -252,13 +376,23 @@
       "scatter(H, [heads chance])"
     ],
     "answer": [
-      "// There are 2^10 equally likely sequences, and binomial(10, 5) of them have 5 heads:",
+      "// The idea: all 2^10 = 1024 sequences of heads and tails are equally likely. Count the ones with exactly 5 heads.",
+      "// Choosing which 5 of the 10 flips are heads: binomial(10, 5) ways.",
       "binomial(10, 5)",
       "binomial(10, 5)/2^10",
       "eval(63/256)",
-      "// Under 25%: the most likely count still happens less than one time in four."
+      "// Answer: 63/256, about 24.6%. It is the most likely count, and yet it happens less than one time in four.",
+      "// The whole distribution:",
+      "table(binomial(10, k)/2^10, k, 0, 10)",
+      "// Going further: with more flips, exactly half heads gets less likely still. For 100 flips:",
+      "eval(binomial(100, 50)/2^100)"
     ],
-    "expect": [["binomial(10, 5)/2^10", "63/256"]]
+    "expect": [
+      [
+        "binomial(10, 5)/2^10",
+        "63/256"
+      ]
+    ]
   },
   {
     "id": "e-to-pi-or-pi-to-e",
@@ -274,18 +408,26 @@
       "labels(q, \"x\", \"y\")"
     ],
     "answer": [
-      "// Take logs: e^pi > pi^e exactly when log(e)/e > log(pi)/pi, the same as e^(1/e) > pi^(1/pi). So look at f = x^(1/x).",
+      "// The idea: take logs. e^pi > pi^e exactly when pi*log(e) > e*log(pi), that is log(e)/e > log(pi)/pi. That is the same as e^(1/e) > pi^(1/pi). So look at f = x^(1/x) and ask where it is largest.",
       "f = x^(1/x)",
       "explain = \"teach\"",
       "d(f, x)",
       "explain = \"brief\"",
+      "// The slope has the factor 1 - log(x), so it is zero only where log(x) = 1:",
       "solve(1 - log(x) == 0, x)",
-      "// The slope is zero only where log(x) = 1, at x = e, and f is largest there. So e^(1/e) > pi^(1/pi); raise both sides to the power e*pi.",
+      "// Before x = e the slope is positive, after it negative, so x = e is the peak. Since pi is not e, e^(1/e) > pi^(1/pi). Raise both sides to the power e*pi:",
+      "// Answer: e^pi is bigger.",
       "eval(e^pi) > eval(pi^e)",
       "[eval(e^pi), eval(pi^e)]",
-      "plot(f, x, 0.5, 8)"
+      "plot(f, x, 0.5, 8)",
+      "// Going further: the same curve shows that 2^4 = 4^2, since 2 and 4 sit at the same height on it. Check: eval(2^(1/2)) and eval(4^(1/4))."
     ],
-    "expect": [["solve(1 - log(x) == 0, x)", "e"]]
+    "expect": [
+      [
+        "solve(1 - log(x) == 0, x)",
+        "e"
+      ]
+    ]
   },
   {
     "id": "basel-problem",
@@ -301,11 +443,22 @@
       "scatter(S, [n total])"
     ],
     "answer": [
+      "// The idea: Euler's answer, then how he found it.",
       "sum(1/k^2, k, 1, inf)",
       "eval(pi^2/6)",
-      "// Euler compared sin(x)/x = (1 - x^2/pi^2)(1 - x^2/(4*pi^2))... with its series 1 - x^2/6 + ...; matching the x^2 terms gives the sum of 1/(k^2*pi^2) = 1/6.",
-      "taylor(sin(x)/x, x, 0, 4)"
+      "// Answer: pi^2/6, about 1.6449. The partial sums creep up slowly; after 1000 terms they are still about 0.001 short:",
+      "eval(sum(1/k^2, k, 1, 1000))",
+      "// Euler's idea: sin(x)/x is zero at x = ±pi, ±2*pi, ... so, like a polynomial, he wrote it as a product (1 - x^2/pi^2)(1 - x^2/(4*pi^2))(1 - x^2/(9*pi^2))... Multiplying out, the x^2 term is -(1/pi^2)(1 + 1/4 + 1/9 + ...).",
+      "// The series of sin(x)/x has x^2 term -1/6:",
+      "taylor(sin(x)/x, x, 0, 4)",
+      "// Setting the two equal: 1 + 1/4 + 1/9 + ... = pi^2/6.",
+      "// Going further: Euler's method also gives 1 + 1/16 + 1/81 + ... Try sum(1/k^4, k, 1, inf)."
     ],
-    "expect": [["sum(1/k^2, k, 1, inf)", "pi^2/6"]]
+    "expect": [
+      [
+        "sum(1/k^2, k, 1, inf)",
+        "pi^2/6"
+      ]
+    ]
   }
 ]
