@@ -156,7 +156,7 @@ function dayPage(p, prev) {
 <p><a class="go" href="${esc(p.link)}">Show the answer</a><a class="go quiet" href="../../playground/">Try it in an empty playground</a></p>
 <p>The answer opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
 ${prev ? `<p><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.question)}</a></p>` : ''}
-<footer>A new puzzle every day. <a href="../">All puzzles</a> · Galileo is made by Joris Esch.</footer>
+<footer>A new puzzle every day. <a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a> · <a href="../">All puzzles</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }
@@ -169,7 +169,7 @@ function archivePage(days) {
 <div class="kick">Daily puzzles</div>
 <h1>A short math puzzle every day, with the answer worked out step by step.</h1>
 ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first puzzle is coming soon.</p>'}
-<footer>Galileo is made by Joris Esch.</footer>
+<footer>A new puzzle every day. <a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }
