@@ -149,8 +149,77 @@
     ]
   },
   {
-    "id": "reissner-nordstrom",
+    "id": "chandrasekaran-null-cone",
     "date": "2026-12-03",
+    "status": "draft",
+    "label": "New paper",
+    "topic": "Quantum gravity",
+    "title": "An algebraic quantization of gravity from the null cone",
+    "authors": "Venkatesa Chandrasekaran",
+    "year": "2026",
+    "journal": "arXiv:2611.34924 (preprint)",
+    "source": "https://arxiv.org/abs/2611.34924",
+    "tags": [
+      "#PhysicsSky",
+      "#physics",
+      "#quantumgravity"
+    ],
+    "question": "What are the quantum states that a black hole's entropy counts?",
+    "headline": "A new proposal counts the quantum states of a region of spacetime, and finds a quarter of its area.",
+    "card": "Counting the states behind <i>S = A/4Għ</i>",
+    "summary": "A preprint from last week proposes a way to quantize gravity on light cones. Its count of states gives the black hole entropy A/4Għ, with a log correction.",
+    "about": [
+      "A black hole with the mass of the Sun has an entropy of about 10<sup>77</sup>, more than all the stars in the observable universe together. Bekenstein and Hawking found in the 1970s that this entropy is a quarter of the horizon's area in Planck units, S = A/4Għ. Entropy counts states, so what are the states? Answering that takes a quantum theory of gravity, which does not yet exist.",
+      "On 25 November 2026 Venkatesa Chandrasekaran posted a proposal. It cuts spacetime into causal diamonds, regions bounded by light cones, because along light rays one of Einstein's hardest constraints becomes an ordinary differential equation that can be solved. The free data left over can be quantized. The paper claims that a diamond of bounded size has finitely many states, and that counting them gives A/4Għ plus a logarithmic correction.",
+      "This is a preprint, not yet peer reviewed: read it as a proposal to be tested. The calculation behind the button redoes five of its steps, from the entropy of a black hole to the number in the logarithmic correction. The <a href=\"../../playground/#lesson/papers/01-quantum-gravity-null-cone\">full lesson</a> follows the whole paper."
+    ],
+    "alt": "A causal diamond in one space dimension: the future light cone of an earlier event p and the past light cone of a later event q enclose a square standing on its corner, with a horizontal slice joining its left and right corners.",
+    "picture": [
+      "p = show(parametric(x, abs(x) - 1, x, -1, 1), parametric(x, 1 - abs(x), x, -1, 1), parametric(x, 0, x, -1, 1))",
+      "legend(p, \"future light cone of p\", \"past light cone of q\", \"a slice through the corners\")"
+    ],
+    "answer": [
+      "// STEP 1. The number to explain. A black hole of mass M has horizon radius r_s = 2 G M/c^2 and area A = 4 pi r_s^2. Its Bekenstein-Hawking entropy is S = A/(4 l_P^2), with the Planck area l_P^2 = hbar G/c^3 (entropy in units of Boltzmann's constant). For the mass of the Sun:",
+      "rs = eval(convert(2*const.G*const.Msun/const.c^2))",
+      "A = eval(4*pi*rs^2)",
+      "lp2 = eval(convert(const.hbar*const.G/const.c^3))",
+      "S = A/(4*lp2)",
+      "// About 1e77. Entropy is the logarithm of the number of states, so a black hole has about e^(1e77) of them, and the count goes with the area of the horizon, not the volume inside. That is the fact every theory of quantum gravity must explain.",
+      "// STEP 2. Causal diamonds. Take an earlier event p and a later event q. Everything that p can influence and that can influence q forms a causal diamond, bounded by two light cones (the picture at the end, in one space dimension with c = 1). The paper quantizes gravity one diamond at a time. Why light cones? Einstein's equations contain constraints, conditions the data must satisfy before any evolution. On a light cone the main one can be integrated ray by ray.",
+      "// STEP 3. The constraint along a light ray. In the paper's two-dimensional model the area of the horizon is played by a field Phi (the dilaton), and along a light ray with parameter u the constraint reads Phi'' = -(matter energy flux). For a pulse of matter with flux pi^2 cos(pi u)^2 = pi^2 (1 + cos(2 pi u))/2, starting with Phi' = 0:",
+      "dsolve(d(y, x, 2) == -pi^2*(1 + cos(2*pi*x))/2, y, x, 0, [0 0])",
+      "// The change in Phi is negative and keeps falling: matter always bends it down. This is focusing, the statement that gravity attracts, written for light rays. In four dimensions gravitational waves focus too. With a constant wave strength k, the area radius R of a bundle of light rays obeys R'' = -k^2 R:",
+      "dsolve(d(y, x, 2) + k^2*y == 0, y, x, 0, [1 0])",
+      "// cos(k x): the rays cross after a finite distance, pi/(2 k). So a diamond of a given size cannot have an arbitrarily large area. That bound is what makes the number of states finite.",
+      "// STEP 4. Gravitons of every wavelength. Quantized, the free data on the cone are gravitons. The amplitude for the vacuum to hold a pair of them is a sum over wavelengths k, where s = A/(4 G hbar) is the area in Planck units. Such sums over all wavelengths usually diverge. This one does not:",
+      "amp = sum(exp(-2*i*k/s)/(2*s^2*k^2), k, 1, inf)",
+      "// It is a dilogarithm (polylog of order 2), a finite number. For a diamond of area s = 100:",
+      "eval(subs(amp, s, 100))",
+      "// STEP 5. The entropy, and a number to check. For any state rho = e^(-s)/Z the entropy is S = <s> + log Z; with s the area in Planck units, that is S = <A>/(4 G hbar) + log Z: the Bekenstein-Hawking term plus a correction. The paper evaluates log Z for a large black hole. At one loop the number of states at area s grows like s^(106/45), the known coefficient of pure gravity, and the paper's measure adds 1/2 to the power:",
+      "p = 106/45 + 1/2",
+      "// The paper ties log Z to its clock through a number q, the ratio of the clock's average reading to its maximum, with q/(1 - q) = 2 p:",
+      "q = 2*p/(1 + 2*p)",
+      "// q = 257/302, the paper's equation 5.68, and S = <A>/(4 G hbar) + (257/90) log(<A>/(4 G hbar)). Holding the mass fixed removes the 1/2 again:",
+      "q/(2*(1 - q)) - 1/2",
+      "// 106/45: the paper reports that this agrees with Ashoke Sen's one-loop result for the same ensemble, found by a completely different, Euclidean calculation. That agreement is its main check.",
+      "// What this does and does not show: each step above is a calculation you can redo, and they come out as the paper says. Whether the construction as a whole is the right quantum theory of gravity is open, and is for the experts and follow-up papers to decide.",
+      "p = show(parametric(x, abs(x) - 1, x, -1, 1), parametric(x, 1 - abs(x), x, -1, 1), parametric(x, 0, x, -1, 1))",
+      "legend(p, \"future light cone of p\", \"past light cone of q\", \"a slice through the corners\")"
+    ],
+    "expect": [
+      [
+        "q = 2*p/(1 + 2*p)",
+        "257/302"
+      ],
+      [
+        "q/(2*(1 - q)) - 1/2",
+        "106/45"
+      ]
+    ]
+  },
+  {
+    "id": "reissner-nordstrom",
+    "date": "2026-12-04",
     "status": "draft",
     "topic": "Relativity",
     "title": "On the self-gravitation of the electric field according to Einstein's theory",
@@ -193,7 +262,7 @@
   },
   {
     "id": "einstein-static",
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "status": "draft",
     "topic": "Relativity",
     "title": "Cosmological considerations in the general theory of relativity",
@@ -242,7 +311,7 @@
   },
   {
     "id": "de-sitter",
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "status": "draft",
     "topic": "Relativity",
     "title": "On Einstein's theory of gravitation and its astronomical consequences, third paper",
@@ -291,7 +360,7 @@
   },
   {
     "id": "eclipse-1919",
-    "date": "2026-12-06",
+    "date": "2026-12-07",
     "status": "draft",
     "topic": "Relativity",
     "title": "A determination of the deflection of light by the Sun's gravitational field, from observations made at the total eclipse of May 29, 1919",
@@ -329,7 +398,7 @@
   },
   {
     "id": "kasner",
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "status": "draft",
     "topic": "Relativity",
     "title": "Geometrical theorems on Einstein's cosmological equations",
@@ -378,7 +447,7 @@
   },
   {
     "id": "friedmann",
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "status": "draft",
     "topic": "Relativity",
     "title": "On the curvature of space",
@@ -417,7 +486,7 @@
   },
   {
     "id": "lemaitre",
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "status": "draft",
     "topic": "Relativity",
     "title": "A homogeneous universe of constant mass and increasing radius accounting for the radial velocity of extra-galactic nebulae",
@@ -460,7 +529,7 @@
   },
   {
     "id": "einstein-rosen",
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "status": "draft",
     "topic": "Relativity",
     "title": "The particle problem in the general theory of relativity",
@@ -507,7 +576,7 @@
   },
   {
     "id": "oppenheimer-snyder",
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "status": "draft",
     "topic": "Relativity",
     "title": "On continued gravitational contraction",
@@ -546,7 +615,7 @@
   },
   {
     "id": "godel",
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "status": "draft",
     "topic": "Relativity",
     "title": "An example of a new type of cosmological solutions of Einstein's field equations of gravitation",
@@ -594,7 +663,7 @@
   },
   {
     "id": "pound-rebka",
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "status": "draft",
     "topic": "Relativity",
     "title": "Apparent weight of photons",
@@ -631,7 +700,7 @@
   },
   {
     "id": "kerr",
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "status": "draft",
     "topic": "Relativity",
     "title": "Gravitational field of a spinning mass as an example of algebraically special metrics",

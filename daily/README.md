@@ -43,7 +43,7 @@ for the puzzles (`id`, `date`, `status`, `alt`, `picture`, `answer`, `expect`), 
 
 | Field | What it is |
 | --- | --- |
-| `topic` | Relativity, Electromagnetics, Mechanics, Quantum or Mathematics |
+| `topic` | Relativity, Quantum gravity, Electromagnetics, Mechanics, Quantum or Mathematics |
 | `title`, `authors`, `year`, `journal` | the paper; `journal` may hold `<i>` |
 | `source` | a link to the paper or a translation |
 | `question` | the paper's question in one sentence: it opens the calculation |
@@ -51,6 +51,7 @@ for the puzzles (`id`, `date`, `status`, `alt`, `picture`, `answer`, `expect`), 
 | `summary` | what the paper found, for the post |
 | `about` | short paragraphs for the page: who, what problem, why it mattered |
 | `tags` | the Bluesky tags, when a paper needs others than the series' |
+| `label` | a name in place of "Classic paper" for this entry, such as "New paper" (optional) |
 | `live` | a date from which the page is public, when that is before `date` (optional; the post still goes out on `date`) |
 
     node lite/daily.mjs path/to/galileo.wasm daily/papers.json --check

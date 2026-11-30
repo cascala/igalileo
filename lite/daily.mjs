@@ -31,13 +31,15 @@ export const SERIES = {
   },
   paper: {
     dir: 'papers', name: 'Classic paper', plural: 'Classic papers', hour: 13, bank: 'papers.json',
-    topics: ['Relativity', 'Electromagnetics', 'Mechanics', 'Quantum', 'Mathematics'],
+    topics: ['Relativity', 'Quantum gravity', 'Electromagnetics', 'Mechanics', 'Quantum', 'Mathematics'],
     fields: ['id', 'topic', 'title', 'authors', 'year', 'journal', 'source', 'question', 'headline', 'summary', 'about', 'alt', 'picture', 'answer'],
     tags: { bluesky: ['#PhysicsSky', '#physics', '#relativity'], threads: ['#physics'], mastodon: ['#physics', '#relativity'] },
   },
 };
 let S = SERIES.puzzle;
 export const seriesOf = bankPath => path.basename(bankPath) === 'papers.json' ? SERIES.paper : SERIES.puzzle;
+// a paper may carry its own label in place of the series' name, such as "New paper"
+const label = p => p.label || S.name;
 const tagsOf = (p, network) => (p.tags && network === 'bluesky' ? p.tags : (S.tags[network] || []));
 
 // ---- the engine ----
@@ -78,7 +80,7 @@ export const pageUrl = p => SITE + S.dir + '/' + slug(p.date) + '/';
 // (Threads takes one topic tag per post). A paper may name its own Bluesky tags.
 export function postText(p, network) {
   const base = S === SERIES.paper
-    ? `${S.name} · ${p.authors}, ${p.year}\n\n${p.summary}\n\nRedo it in Galileo: ${pageUrl(p)}`
+    ? `${label(p)} · ${p.authors}, ${p.year}\n\n${p.summary}\n\nRedo it in Galileo: ${pageUrl(p)}`
     : `Daily puzzle · ${p.topic}\n\n${p.question}\n\nReply with your answer! Worked answer: ${pageUrl(p)}`;
   const tags = tagsOf(p, network);
   for (let n = tags.length; n > 0; n--) {
@@ -94,7 +96,7 @@ const errText = e => typeof e === 'string' ? e : (e && (e.evalue || e.message ||
 // The session the answer link replays: the puzzle word for word, then the worked answer.
 export const session = p => [
   (S === SERIES.paper
-    ? `// ${S.name} · ${p.authors}, ${p.year}: ${p.title}\n`
+    ? `// ${label(p)} · ${p.authors}, ${p.year}: ${p.title}\n`
     : `// Daily puzzle · ${p.topic}${p.date ? ` · ${longDate(p.date)}` : ""}\n`) + p.question.split('\n').map(l => `// ${l}`).join('\n'),
   ...p.answer,
 ];
@@ -168,13 +170,13 @@ const cite = p => `${esc(p.authors)}, “${esc(p.title)}”, ${p.journal} (${esc
 function paperPage(p, prev) {
   const img = pageUrl(p) + 'card.png';
   const meta = `
-<meta property="og:type" content="article"><meta property="og:title" content="${esc(S.name)} · ${esc(p.authors)}, ${esc(p.year)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(label(p))} · ${esc(p.authors)}, ${esc(p.year)}">
 <meta property="og:description" content="${esc(p.summary)}"><meta property="og:url" content="${pageUrl(p)}">
 <meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">
 <meta property="og:image:alt" content="${esc(p.alt)}"><meta name="twitter:card" content="summary_large_image">`;
   return `${head(`${p.title} (${p.year}) · Galileo`, p.summary, '../../fonts', meta)}
 <body><main>${nav('../../')}
-<div class="kick">${esc(S.name)} · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
+<div class="kick">${esc(label(p))} · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
 <h1>${esc(p.headline)}</h1>
 <img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
 ${p.about.map(t => `<p>${t}</p>`).join('\n')}
@@ -254,7 +256,7 @@ p{font:400 23px/1.45 N,serif;color:#b7bfd3;margin:22px 0 0}
 .s{position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 33% 82%,#dfe6ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 47% 9%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 8% 64%,#dfe6ff 50%,transparent 51%),radial-gradient(1px 1px at 55% 94%,#dfe6ff 50%,transparent 51%);opacity:.6}
 </style></head><body><div class="c"><div class="s"></div>
 ${S === SERIES.paper
-  ? `<div><div class="k"><i></i>${esc(S.name)} · ${esc(p.topic)}</div><h1>${p.card || esc(p.headline)}</h1><p><i>${esc(p.title)}</i><br>${esc(p.authors)} · ${p.journal} · ${esc(p.year)}</p></div>`
+  ? `<div><div class="k"><i></i>${esc(label(p))} · ${esc(p.topic)}</div><h1>${p.card || esc(p.headline)}</h1><p><i>${esc(p.title)}</i><br>${esc(p.authors)} · ${p.journal} · ${esc(p.year)}</p></div>`
   : `<div><div class="k"><i></i>Daily puzzle · ${esc(p.topic)}</div><h1>${p.card || esc(p.question)}</h1><p>${esc(p.hint || '')}</p></div>`}
 <div class="pl"><img src="data:image/png;base64,${png.toString('base64')}"></div>
 <div class="f"><b>Galileo</b> · ${S === SERIES.paper ? 'the calculation redone step by step' : 'answer worked out step by step'}, link in the post</div>
