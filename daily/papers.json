@@ -105,25 +105,29 @@
       "window(legend(p, \"-g_tt = 1 - r_s/r\", \"g_rr = 1/(1 - r_s/r)\"), 0, 5, -3, 5)"
     ],
     "answer": [
-      "// Round and unchanging in time: the most general such metric has two unknown functions of r, f(r) and h(r). Units with G = c = 1.",
+      "// STEP 1. What we are looking for. In general relativity gravity is the geometry of spacetime, described by a metric: the rule that turns small steps dt, dr, dtheta, dphi into the time a clock measures (or the length a ruler measures) along them. Flat spacetime, with no gravity, is -dt^2 + dr^2 + r^2 (dtheta^2 + sin(theta)^2 dphi^2), in units with c = 1.",
+      "// Schwarzschild assumed two symmetries. Static: nothing depends on t, and there is no mixed dt dr term. Round: the angular part is the usual r^2 (dtheta^2 + sin(theta)^2 dphi^2), which defines r by the area 4 pi r^2 of a sphere. What is left is two unknown functions of r, f(r) for time and h(r) for the radial direction (flat space has f = h = 1):",
       "g = metric([t r theta phi], -f(r)*dt^2 + dr^2/h(r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)",
-      "// Empty space outside the star: the field equations with no matter.",
+      "// STEP 2. Einstein's equations. Outside the star there is no matter, so Einstein's equations say that the Einstein tensor, built from the metric and its first and second derivatives, is zero. fieldeqs(g) writes them out, one per independent component, here as differential equations in r:",
       "e = fieldeqs(g)",
-      "// The first equation holds h alone: r h' + h = 1.",
+      "// STEP 3. The first equation holds h alone: r h' + h = 1. By the product rule, r h' + h is the derivative of r h, so r h = r + C1. dsolve does the same:",
       "dsolve(e[0], h, r)",
-      "// So h = 1 + C1/r. Far away gravity must be Newton's, which fixes C1 = -r_s with r_s = 2 G M/c^2, the Schwarzschild radius. Put that in and solve for f:",
+      "// So h = 1 + C1/r: flat far away, plus a correction that falls off like 1/r. Call the constant -r_s (we will see what it is in step 5) and solve the next equation for f:",
       "g = metric([t r theta phi], -f(r)*dt^2 + dr^2/(1 - r_s/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)",
       "dsolve(fieldeqs(g)[0], f, r)",
-      "// C1 only rescales the clock t; with C1 = 1 time runs normally far away. That is Schwarzschild's metric:",
+      "// STEP 4. f = C1 (1 - r_s/r). The constant C1 only changes the unit of t, so choose C1 = 1, which makes clocks far away tick at the normal rate. That is Schwarzschild's metric:",
       "s = metric([t r theta phi], -(1 - r_s/r)*dt^2 + dr^2/(1 - r_s/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)",
-      "// It solves every field equation:",
+      "// It satisfies every one of Einstein's equations, not just the two we used ([] means none is left):",
       "fieldeqs(s)",
-      "// At r = r_s the metric misbehaves, but the curvature does not: the Kretschmann invariant is finite there and blows up only at r = 0.",
-      "kretschmann(s)",
-      "// How big is r_s? For the Sun and for the Earth:",
+      "// STEP 5. What r_s is. Far from the star gravity is weak, and there -g_tt = 1 + 2 Phi with Phi Newton's potential, -G M/r (this is how general relativity contains Newton). Here -g_tt = 1 - r_s/r, so r_s = 2 G M/c^2: the Schwarzschild radius. One number, the mass, fixes the whole field.",
+      "// STEP 6. Is r = r_s a real edge? There g_tt is 0 and g_rr is infinite. But that could be a bad choice of coordinates, like the poles of a globe in longitude and latitude. A quantity that does not depend on the coordinates tells the truth: the Kretschmann invariant, the square of the curvature tensor, which measures the tidal forces.",
+      "K = kretschmann(s)",
+      "subs(K, r, r_s)",
+      "// Finite at r = r_s (that is the horizon of a black hole: nothing special happens to someone falling through it), and infinite only at r = 0, the true singularity.",
+      "// STEP 7. How big is r_s? For the Sun and for the Earth:",
       "convert(2*const.G*const.Msun/const.c^2, km)",
       "convert(2*const.G*const.Mearth/const.c^2, mm)",
-      "// Both lie deep inside the body, where this outside solution does not apply. A body smaller than its r_s is a black hole.",
+      "// Both lie deep inside the body, where this outside solution does not apply. A body squeezed inside its own r_s is a black hole. The picture shows the two metric functions with r_s = 1.",
       "p = show(plot(1 - 1/r, r, 0.05, 5), plot(1/(1 - 1/r), r, 1.05, 5))",
       "window(legend(p, \"-g_tt = 1 - r_s/r\", \"g_rr = 1/(1 - r_s/r)\"), 0, 5, -3, 5)"
     ],
@@ -135,6 +139,10 @@
       [
         "dsolve(e[0], h, r)",
         "(C1+r)/r"
+      ],
+      [
+        "subs(K, r, r_s)",
+        "12/r_s^4"
       ]
     ]
   },
