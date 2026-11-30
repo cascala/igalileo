@@ -3,6 +3,7 @@
 // daily/YYYYMMDD/ (post.json and card.png), so it posts exactly what the site shows.
 //
 //   node lite/daily-post.mjs [--now] [--date 2026-12-07]
+//   node lite/daily-post.mjs --check-logins     sign in to each network, post nothing
 //
 // Runs at 13:00 and 14:00 UTC and goes ahead only at 9 AM in New York (so daylight saving
 // time needs no change), unless --now. Nothing is posted unless DAILY_POST=on: otherwise it
@@ -114,6 +115,36 @@ async function bluesky(post, png) {
     body: JSON.stringify({ repo: session.did, collection: 'app.bsky.feed.post', record })
   })).json();
   return `https://bsky.app/profile/${session.handle}/post/${r.uri.split('/').pop()}`;
+}
+
+// ---- --check-logins: sign in to each network and say who it is, without posting ----
+if (args.includes('--check-logins')) {
+  const checks = [
+    ['Bluesky', ['BLUESKY_HANDLE', 'BLUESKY_APP_PASSWORD'], async () => {
+      const r = await (await get('https://bsky.social/xrpc/com.atproto.server.createSession', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: process.env.BLUESKY_HANDLE, password: process.env.BLUESKY_APP_PASSWORD })
+      })).json();
+      return 'signed in as @' + r.handle;
+    }],
+    ['Threads', ['THREADS_TOKEN'], async () => {
+      const r = await (await get(THREADS + 'me?' + new URLSearchParams({ fields: 'username', access_token: process.env.THREADS_TOKEN }))).json();
+      return 'signed in as @' + r.username;
+    }],
+    ['Mastodon', ['MASTODON_TOKEN'], async () => {
+      const base = (process.env.MASTODON_URL || 'https://mathstodon.xyz').replace(/\/$/, '');
+      const r = await (await get(base + '/api/v1/accounts/verify_credentials', { headers: { Authorization: 'Bearer ' + process.env.MASTODON_TOKEN } })).json();
+      return 'signed in as @' + r.acct;
+    }],
+  ];
+  let bad = false;
+  for (const [name, secrets, check] of checks) {
+    if (secrets.some(s => !process.env[s])) { if (name !== 'Mastodon') say(`${name}: not set up (no ${secrets.join(' / ')}).`); continue; }
+    try { say(`${name}: ${await check()}`); } catch (e) { bad = true; say(`${name}: sign-in failed: ${e.message}`); }
+  }
+  say(process.env.SECRETS_PAT ? 'SECRETS_PAT is set: the Threads token renews itself.' : 'SECRETS_PAT is not set: the Threads token must be replaced by hand every 60 days.');
+  say(process.env.DAILY_POST === 'on' ? 'DAILY_POST is on: puzzles are posted.' : 'DAILY_POST is not on: daily runs are dry runs.');
+  done(bad ? 1 : 0);
 }
 
 // ---- the day's post ----
