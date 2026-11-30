@@ -1,7 +1,7 @@
 [
   {
     "id": "golden-ratio",
-    "date": "2026-12-07",
+    "date": "2026-12-01",
     "status": "approved",
     "topic": "Algebra",
     "question": "What number is 1 + 1/(1 + 1/(1 + 1/(1 + …))), going on forever?",
@@ -37,7 +37,7 @@
   },
   {
     "id": "fermat-2-32",
-    "date": "2026-12-08",
+    "date": "2026-12-02",
     "status": "approved",
     "topic": "Number theory",
     "question": "3, 5, 17, 257, 65537 are all prime. Fermat bet the next one, 2^32 + 1, is prime too. Was he right?",
@@ -73,7 +73,7 @@
   },
   {
     "id": "rope-around-earth",
-    "date": "2026-12-09",
+    "date": "2026-12-03",
     "status": "approved",
     "topic": "Geometry",
     "question": "A rope fits snugly around the Earth’s equator. Make it 1 meter longer and lift it evenly all around. Can a cat crawl under it?",
@@ -104,7 +104,7 @@
   },
   {
     "id": "leaf-area",
-    "date": "2026-12-10",
+    "date": "2026-12-04",
     "status": "approved",
     "topic": "Calculus",
     "question": "What is the area of the leaf between y = x² and y = √x? Exactly, as a fraction.",
@@ -138,7 +138,7 @@
   },
   {
     "id": "waiting-for-six",
-    "date": "2026-12-11",
+    "date": "2026-12-05",
     "status": "approved",
     "topic": "Probability",
     "question": "Roll a fair die until the first 6. How many rolls does that take, on average?",
@@ -170,7 +170,7 @@
   },
   {
     "id": "rose-petals",
-    "date": "2026-12-12",
+    "date": "2026-12-06",
     "status": "approved",
     "topic": "Pictures",
     "question": "The curve r = cos(3φ) is a rose with 3 petals. How many petals does r = cos(4φ) have?",
@@ -193,7 +193,7 @@
   },
   {
     "id": "best-throwing-angle",
-    "date": "2026-12-13",
+    "date": "2026-12-07",
     "status": "approved",
     "topic": "Physics",
     "question": "Throw a ball at a fixed speed, with no air. Which angle sends it farthest?",
@@ -228,7 +228,7 @@
   },
   {
     "id": "root-two-plus-root-three",
-    "date": "2026-12-14",
+    "date": "2026-12-08",
     "status": "approved",
     "topic": "Algebra",
     "question": "Find a polynomial with whole-number coefficients that has √2 + √3 as a root.",
@@ -265,7 +265,7 @@
   },
   {
     "id": "last-digit-of-7-2026",
-    "date": "2026-12-15",
+    "date": "2026-12-09",
     "status": "approved",
     "topic": "Number theory",
     "question": "What is the last digit of 7^2026?",
@@ -297,7 +297,7 @@
   },
   {
     "id": "rectangle-in-circle",
-    "date": "2026-12-16",
+    "date": "2026-12-10",
     "status": "approved",
     "topic": "Geometry",
     "question": "What is the largest area of a rectangle that fits inside a circle of radius 1?",
@@ -332,7 +332,7 @@
   },
   {
     "id": "bell-curve-area",
-    "date": "2026-12-17",
+    "date": "2026-12-11",
     "status": "approved",
     "topic": "Calculus",
     "question": "What is the area under the bell curve y = e^(−x²), over the whole line?",
@@ -364,7 +364,7 @@
   },
   {
     "id": "five-heads-in-ten",
-    "date": "2026-12-18",
+    "date": "2026-12-12",
     "status": "approved",
     "topic": "Probability",
     "question": "Flip a fair coin 10 times. What is the chance of exactly 5 heads?",
@@ -396,7 +396,7 @@
   },
   {
     "id": "e-to-pi-or-pi-to-e",
-    "date": "2026-12-19",
+    "date": "2026-12-13",
     "status": "approved",
     "topic": "Analysis",
     "question": "Which is bigger, e^π or π^e? No calculator. One curve settles it.",
@@ -431,7 +431,7 @@
   },
   {
     "id": "basel-problem",
-    "date": "2026-12-20",
+    "date": "2026-12-14",
     "status": "approved",
     "topic": "History",
     "question": "1 + 1/4 + 1/9 + 1/16 + … The best mathematicians of the 1600s could not find the exact sum. Euler did, in 1734. What is it?",
