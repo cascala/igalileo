@@ -61,6 +61,10 @@
       "// Answer: no. Euler found the factor 641 in 1732, almost a hundred years after Fermat's guess.",
       "// Euler did not search blindly: any prime factor of 2^32 + 1 has the form 64k + 1, and 641 = 64*10 + 1 is the fifth one to try.",
       "mod(641, 64)",
+      "// Why polygons? With ruler and compass you can only add, subtract, multiply, divide and take square roots. Drawing a regular p-gon means constructing cos(2*pi/p), which needs p - 1 to be a power of 2: then the problem breaks into a chain of square roots.",
+      "// So p = 2^k + 1. And k must itself be a power of 2, otherwise 2^k + 1 factors. For example k = 6:",
+      "factor(2^6 + 1)",
+      "// That is why the primes that give polygons are exactly the Fermat primes. Gauss found the 17-gon at 19, in 1796, and Wantzel proved the rule in 1837.",
       "// Going further: no Fermat number after 65537 is known to be prime. Try the next one:",
       "factor(2^64 + 1)"
     ],
