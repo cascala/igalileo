@@ -14,9 +14,9 @@
     ],
     "answer": [
       "// The idea: the fraction never ends, so the part after the first \"1 +\" is the same number again. Call the number x. Then x = 1 + 1/x.",
-      "// Multiply both sides by x to clear the fraction: x^2 = x + 1, a quadratic equation.",
+      "// Galileo solves it as it stands. It clears the fraction (multiply both sides by x) and solves the quadratic x^2 = x + 1 that is left:",
       "explain = \"teach\"",
-      "solve(x^2 == x + 1, x)",
+      "solve(x == 1 + 1/x, x)",
       "explain = \"brief\"",
       "// Every step of the fraction is positive, so the number is the positive root:",
       "phi = (1 + sqrt(5))/2",
@@ -30,7 +30,7 @@
     ],
     "expect": [
       [
-        "solve(x^2 == x + 1, x)",
+        "solve(x == 1 + 1/x, x)",
         "[(1-sqrt(5))/2, (sqrt(5)+1)/2]"
       ]
     ]
