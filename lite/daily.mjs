@@ -55,9 +55,17 @@ const longDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { w
 
 // ---- the post ----
 export const pageUrl = p => SITE + 'daily/' + slug(p.date) + '/';
+// The tags each network gets; Bluesky drops the last ones when a long question needs the room
+// (Threads takes one topic tag per post).
+const TAGS = { bluesky: ['#MathSky', '#math', '#puzzle'], threads: ['#math'], mastodon: ['#math', '#puzzle'] };
 export function postText(p, network) {
-  const text = `Daily puzzle · ${p.topic}\n\n${p.question}\n\nWorked answer: ${pageUrl(p)}`;
-  return network === 'mastodon' ? text + '\n\n#math' : text;
+  const base = `Daily puzzle · ${p.topic}\n\n${p.question}\n\nReply with your answer! Worked answer: ${pageUrl(p)}`;
+  const tags = TAGS[network] || [];
+  for (let n = tags.length; n > 0; n--) {
+    const text = `${base}\n\n${tags.slice(0, n).join(' ')}`;
+    if (network !== 'bluesky' || graphemes(text) <= BLUESKY_LIMIT || n === 1) return text;
+  }
+  return base;
 }
 const graphemes = s => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s)].length;
 

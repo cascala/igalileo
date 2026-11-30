@@ -107,7 +107,13 @@ async function bluesky(post, png) {
   const record = {
     $type: 'app.bsky.feed.post', text, createdAt: new Date().toISOString(), langs: ['en'],
     facets: [{ index: { byteStart: byte(text.slice(0, at)), byteEnd: byte(text.slice(0, at)) + byte(post.url) },
-               features: [{ $type: 'app.bsky.richtext.facet#link', uri: post.url }] }],
+               features: [{ $type: 'app.bsky.richtext.facet#link', uri: post.url }] },
+             // hashtags, so the post shows up in tag searches and math feeds
+             ...[...text.matchAll(/(^|\s)#(\w+)/g)].map(m => {
+               const start = byte(text.slice(0, m.index + m[1].length));
+               return { index: { byteStart: start, byteEnd: start + byte('#' + m[2]) },
+                        features: [{ $type: 'app.bsky.richtext.facet#tag', tag: m[2] }] };
+             })],
     embed: { $type: 'app.bsky.embed.images', images: [{ alt: post.alt, image: blob, aspectRatio: { width: 1200, height: 675 } }] }
   };
   const r = await (await get(xrpc + 'com.atproto.repo.createRecord', {
