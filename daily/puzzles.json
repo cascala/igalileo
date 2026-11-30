@@ -40,9 +40,9 @@
     "date": "2026-12-02",
     "status": "approved",
     "topic": "Number theory",
-    "question": "3, 5, 17, 257, 65537 are all prime. Fermat bet the next one, 2^32 + 1, is prime too. Was he right?",
-    "card": "3, 5, 17, 257, 65537 are all prime. Is <i>2<sup>32</sup> + 1</i>?",
-    "hint": "Fermat bet yes. Each of these primes gives a regular polygon you can draw with ruler and compass, like the 17-gon.",
+    "question": "2^1 + 1 = 3, 2^2 + 1 = 5, 2^4 + 1 = 17, 2^8 + 1 = 257 and 2^16 + 1 = 65537 are all prime. Fermat bet the next one, 2^32 + 1, is prime too. Was he right?",
+    "card": "2<sup>1</sup>+1, 2<sup>2</sup>+1, 2<sup>4</sup>+1, 2<sup>8</sup>+1, 2<sup>16</sup>+1 are all prime. Is <i>2<sup>32</sup> + 1</i>?",
+    "hint": "That is 3, 5, 17, 257 and 65537, and Fermat bet yes. Each of these primes gives a regular polygon you can draw with ruler and compass, like the 17-gon.",
     "alt": "A circle with a regular 17-sided polygon drawn inside it.",
     "picture": [
       "X = []; Y = [];",
