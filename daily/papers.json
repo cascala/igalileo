@@ -219,7 +219,7 @@
   },
   {
     "id": "reissner-nordstrom",
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "status": "draft",
     "topic": "Relativity",
     "title": "On the self-gravitation of the electric field according to Einstein's theory",
@@ -262,7 +262,7 @@
   },
   {
     "id": "einstein-static",
-    "date": "2026-12-05",
+    "date": "2026-12-12",
     "status": "draft",
     "topic": "Relativity",
     "title": "Cosmological considerations in the general theory of relativity",
@@ -311,7 +311,7 @@
   },
   {
     "id": "de-sitter",
-    "date": "2026-12-06",
+    "date": "2026-12-19",
     "status": "draft",
     "topic": "Relativity",
     "title": "On Einstein's theory of gravitation and its astronomical consequences, third paper",
@@ -360,7 +360,7 @@
   },
   {
     "id": "eclipse-1919",
-    "date": "2026-12-07",
+    "date": "2026-12-26",
     "status": "draft",
     "topic": "Relativity",
     "title": "A determination of the deflection of light by the Sun's gravitational field, from observations made at the total eclipse of May 29, 1919",
@@ -398,7 +398,7 @@
   },
   {
     "id": "kasner",
-    "date": "2026-12-08",
+    "date": "2027-01-02",
     "status": "draft",
     "topic": "Relativity",
     "title": "Geometrical theorems on Einstein's cosmological equations",
@@ -447,7 +447,7 @@
   },
   {
     "id": "friedmann",
-    "date": "2026-12-09",
+    "date": "2027-01-09",
     "status": "draft",
     "topic": "Relativity",
     "title": "On the curvature of space",
@@ -486,7 +486,7 @@
   },
   {
     "id": "lemaitre",
-    "date": "2026-12-10",
+    "date": "2027-01-16",
     "status": "draft",
     "topic": "Relativity",
     "title": "A homogeneous universe of constant mass and increasing radius accounting for the radial velocity of extra-galactic nebulae",
@@ -529,7 +529,7 @@
   },
   {
     "id": "einstein-rosen",
-    "date": "2026-12-11",
+    "date": "2027-01-23",
     "status": "draft",
     "topic": "Relativity",
     "title": "The particle problem in the general theory of relativity",
@@ -576,7 +576,7 @@
   },
   {
     "id": "oppenheimer-snyder",
-    "date": "2026-12-12",
+    "date": "2027-01-30",
     "status": "draft",
     "topic": "Relativity",
     "title": "On continued gravitational contraction",
@@ -615,7 +615,7 @@
   },
   {
     "id": "godel",
-    "date": "2026-12-13",
+    "date": "2027-02-06",
     "status": "draft",
     "topic": "Relativity",
     "title": "An example of a new type of cosmological solutions of Einstein's field equations of gravitation",
@@ -663,7 +663,7 @@
   },
   {
     "id": "pound-rebka",
-    "date": "2026-12-14",
+    "date": "2027-02-13",
     "status": "draft",
     "topic": "Relativity",
     "title": "Apparent weight of photons",
@@ -700,7 +700,7 @@
   },
   {
     "id": "kerr",
-    "date": "2026-12-15",
+    "date": "2027-02-20",
     "status": "draft",
     "topic": "Relativity",
     "title": "Gravitational field of a spinning mass as an example of algebraically special metrics",

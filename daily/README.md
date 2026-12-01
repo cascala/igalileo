@@ -36,8 +36,8 @@ days) is renewed and stored every Monday. Mastodon is optional (`MASTODON_TOKEN`
 
 # Classic papers
 
-`papers.json` holds the classic papers: one landmark paper a day, its calculation redone in
-Galileo. Each one is published at `https://cascala.github.io/igalileo/papers/YYYYMMDD/` on the
+`papers.json` holds the classic papers: one landmark paper a week (Saturdays), its calculation
+redone in Galileo. A day without an entry has no post. Each one is published at `https://cascala.github.io/igalileo/papers/YYYYMMDD/` on the
 same rules as the puzzles, and posted at 1 PM New York time by the same workflow. Fields as
 for the puzzles (`id`, `date`, `status`, `alt`, `picture`, `answer`, `expect`), plus:
 

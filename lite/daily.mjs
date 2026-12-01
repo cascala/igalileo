@@ -24,13 +24,13 @@ const BLUESKY_LIMIT = 300;
 // The two series. A bank named papers.json is the classic paper; any other bank is the puzzle.
 export const SERIES = {
   puzzle: {
-    dir: 'daily', name: 'Daily puzzle', plural: 'Daily puzzles', hour: 9, bank: 'puzzles.json',
+    dir: 'daily', name: 'Daily puzzle', plural: 'Daily puzzles', hour: 9, backlog: 7, bank: 'puzzles.json',
     topics: ['Algebra', 'Number theory', 'Geometry', 'Calculus', 'Probability', 'Pictures', 'Physics', 'History', 'Analysis'],
     fields: ['id', 'topic', 'question', 'alt', 'picture', 'answer'],
     tags: { bluesky: ['#MathSky', '#math', '#puzzle'], threads: ['#math'], mastodon: ['#math', '#puzzle'] },
   },
   paper: {
-    dir: 'papers', name: 'Classic paper', plural: 'Classic papers', hour: 13, bank: 'papers.json',
+    dir: 'papers', name: 'Classic paper', plural: 'Classic papers', hour: 13, backlog: 3, bank: 'papers.json',
     topics: ['Relativity', 'Quantum gravity', 'Electromagnetics', 'Mechanics', 'Quantum', 'Mathematics'],
     fields: ['id', 'topic', 'title', 'authors', 'year', 'journal', 'source', 'question', 'headline', 'summary', 'about', 'alt', 'picture', 'answer'],
     tags: { bluesky: ['#PhysicsSky', '#physics', '#relativity'], threads: ['#physics'], mastodon: ['#physics', '#relativity'] },
@@ -183,20 +183,20 @@ ${p.about.map(t => `<p>${t}</p>`).join('\n')}
 <p class="hint">The paper: <a href="${esc(p.source)}">${cite(p)}</a>.</p>
 <p><a class="go" href="${esc(p.link)}">Redo it in Galileo</a><a class="go quiet" href="../../playground/">Open an empty playground</a></p>
 <p>The calculation opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
-${prev ? `<p><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.authors)}, ${esc(prev.year)}, ${esc(prev.title)}</a></p>` : ''}
-<footer>A classic paper every day. ${follow} · <a href="../">All papers</a> · Galileo is made by Joris Esch.</footer>
+${prev ? `<p><a href="../${slug(prev.date)}/">← The paper before: ${esc(prev.authors)}, ${esc(prev.year)}, ${esc(prev.title)}</a></p>` : ''}
+<footer>A classic paper every Saturday. ${follow} · <a href="../">All papers</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }
 function paperArchive(days) {
   const items = days.slice().reverse().map(p => `<li><a href="${slug(p.date)}/"><img src="${slug(p.date)}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(p.authors)}, ${esc(p.year)}</small><span>${esc(p.headline)}</span></a></li>`).join('\n');
-  return `${head('Classic papers · Galileo', 'A landmark paper every day, its calculation redone step by step in Galileo.', '../fonts',
+  return `${head('Classic papers · Galileo', 'A landmark paper every week, its calculation redone step by step in Galileo.', '../fonts',
     `<meta property="og:title" content="Classic papers · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
 <body><main>${nav('../')}
 <div class="kick">Classic papers</div>
-<h1>A landmark paper every day, its calculation redone step by step.</h1>
+<h1>A landmark paper every week, its calculation redone step by step.</h1>
 ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first paper is coming soon.</p>'}
-<footer>A classic paper every day. ${follow} · Galileo is made by Joris Esch.</footer>
+<footer>A classic paper every Saturday. ${follow} · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }

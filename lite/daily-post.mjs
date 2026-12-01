@@ -167,7 +167,7 @@ const what = S.name.toLowerCase();
 try {
   const bank = JSON.parse(fs.readFileSync(new URL('../daily/' + S.bank, import.meta.url), 'utf8'));
   const ahead = bank.filter(p => p.status === 'approved' && p.date > date).length;
-  if (ahead < 7) say(`::warning::Only ${ahead} approved ${S.plural.toLowerCase()} left after ${date}. Time for the next batch.`);
+  if (ahead < S.backlog) say(`::warning::Only ${ahead} approved ${S.plural.toLowerCase()} left after ${date}. Time for the next batch.`);
 } catch (e) { /* the bank is optional here */ }
 
 let post, png;
