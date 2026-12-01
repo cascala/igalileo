@@ -569,6 +569,8 @@
   $('prompt').addEventListener('submit', ev => {
     ev.preventDefault();
     const code = input.value;
+    // Run on an empty line puts the cursor there (and the keyboard up on a phone)
+    if (!code.trim()) { input.focus(); return; }
     input.value = '';
     autosize(input);
     runRepl(code);

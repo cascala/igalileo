@@ -190,6 +190,10 @@ article .md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 
   .prompt-actions { width: 100%; justify-content: flex-end; }
   .out { margin-left: 0; }
 }
+/* a phone zooms the page in on any text field set smaller than 16px */
+@media (max-width: 720px) {
+  .cell textarea, .file-rename { font-size: 16px; }
+}
 
 /* ---------- files ---------- */
 .files-toggle { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }

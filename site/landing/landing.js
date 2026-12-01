@@ -8,8 +8,10 @@ const { demos: DEMOS, baked: BAKED } = window.GALILEO_LANDING || { demos: null, 
 if (!DEMOS) return;
 const PATHS = (() => { try { return JSON.parse(document.getElementById('paths').textContent); } catch (e) { return []; } })();
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// on a phone, or when the visitor asked to save data, the engine waits for the first tap
-const lazy = matchMedia('(max-width: 720px)').matches || !!(navigator.connection && navigator.connection.saveData);
+// when the visitor asked to save data, the engine waits for the first tap; on a phone it starts
+// once the console scrolls into view (it is below the fold there)
+const saveData = !!(navigator.connection && navigator.connection.saveData);
+const phone = matchMedia('(max-width: 720px)').matches;
 const $ = s => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
@@ -150,10 +152,10 @@ const FIRST = 3;
 const firstCells = DEMOS.hero.slice(0, FIRST).map(h => addCell(cell(h.code, baked(h.code), null, h.note, [h.code])));
 log.scrollTop = 0;
 
-let userTook = false, demoIdx = FIRST, typing = null;
+let userTook = false, demoIdx = FIRST, typing = null, typingCode = null;
 async function submit(code, fromUser) {
   code = code.trim(); if (!code) return;
-  if (fromUser) { userTook = true; clearTimeout(typing); }
+  if (fromUser) { userTook = true; clearTimeout(typing); typingCode = null; }
   const waiting = ready ? null : addCell(cell(code, { outputs: [{ text: 'Starting the engine…' }] }, null, false, null));
   if (!(await start())) {
     const fail = cell(code, { outputs: [], error: 'The engine could not start in this browser.' }, null, false, [code]);
@@ -166,8 +168,19 @@ async function submit(code, fromUser) {
   log.scrollTop = log.scrollHeight;
   shareBtn.disabled = !session.length;
 }
-$('#ask').addEventListener('submit', ev => { ev.preventDefault(); const q = $('#q'); const v = q.value; q.value = ''; submit(v, true); });
-$('#q').addEventListener('focus', () => { userTook = true; clearTimeout(typing); start(); });
+$('#ask').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const q = $('#q');
+  // Run while an example is being typed runs that whole example; Run on an empty line runs
+  // the example the line shows, so the button always does something
+  const v = typingCode || q.value.trim() || q.placeholder;
+  q.value = ''; submit(v, true);
+});
+$('#q').addEventListener('focus', () => {
+  // the visitor takes over: a half-typed example becomes theirs to finish or change
+  if (typingCode) $('#q').value = typingCode;
+  userTook = true; clearTimeout(typing); typingCode = null; start();
+});
 for (const [label, code] of DEMOS.chips) {
   const b = el('button', 'chip', label); b.type = 'button'; b.title = code;
   b.addEventListener('click', () => { $('#q').value = ''; submit(code, true); });
@@ -210,11 +223,12 @@ menuItem('Save as a file', 'Any length. Send it as an attachment; it opens in th
 function typeNext() {
   if (userTook || reduce || demoIdx >= DEMOS.hero.length) return;
   const code = DEMOS.hero[demoIdx++].code; const q = $('#q'); let i = 0;
+  typingCode = code;
   const step = () => {
-    if (userTook) { if (document.activeElement !== q) q.value = ''; return; }
+    if (userTook) return;
     q.value = code.slice(0, ++i);
     if (i < code.length) typing = setTimeout(step, 34 + Math.random() * 36);
-    else typing = setTimeout(async () => { if (userTook) return; q.value = ''; await submit(code, false); typing = setTimeout(typeNext, 3400); }, 420);
+    else typing = setTimeout(async () => { if (userTook) return; q.value = ''; typingCode = null; await submit(code, false); typing = setTimeout(typeNext, 3400); }, 420);
   };
   typing = setTimeout(step, 500);
 }
@@ -412,6 +426,10 @@ async function refreshConsole() {
   typeNext();
 }
 $('#engine').addEventListener('click', () => { if ($('#engine').dataset.state === 'off') location.href = 'playground/'; else start(); });
-if (lazy) setEngine('idle', 'Tap to start', '', 'tap to start');
-else start();
+if (saveData) setEngine('idle', 'Tap to start', '', 'tap to start');
+else if (phone && 'IntersectionObserver' in window) {
+  setEngine('idle', 'Tap to start', '', 'tap to start');
+  const seen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen.disconnect(); start(); } }, { rootMargin: '0px 0px 200px 0px' });
+  seen.observe(log);
+} else start();
 })();

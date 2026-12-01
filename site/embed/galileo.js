@@ -223,6 +223,7 @@
 @media (prefers-color-scheme:dark){.galileo-cell:not(.gg-light){--gg-bg:#161e2e;--gg-code:#1d2638;--gg-ink:#e8eaf0;--gg-muted:#9aa3b5;--gg-line:#273149;--gg-accent:#fca311;--gg-accent-ink:#14213d;--gg-error:#ff8a80;--gg-error-bg:#3a1d1d}}
 .galileo-cell textarea{display:block;width:100%;box-sizing:border-box;margin:0;border:0;padding:10px 12px;background:var(--gg-code);color:var(--gg-ink);font:14px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;resize:none;overflow:hidden;outline:none;tab-size:2}
 .galileo-cell textarea:focus{box-shadow:inset 0 0 0 2px var(--gg-accent)}
+@media (max-width:720px){.galileo-cell textarea{font-size:16px}}
 .galileo-cell .gg-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--gg-line)}
 .galileo-cell button{font:inherit;font-size:14px;border-radius:6px;padding:3px 12px;cursor:pointer;border:1px solid var(--gg-line);background:transparent;color:var(--gg-ink)}
 .galileo-cell button.gg-run{background:var(--gg-accent);border-color:var(--gg-accent);color:var(--gg-accent-ink);font-weight:600}
