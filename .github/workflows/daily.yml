@@ -9,10 +9,10 @@ name: Daily puzzle
 
 on:
   schedule:
-    - cron: "0 13 * * *"   # 9 AM in New York in summer
-    - cron: "0 14 * * *"   # 9 AM in New York in winter
-    - cron: "0 17 * * *"   # 1 PM in New York in summer
-    - cron: "0 18 * * *"   # 1 PM in New York in winter
+    # every hour of the New York day from 9 AM: a run posts whatever is due and not out yet,
+    # so a run GitHub delays or drops is made up by the next one
+    - cron: "5 13-23 * * *"
+    - cron: "5 0-3 * * *"
   workflow_dispatch:
     inputs:
       check:

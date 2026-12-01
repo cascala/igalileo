@@ -6,12 +6,13 @@
 //   node lite/daily-post.mjs [--series puzzle|paper] [--now] [--date 2026-12-07]
 //   node lite/daily-post.mjs --check-logins     sign in to each network, post nothing
 //
-// Runs every hour the workflow starts it; the puzzle goes out at 9 AM and the paper at 1 PM in
-// New York (so daylight saving time needs no change). Without --series the hour picks the
-// series; --now posts the given series (the puzzle by default) at once. Nothing is posted unless DAILY_POST=on: otherwise it
-// is a dry run that shows the post in the job summary. A network whose secrets are missing
-// is skipped. A puzzle already posted (its link is in the account's latest posts) is not
-// posted again.
+// The workflow starts it every hour; the puzzle goes out from 9 AM and the paper from 1 PM in
+// New York (so daylight saving time needs no change). A run posts every series whose hour has
+// come today in New York and that is not posted yet, so a late or skipped run is made up by
+// the next one. --now posts the given series (the puzzle by default) at once. Nothing is
+// posted unless DAILY_POST=on: otherwise it is a dry run that shows the post in the job
+// summary. A network whose secrets are missing is skipped. A post already out (its link is in
+// the account's latest posts) is not posted again.
 //
 //   BLUESKY_HANDLE, BLUESKY_APP_PASSWORD
 //   THREADS_TOKEN: a long-lived Threads access token (threads_basic, threads_content_publish).
@@ -26,8 +27,10 @@ const now = args.includes('--now');
 const nyHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
 const named = args.includes('--series') ? args[args.indexOf('--series') + 1] : null;
 if (named && !SERIES[named]) { console.error(`--series is puzzle or paper, not ${named}`); process.exit(2); }
-const S = named ? SERIES[named] : (now ? SERIES.puzzle : Object.values(SERIES).find(s => s.hour === nyHour));
-const date = args.includes('--date') ? args[args.indexOf('--date') + 1] : todayUTC();
+// on a schedule: everything due so far today in New York; by hand: the one series asked for
+const due = named ? [SERIES[named]] : (now ? [SERIES.puzzle] : Object.values(SERIES).filter(s => s.hour <= nyHour));
+const nyDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+const date = args.includes('--date') ? args[args.indexOf('--date') + 1] : (named || now ? todayUTC() : nyDate);
 const live = process.env.DAILY_POST === 'on';
 const summary = [];
 const say = s => { console.log(s); summary.push(s); };
@@ -159,46 +162,58 @@ if (args.includes('--check-logins')) {
   done(bad ? 1 : 0);
 }
 
-// ---- the day's post ----
-if (!S) { console.log(`It is ${nyHour}:00 in New York, not 9:00 or 13:00: nothing to do in this run.`); process.exit(0); }
-const what = S.name.toLowerCase();
+// ---- the day's posts ----
+if (!due.length) { console.log(`It is ${nyHour}:00 in New York, before 9:00: nothing to do in this run.`); process.exit(0); }
 
-// the backlog: ask for more before it runs out
-try {
-  const bank = JSON.parse(fs.readFileSync(new URL('../daily/' + S.bank, import.meta.url), 'utf8'));
-  const ahead = bank.filter(p => p.status === 'approved' && p.date > date).length;
-  if (ahead < S.backlog) say(`::warning::Only ${ahead} approved ${S.plural.toLowerCase()} left after ${date}. Time for the next batch.`);
-} catch (e) { /* the bank is optional here */ }
+// one series: true if anything failed
+async function send(S) {
+  const what = S.name.toLowerCase();
+  // the backlog: ask for more before it runs out
+  try {
+    const bank = JSON.parse(fs.readFileSync(new URL('../daily/' + S.bank, import.meta.url), 'utf8'));
+    const ahead = bank.filter(p => p.status === 'approved' && p.date > date).length;
+    if (ahead < S.backlog) say(`::warning::Only ${ahead} approved ${S.plural.toLowerCase()} left after ${date}. Time for the next batch.`);
+  } catch (e) { /* the bank is optional here */ }
 
-let post, png;
-try {
-  const r = await fetch(`${SITE}${S.dir}/${slug(date)}/post.json`);
-  if (r.status === 404) { say(`No ${what} is published for ${date}.`); done(0); }
-  if (!r.ok) throw new Error(`post.json: ${r.status}`);
-  post = await r.json();
-  png = Buffer.from(await (await get(post.image)).arrayBuffer());
-} catch (e) { say(`Could not read the ${what} for ${date}: ${e.message}`); done(1); }
+  let post, png;
+  try {
+    const r = await fetch(`${SITE}${S.dir}/${slug(date)}/post.json`);
+    if (r.status === 404) { say(`No ${what} is published for ${date}.`); return false; }
+    if (!r.ok) throw new Error(`post.json: ${r.status}`);
+    post = await r.json();
+    png = Buffer.from(await (await get(post.image)).arrayBuffer());
+  } catch (e) { say(`Could not read the ${what} for ${date}: ${e.message}`); return true; }
 
-say(`### ${S.name}, ${date}${live ? '' : ' (dry run: set the repository variable DAILY_POST to "on" to post)'}`);
-say('Bluesky:\n```\n' + post.bluesky + '\n```');
-say('Threads:\n```\n' + (post.threads || post.bluesky) + '\n```');
-say(`Image: ${post.image} (${png.length} bytes)\n\nAlt text: ${post.alt}`);
-if (!live) done(0);
+  say(`### ${S.name}, ${date}${live ? '' : ' (dry run: set the repository variable DAILY_POST to "on" to post)'}`);
+  say('Bluesky:\n```\n' + post.bluesky + '\n```');
+  say('Threads:\n```\n' + (post.threads || post.bluesky) + '\n```');
+  say(`Image: ${post.image} (${png.length} bytes)\n\nAlt text: ${post.alt}`);
+  if (!live) return false;
+
+  let failed = false, fresh = false;
+  const networks = [
+    ['Bluesky', ['BLUESKY_HANDLE', 'BLUESKY_APP_PASSWORD'], bluesky],
+    ['Threads', ['THREADS_TOKEN'], threads],
+    ['Mastodon', ['MASTODON_TOKEN'], mastodon],
+  ];
+  for (const [name, secrets, go] of networks) {
+    if (secrets.some(s => !process.env[s])) {
+      if (name !== 'Mastodon') say(`${name}: skipped (no ${secrets.join(' / ')}).`);
+      continue;
+    }
+    try {
+      const out = await go(post, png);
+      if (out !== 'already posted') fresh = true;
+      say(`${name}: ${out}`);
+    } catch (e) { failed = true; say(`${name}: failed: ${e.message}`); }
+  }
+  // once a week, with the Monday puzzle (not on the later runs that find it already posted)
+  if (fresh && process.env.THREADS_TOKEN && new Date().getUTCDay() === 1 && S === SERIES.puzzle) {
+    try { say(await renewThreadsToken()); } catch (e) { failed = true; say(`Threads token: renewing failed: ${e.message}`); }
+  }
+  return failed;
+}
 
 let failed = false;
-const networks = [
-  ['Bluesky', ['BLUESKY_HANDLE', 'BLUESKY_APP_PASSWORD'], bluesky],
-  ['Threads', ['THREADS_TOKEN'], threads],
-  ['Mastodon', ['MASTODON_TOKEN'], mastodon],
-];
-for (const [name, secrets, send] of networks) {
-  if (secrets.some(s => !process.env[s])) {
-    if (name !== 'Mastodon') say(`${name}: skipped (no ${secrets.join(' / ')}).`);
-    continue;
-  }
-  try { say(`${name}: ${await send(post, png)}`); } catch (e) { failed = true; say(`${name}: failed: ${e.message}`); }
-}
-if (process.env.THREADS_TOKEN && new Date().getUTCDay() === 1 && S === SERIES.puzzle) {
-  try { say(await renewThreadsToken()); } catch (e) { failed = true; say(`Threads token: renewing failed: ${e.message}`); }
-}
+for (const S of due) failed = (await send(S)) || failed;
 done(failed ? 1 : 0);
