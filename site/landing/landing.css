@@ -96,6 +96,17 @@ nav.links a:hover { color: var(--ink); }
 .out math { font-size: 1.32em; }
 .out pre { margin: 0; font: 400 15px/1.45 var(--mono); color: var(--ink); white-space: pre; }
 .out .math { padding: 2px 0; }
+.out .result { display: flex; align-items: flex-start; gap: 8px; width: fit-content; }
+.out .result > :first-child { min-width: 0; }
+.out .result .copy {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--dim);
+  cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+.out .result:hover .copy, .out .result .copy:focus-visible, .out .result .copy.done { opacity: 1; }
+.out .result .copy:hover { border-color: var(--line); background: var(--panel); color: var(--ink); }
+.out .result .copy.done { color: var(--brass); }
+@media (hover: none) { .out .result .copy { opacity: .7; } }
 .out .err { color: #c2413a; font: 400 14px/1.5 var(--mono); }
 .out img.plot { display: block; max-width: 100%; background: var(--plate); border-radius: 8px; margin-top: 4px; }
 .out .note { margin-top: 6px; font-size: 14px; color: var(--dim); border-left: 2px solid var(--brass); padding-left: 10px; }

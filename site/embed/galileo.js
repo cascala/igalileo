@@ -191,6 +191,64 @@
         config: { responsive: true, displaylogo: false, displayModeBar: innerWidth < 600 ? false : 'hover' } });
     }).catch(() => { /* no Plotly: the picture stays */ });
   }
+  // ---------- copying results ----------
+  // A result is shown typeset, but copies as the Galileo text it came from, so it pastes back in.
+  const COPY_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const DONE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back below */ }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* nothing more to try */ }
+    ta.remove();
+    return ok;
+  }
+  function copyable(node, plain) {
+    if (!plain) return node;
+    const wrap = el('div', 'gg-result');
+    wrap.dataset.plain = plain;
+    const b = el('button', 'gg-copy');
+    b.type = 'button';
+    b.title = 'Copy';
+    b.setAttribute('aria-label', 'Copy result');
+    b.innerHTML = COPY_ICON;
+    b.onclick = async ev => {
+      ev.stopPropagation();
+      if (!await copyText(plain)) { b.title = 'Copying is not allowed here.'; return; }
+      b.innerHTML = DONE_ICON;
+      b.classList.add('done');
+      clearTimeout(b._t);
+      b._t = setTimeout(() => { b.innerHTML = COPY_ICON; b.classList.remove('done'); }, 1400);
+    };
+    wrap.append(node, b);
+    return wrap;
+  }
+  // Selecting and copying by hand: every result the selection touches copies whole, as its text.
+  function copyResults(ev) {
+    const sel = getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+    const range = sel.getRangeAt(0).cloneRange();
+    const resultOf = n => (n.nodeType === 1 ? n : n.parentElement)?.closest('.gg-result[data-plain]');
+    const a = resultOf(range.startContainer), z = resultOf(range.endContainer);
+    if (!a && !z && ![...document.querySelectorAll('.gg-result[data-plain]')].some(r => range.intersectsNode(r))) return;
+    if (a) range.setStartBefore(a);
+    if (z) range.setEndAfter(z);
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:normal';
+    box.appendChild(range.cloneContents());
+    box.querySelectorAll('.gg-result[data-plain]').forEach(r => r.replaceWith(el('pre', '', r.dataset.plain)));
+    box.querySelectorAll('.gg-copy').forEach(b => b.remove());
+    document.body.appendChild(box);
+    const text = box.innerText.replace(/\n{3,}/g, '\n\n').trim();
+    box.remove();
+    ev.clipboardData.setData('text/plain', text);
+    ev.preventDefault();
+  }
+
   async function render(res, box) {
     const outs = res.outputs || [];
     if (outs.some(o => o.data && (o.data['text/markdown'] || o.data['text/latex']))) {
@@ -208,8 +266,8 @@
       else if (d['text/markdown'] || d['text/latex']) {
         const m = el('div', 'gg-math');
         m.innerHTML = markdown(d['text/markdown'] || d['text/latex']);
-        box.appendChild(m);
-      } else box.appendChild(el('pre', 'gg-text', d['text/plain'] || ''));
+        box.appendChild(copyable(m, d['text/plain']));
+      } else box.appendChild(copyable(el('pre', 'gg-text', d['text/plain'] || ''), d['text/plain']));
     }
     if (res.error) {
       box.appendChild(el('div', 'gg-error', (res.error.ename === 'SyntaxError' ? 'Syntax error: ' : 'Error: ') + res.error.evalue));
@@ -233,6 +291,13 @@
 .galileo-cell .gg-out:not(:empty){padding:8px 12px 10px;border-top:1px solid var(--gg-line)}
 .galileo-cell .gg-text{margin:.2em 0;font:14px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;background:none;border:0;padding:0;color:inherit}
 .galileo-cell .gg-math{margin:.3em 0}
+.galileo-cell .gg-result{display:flex;align-items:flex-start;gap:8px;width:fit-content}
+.galileo-cell .gg-result>:first-child{min-width:0}
+.galileo-cell button.gg-copy{flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;border-color:transparent;color:var(--gg-muted);opacity:0;transition:opacity .15s}
+.galileo-cell .gg-result:hover .gg-copy,.galileo-cell button.gg-copy:focus-visible,.galileo-cell button.gg-copy.done{opacity:1}
+.galileo-cell button.gg-copy:hover{border-color:var(--gg-line);color:var(--gg-ink)}
+.galileo-cell button.gg-copy.done{color:var(--gg-accent)}
+@media (hover:none){.galileo-cell button.gg-copy{opacity:.7}}
 .galileo-cell .gg-notes{margin:.4em 0;padding:4px 10px;border-left:3px solid var(--gg-accent);color:var(--gg-muted);font-size:14px}
 .galileo-cell .gg-notes p{margin:.3em 0}
 .galileo-cell .gg-plot{max-width:100%;margin:.4em 0}
@@ -351,6 +416,7 @@
       st.textContent = CSS;
       document.head.appendChild(st);
     }
+    if (!window.__galileoCopy) { window.__galileoCopy = true; document.addEventListener('copy', copyResults); }
     const found = document.querySelectorAll('pre.galileo, code.galileo:not(pre code)');
     found.forEach(makeCell);
     const auto = cells.filter(c => c.autorun);

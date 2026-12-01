@@ -80,6 +80,66 @@ function setEngine(state, short, long, where) {
   if (where) $('#where').textContent = where;
 }
 
+// ---------- copying results ----------
+// A result is shown typeset, but copies as the Galileo text it came from, so it pastes back in.
+const COPY_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const DONE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back below */ }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { /* nothing more to try */ }
+  ta.remove();
+  return ok;
+}
+function copyable(node, plain) {
+  if (!plain) return node;
+  const wrap = el('div', 'result');
+  wrap.dataset.plain = plain;
+  const b = el('button', 'copy');
+  b.type = 'button';
+  b.title = 'Copy';
+  b.setAttribute('aria-label', 'Copy result');
+  b.innerHTML = COPY_ICON;
+  b.onclick = async ev => {
+    ev.stopPropagation();
+    if (!await copyText(plain)) { toast('Copying is not allowed here.'); return; }
+    b.innerHTML = DONE_ICON;
+    b.classList.add('done');
+    clearTimeout(b._t);
+    b._t = setTimeout(() => { b.innerHTML = COPY_ICON; b.classList.remove('done'); }, 1400);
+  };
+  wrap.append(node, b);
+  return wrap;
+}
+// Selecting and copying by hand: every result the selection touches copies whole, as its text.
+function copyResults(ev) {
+  const sel = getSelection();
+  if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0).cloneRange();
+  const resultOf = n => (n.nodeType === 1 ? n : n.parentElement)?.closest('.result[data-plain]');
+  const a = resultOf(range.startContainer), z = resultOf(range.endContainer);
+  if (!a && !z && ![...document.querySelectorAll('.result[data-plain]')].some(r => range.intersectsNode(r))) return;
+  if (a) range.setStartBefore(a);
+  if (z) range.setEndAfter(z);
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:normal';
+  box.appendChild(range.cloneContents());
+  box.querySelectorAll('.result[data-plain]').forEach(r => r.replaceWith(el('pre', '', r.dataset.plain)));
+  box.querySelectorAll('.copy').forEach(b => b.remove());
+  document.body.appendChild(box);
+  const text = box.innerText.replace(/\n{3,}/g, '\n\n').trim();
+  box.remove();
+  ev.clipboardData.setData('text/plain', text);
+  ev.preventDefault();
+}
+
+document.addEventListener('copy', copyResults);
+
 /* ---------- showing a reply ---------- */
 function mathml(latex) {
   if (!window.katex || !latex) return null;
@@ -101,7 +161,7 @@ function render(reply, notes) {
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(d['image/svg+xml']);
       box.append(img); continue;
     }
-    box.append(mathml(d['text/latex']) || el('pre', null, d['text/plain'] || ''));
+    box.append(copyable(mathml(d['text/latex']) || el('pre', null, d['text/plain'] || ''), d['text/plain']));
   }
   if (reply.error) box.append(el('div', 'err', reply.error));
   if (notes === 'first' && all.length) box.append(el('div', 'note', all[0]));
