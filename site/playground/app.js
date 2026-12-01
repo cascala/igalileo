@@ -122,6 +122,64 @@
       Plotly.newPlot(div, { data: fig.data, layout, frames: fig.frames, config: { responsive: true, displaylogo: false, displayModeBar: innerWidth < 600 ? false : 'hover' } });
     }).catch(() => { /* offline: keep the SVG */ });
   }
+  // ---------- copying results ----------
+  // A result is shown typeset, but copies as the Galileo text it came from, so it pastes back in.
+  const COPY_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const DONE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back below */ }
+    const ta = el('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* nothing more to try */ }
+    ta.remove();
+    return ok;
+  }
+  function copyable(node, plain) {
+    if (!plain) return node;
+    const wrap = el('div', 'result');
+    wrap.dataset.plain = plain;
+    const b = el('button', 'copy');
+    b.type = 'button';
+    b.title = 'Copy';
+    b.setAttribute('aria-label', 'Copy result');
+    b.innerHTML = COPY_ICON;
+    b.onclick = async ev => {
+      ev.stopPropagation();
+      if (!await copyText(plain)) { toast('Copying is not allowed here.'); return; }
+      b.innerHTML = DONE_ICON;
+      b.classList.add('done');
+      clearTimeout(b._t);
+      b._t = setTimeout(() => { b.innerHTML = COPY_ICON; b.classList.remove('done'); }, 1400);
+    };
+    wrap.append(node, b);
+    return wrap;
+  }
+  // Selecting and copying by hand: every result the selection touches copies whole, as its text.
+  document.addEventListener('copy', ev => {
+    const sel = getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+    const range = sel.getRangeAt(0).cloneRange();
+    const resultOf = n => (n.nodeType === 1 ? n : n.parentElement)?.closest('.result[data-plain]');
+    const a = resultOf(range.startContainer), z = resultOf(range.endContainer);
+    if (!a && !z && ![...document.querySelectorAll('.result[data-plain]')].some(r => range.intersectsNode(r))) return;
+    if (a) range.setStartBefore(a);
+    if (z) range.setEndAfter(z);
+    const box = el('div');
+    box.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:normal';
+    box.appendChild(range.cloneContents());
+    box.querySelectorAll('.result[data-plain]').forEach(r => r.replaceWith(el('pre', '', r.dataset.plain)));
+    box.querySelectorAll('button').forEach(b => b.remove());
+    document.body.appendChild(box);
+    const text = box.innerText.replace(/\n{3,}/g, '\n\n').trim();
+    box.remove();
+    ev.clipboardData.setData('text/plain', text);
+    ev.preventDefault();
+  });
+
   function renderOutputs(res, box) {
     for (const o of res.outputs) {
       if ('text' in o) {
@@ -138,8 +196,8 @@
       }
       if (d['application/vnd.plotly.v1+json']) renderPlot(d, box);
       else if (d['image/svg+xml']) { const w = el('div', 'plot'); w.innerHTML = d['image/svg+xml']; box.appendChild(w); box.appendChild(plotDownloads(d['image/svg+xml'])); }
-      else if (d['text/markdown'] || d['text/latex']) { const m = el('div', 'math'); m.innerHTML = markdown(d['text/markdown'] || d['text/latex']); box.appendChild(m); }
-      else box.appendChild(el('pre', '', d['text/plain'] || ''));
+      else if (d['text/markdown'] || d['text/latex']) { const m = el('div', 'math'); m.innerHTML = markdown(d['text/markdown'] || d['text/latex']); box.appendChild(copyable(m, d['text/plain'])); }
+      else box.appendChild(copyable(el('pre', '', d['text/plain'] || ''), d['text/plain']));
     }
     for (const c of res.changes || []) {
       if (c.op === 'write' && Files.get(c.path)) box.appendChild(Files.chip(c.path));
