@@ -359,8 +359,77 @@
     ]
   },
   {
-    "id": "eclipse-1919",
+    "id": "kepler-snowflake",
     "date": "2026-12-26",
+    "status": "draft",
+    "topic": "Mathematics",
+    "title": "The six-cornered snowflake: a New Year's gift",
+    "authors": "Johannes Kepler",
+    "year": "1611",
+    "journal": "Frankfurt, printed by Gottfried Tampach",
+    "source": "https://en.wikipedia.org/wiki/Kepler_conjecture",
+    "tags": [
+      "#MathSky",
+      "#math",
+      "#snowflake"
+    ],
+    "question": "Why do snowflakes always have six corners, and what is the tightest way to stack cannonballs?",
+    "headline": "Kepler's New Year's gift of 1611: why snowflakes have six corners, and how to stack cannonballs.",
+    "card": "Six corners, and spheres packed to <i>π/√18</i>",
+    "summary": "For New Year 1611 Kepler gave his patron a little book on the snowflake. In it: the guess that no stack of spheres beats 74%, proved only in 1998.",
+    "about": [
+      "In the winter of 1610, crossing a bridge in Prague, Johannes Kepler noticed the snowflakes landing on his coat: every one had six corners, never five or seven. He turned the question into a small book and gave it to his friend and patron Johannes Matthäus Wacker von Wackenfels as a New Year's gift, a present of \"nothing\" (the Latin word for snow, <i>nix</i>, sounds like the German <i>nichts</i>, nothing).",
+      "Looking for the cause of the six corners, Kepler studied how equal balls pack together: peas in a pod, the seeds of a pomegranate, the cells of a honeycomb. He stated, without proof, that the way a grocer stacks oranges or a gunner stacks cannonballs is the tightest packing there is. This became the Kepler conjecture. Gauss proved it in 1831 for regular, repeating arrangements; the full proof, by Thomas Hales with a great deal of computer checking, came in 1998, and its formal verification in 2014.",
+      "Kepler could not explain the snowflake itself, and said so: that needed the hexagonal arrangement of water molecules in ice, found three centuries later. The calculation behind the button works out the packing densities he compared, in the plane and in space."
+    ],
+    "alt": "Seven equal circles: one in the middle and six around it, each touching the middle one and its two neighbours, with no gap left for a seventh.",
+    "picture": [
+      "c(a, b) := parametric(a + cos(t), b + sin(t), t, 0, 2*pi)",
+      "p = show(c(0, 0), c(2, 0), c(1, sqrt(3)), c(-1, sqrt(3)), c(-2, 0), c(-1, -sqrt(3)), c(1, -sqrt(3)))",
+      "window(legend(p, \"one coin\", \"1\", \"2\", \"3\", \"4\", \"5\", \"6\"), -5, 5, -3, 3)"
+    ],
+    "answer": [
+      "// STEP 1. Coins on a table. How much of a plane can equal circles cover? Density means covered area divided by total area. First put the circles of radius 1 on a square grid: each circle sits in its own square of side 2.",
+      "sq = pi*1^2/2^2",
+      "eval(sq)",
+      "// 78.5%. STEP 2. Now shift every second row sideways by 1, so each circle drops into the hollow between two below. The rows are then only sqrt(3) apart (the height of an equilateral triangle of side 2), so each circle owns a 2 by sqrt(3) rectangle:",
+      "hx = simplify(pi*1^2/(2*sqrt(3)))",
+      "eval(hx)",
+      "// 90.7%: the honeycomb pattern. In it every circle touches exactly six others (the picture at the end). Six equal circles fit exactly around a seventh because the centers form equilateral triangles, with angles of 60 degrees, and 6 times 60 is 360. This is where Kepler found his number six.",
+      "// STEP 3. Balls in a box. In space, start with the simplest stacking: balls of radius 1 on a cubic grid, each directly on top of another. Each ball, of volume 4/3 pi, owns a cube of side 2:",
+      "sc = (4/3*pi)/2^3",
+      "eval(sc)",
+      "// Only 52.4%: almost half the box is air. STEP 4. The cannonball stack. Lay one honeycomb layer of balls, then put the next layer in its hollows, as with the coins. A ball in the upper layer rests on three below; the four centers form a regular tetrahedron of edge 2. The three lower centers are 2/sqrt(3) from the point under the top one, so by Pythagoras the layers are this far apart:",
+      "h = sqrt(2^2 - (2/sqrt(3))^2)",
+      "eval(h)",
+      "// 1.63 instead of 2: the layers sink into each other. Each ball now owns the 2 by sqrt(3) rectangle of its layer times the height h:",
+      "layer = simplify((4/3*pi)/(2*sqrt(3)*h))",
+      "eval(layer)",
+      "// STEP 5. Kepler's number. 74.05%. In closed form it is pi/sqrt(18):",
+      "simplify(layer - pi/sqrt(18))",
+      "// 0, so they are the same. Kepler wrote that this packing \"will be the tightest possible\". He was right, but it took 387 years to prove: there are infinitely many ways to arrange spheres, most with no pattern at all, and some local arrangements are tighter than the cannonball stack and only fail to continue.",
+      "// STEP 6. Counting cannonballs. A triangular pyramid with n balls along each edge has layers of 1, 3, 6, 10, ... balls: the triangular numbers k (k + 1)/2. The total:",
+      "sum(k*(k + 1)/2, k, 1, n)",
+      "// n (n + 1)(n + 2)/6: for n = 4, a pyramid of 20 cannonballs. Each ball inside the stack touches twelve others, six around it, three above and three below.",
+      "// The picture: six coins exactly around one.",
+      "c(a, b) := parametric(a + cos(t), b + sin(t), t, 0, 2*pi)",
+      "p = show(c(0, 0), c(2, 0), c(1, sqrt(3)), c(-1, sqrt(3)), c(-2, 0), c(-1, -sqrt(3)), c(1, -sqrt(3)))",
+      "window(legend(p, \"one coin\", \"1\", \"2\", \"3\", \"4\", \"5\", \"6\"), -5, 5, -3, 3)"
+    ],
+    "expect": [
+      [
+        "simplify(layer - pi/sqrt(18))",
+        "0"
+      ],
+      [
+        "hx = simplify(pi*1^2/(2*sqrt(3)))",
+        "sqrt(3)*pi/6"
+      ]
+    ]
+  },
+  {
+    "id": "eclipse-1919",
+    "date": "2027-01-02",
     "status": "draft",
     "topic": "Relativity",
     "title": "A determination of the deflection of light by the Sun's gravitational field, from observations made at the total eclipse of May 29, 1919",
@@ -398,7 +467,7 @@
   },
   {
     "id": "kasner",
-    "date": "2027-01-02",
+    "date": "2027-01-09",
     "status": "draft",
     "topic": "Relativity",
     "title": "Geometrical theorems on Einstein's cosmological equations",
@@ -447,7 +516,7 @@
   },
   {
     "id": "friedmann",
-    "date": "2027-01-09",
+    "date": "2027-01-16",
     "status": "draft",
     "topic": "Relativity",
     "title": "On the curvature of space",
@@ -486,7 +555,7 @@
   },
   {
     "id": "lemaitre",
-    "date": "2027-01-16",
+    "date": "2027-01-23",
     "status": "draft",
     "topic": "Relativity",
     "title": "A homogeneous universe of constant mass and increasing radius accounting for the radial velocity of extra-galactic nebulae",
@@ -529,7 +598,7 @@
   },
   {
     "id": "einstein-rosen",
-    "date": "2027-01-23",
+    "date": "2027-01-30",
     "status": "draft",
     "topic": "Relativity",
     "title": "The particle problem in the general theory of relativity",
@@ -576,7 +645,7 @@
   },
   {
     "id": "oppenheimer-snyder",
-    "date": "2027-01-30",
+    "date": "2027-02-06",
     "status": "draft",
     "topic": "Relativity",
     "title": "On continued gravitational contraction",
@@ -615,7 +684,7 @@
   },
   {
     "id": "godel",
-    "date": "2027-02-06",
+    "date": "2027-02-13",
     "status": "draft",
     "topic": "Relativity",
     "title": "An example of a new type of cosmological solutions of Einstein's field equations of gravitation",
@@ -663,7 +732,7 @@
   },
   {
     "id": "pound-rebka",
-    "date": "2027-02-13",
+    "date": "2027-02-20",
     "status": "draft",
     "topic": "Relativity",
     "title": "Apparent weight of photons",
@@ -700,7 +769,7 @@
   },
   {
     "id": "kerr",
-    "date": "2027-02-20",
+    "date": "2027-02-27",
     "status": "draft",
     "topic": "Relativity",
     "title": "Gravitational field of a spinning mass as an example of algebraically special metrics",
