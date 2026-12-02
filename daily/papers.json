@@ -152,6 +152,7 @@
     "id": "chandrasekaran-null-cone",
     "date": "2026-12-03",
     "status": "approved",
+    "live": "2026-12-02",
     "label": "New paper",
     "topic": "Quantum gravity",
     "title": "An algebraic quantization of gravity from the null cone",
