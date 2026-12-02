@@ -31,7 +31,6 @@ export const SERIES = {
   },
   paper: {
     dir: 'papers', name: 'Classic paper', plural: 'Classic papers', hour: 13, backlog: 3, bank: 'papers.json',
-    hold: true,   // pages are published but nothing is posted until this line goes
     topics: ['Relativity', 'Quantum gravity', 'Electromagnetics', 'Mechanics', 'Quantum', 'Mathematics'],
     fields: ['id', 'topic', 'title', 'authors', 'year', 'journal', 'source', 'question', 'headline', 'summary', 'about', 'alt', 'picture', 'answer'],
     tags: { bluesky: ['#PhysicsSky', '#physics', '#relativity'], threads: ['#physics'], mastodon: ['#physics', '#relativity'] },

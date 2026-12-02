@@ -221,7 +221,7 @@
   {
     "id": "reissner-nordstrom",
     "date": "2026-12-05",
-    "status": "draft",
+    "status": "approved",
     "topic": "Relativity",
     "title": "On the self-gravitation of the electric field according to Einstein's theory",
     "authors": "Hans Reissner",
@@ -264,7 +264,7 @@
   {
     "id": "einstein-static",
     "date": "2026-12-12",
-    "status": "draft",
+    "status": "approved",
     "topic": "Relativity",
     "title": "Cosmological considerations in the general theory of relativity",
     "authors": "Albert Einstein",
