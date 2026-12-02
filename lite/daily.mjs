@@ -133,9 +133,18 @@ function check(g, p) {
     outs[code] = { text: got[code], tex: o ? o.data['text/latex'].replace(/^\$\$|\$\$$/g, '') : null };
   }
   // the paper beside the calculation: each row quotes the paper and names entries of the answer
+  // no magic variables: a name the answer defines may be used on the page only after a block
+  // above it (or the entry itself) has defined it there
+  const named = new Set((p.answer || []).map(l => (/^(\w+)\s*=[^=]/.exec(l) || [])[1]).filter(Boolean)), onPage = new Set();
   for (const [k, row] of (p.beside || []).entries()) {
     if (!row.where || !(row.says || row.tex)) errs.push(`beside ${k + 1}: needs "where" and "says" or "tex"`);
     for (const code of (row.code || []).filter(c => typeof c === 'string')) if (!(code in outs)) errs.push(`beside ${k + 1}: "${code}" is not one of the answer's entries`);
+    for (const code of (row.code || []).filter(c => typeof c === 'string')) {
+      const def = (/^(\w+)\s*=[^=]/.exec(code) || [])[1];
+      const body = def ? code.slice(code.indexOf('=') + 1) : code;
+      for (const w of new Set(body.match(/[A-Za-z_]\w*/g) || [])) if (named.has(w) && !onPage.has(w)) errs.push(`beside ${k + 1}: "${code}" uses ${w} before a block on the page defines it`);
+      if (def) onPage.add(def);
+    }
     if (row.scan && !fs.existsSync(path.join(scanDir(p), row.scan))) errs.push(`beside ${k + 1}: no scan ${row.scan} in scans/${p.id}/`);
   }
   for (const [code, want] of p.expect || []) {
@@ -217,7 +226,8 @@ ${(row.code || []).map(code => typeof code !== 'string' ? `<p>${code.say}</p>` :
 ${row.match ? `<div class="match">${row.match}</div>` : ''}</div>`).join('\n');
   // the blocks are live (site/embed/galileo.js): a hidden block defines everything the answer
   // names, so any block runs on its own; the results worked out here show until a block is run
-  const defs = ['explain = "off"', ...p.answer.filter(l => /^\w+\s*=[^=]/.test(l))];
+  // (only what the page itself defines above: check() refuses a name used before its block)
+  const defs = ['explain = "off"', ...p.beside.flatMap(row => (row.code || []).filter(c => typeof c === 'string' && /^\w+\s*=[^=]/.test(c)))];
   return `<h2>The paper beside the calculation</h2>
 <p class="hint">${p.besideNote || ''}</p>
 ${scans ? `<div class="pages">${scans.pages.map(n => `<a href="scan/page-${n}.jpg"><img src="scan/thumb-${n}.jpg" alt="Page ${n} of the original paper" loading="lazy">p. ${n}</a>`).join('')}</div>
