@@ -49,6 +49,8 @@ GROUPS = [
      "Seven lessons for a first physics course: Newton's laws with units and air drag, energy and rockets, rotation and the spinning top, orbits and the three-body problem, Lagrangian and Hamiltonian mechanics with the double pendulum, and rotating frames with Foucault's pendulum.", None),
     ("waves", "Oscillations and waves",
      "Seven lessons: the harmonic oscillator and resonance, coupled oscillators and normal modes, strings and Fourier series, sound and the Fourier transform, dispersion and wave packets, interference and diffraction of light, and geometric optics with the rainbow.", None),
+    ("power-systems", "Electric power systems",
+     "Ten lessons: phasors and reactive power, three-phase systems, transformers and per unit, transmission lines, street cables with rooftop solar, power flow, faults, rotor-angle stability, frequency control with low inertia, and economic dispatch with nodal prices.", None),
     ("papers", "Reading research papers",
      "Recent papers built from the ground up: quantum gravity from the null cone (arXiv:2611.34924), from black hole entropy to causal diamonds, focusing and the clock states.", None),
     ("discovery", "Discovering physical laws",
