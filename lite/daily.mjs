@@ -100,6 +100,9 @@ export const session = p => [
     : `// Daily puzzle · ${p.topic}${p.date ? ` · ${longDate(p.date)}` : ""}\n`) + p.question.split('\n').map(l => `// ${l}`).join('\n'),
   ...p.answer,
 ];
+// clippings and pages of the original paper, next to the bank: scans/<id>/
+let BANK_DIR = '.';
+const scanDir = p => path.join(BANK_DIR, 'scans', p.id);
 function check(g, p) {
   const errs = [];
   for (const k of S.fields) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
@@ -133,6 +136,7 @@ function check(g, p) {
   for (const [k, row] of (p.beside || []).entries()) {
     if (!row.where || !(row.says || row.tex)) errs.push(`beside ${k + 1}: needs "where" and "says" or "tex"`);
     for (const code of row.code || []) if (!(code in outs)) errs.push(`beside ${k + 1}: "${code}" is not one of the answer's entries`);
+    if (row.scan && !fs.existsSync(path.join(scanDir(p), row.scan))) errs.push(`beside ${k + 1}: no scan ${row.scan} in scans/${p.id}/`);
   }
   for (const [code, want] of p.expect || []) {
     if (!(code in got)) errs.push(`expect: "${code}" is not one of the answer's entries`);
@@ -169,6 +173,15 @@ h2{font:500 26px/1.2 Newsreader,Georgia,serif;margin:44px 0 6px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .row>div{padding:14px 16px;min-width:0}.row>.ours{border-left:1px solid var(--line)}
 .row>.match{grid-column:1/-1;border-top:1px solid var(--line);color:var(--dim);font-size:15.5px}
+.row>.step{grid-column:1/-1;border-bottom:1px solid var(--line);padding:10px 16px;font:500 19px/1.3 Newsreader,Georgia,serif}
+.row>.step b{font:600 11.5px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-right:10px}
+.scan{margin:8px 0 12px}.scan a{display:block;background:#f1ecdf;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.scan img{display:block;width:100%;height:auto;filter:brightness(1.22) contrast(1.3);mix-blend-mode:multiply}
+.scan figcaption{font-size:13px;color:var(--dim);margin-top:5px}
+.pages{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;margin:14px 0 4px}
+.pages a{flex:none;width:92px;color:var(--dim);font-size:12.5px;text-align:center;text-decoration:none}
+.pages img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;margin-bottom:3px;background:#f1ecdf}
+.english{font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:10px}
 .row .kick{font-size:11.5px}.row .where{font-weight:600;margin:2px 0 6px}.row p{margin:6px 0}
 .row q{font-family:Newsreader,Georgia,serif;font-size:18px}
 .tex.plain{text-align:center;font-family:ui-monospace,Menlo,monospace}
@@ -192,8 +205,11 @@ const cite = p => `${esc(p.authors)}, “${esc(p.title)}”, ${p.journal} (${esc
 const tex = (t, plain) => `<div class="tex" data-tex="${esc(t)}">${esc(plain == null ? t : plain)}</div>`;
 function beside(p) {
   if (!p.beside) return '';
-  const rows = p.beside.map(row => `<div class="row">
+  const scans = p.scans;                       // {pages: [189, ...], credit}: the whole original, page by page
+  const rows = p.beside.map((row, k) => `<div class="row" id="step-${k + 1}">
+${row.title ? `<div class="step"><b>Step ${k + 1} of ${p.beside.length}</b>${row.title}</div>` : ''}
 <div class="paper"><div class="kick">In the paper</div><div class="where">${esc(row.where)}</div>
+${row.scan ? `<figure class="scan"><a href="scan/${row.page ? `page-${row.page}.jpg` : esc(row.scan)}"><img src="scan/${esc(row.scan)}" alt="${esc(`The passage as printed${row.page ? ` on page ${row.page}` : ''}: ${row.where}`)}" loading="lazy"></a><figcaption>As printed${row.page ? ` on page ${row.page}` : ''}. Select it to see the whole page.</figcaption></figure><div class="english">In English</div>` : ''}
 ${row.says ? `<p>${row.says}</p>` : ''}${(row.tex || []).map(t => tex(t)).join('')}</div>
 <div class="ours"><div class="kick">In Galileo</div>
 ${(row.code || []).map(code => `<pre class="galileo">${esc(code)}</pre>` + (p.outs[code].tex ? tex(p.outs[code].tex, p.outs[code].text) : (p.outs[code].text != null && !/^(metric|tensor)\(/.test(p.outs[code].text) ? `<div class="tex plain">${esc(p.outs[code].text)}</div>` : ''))).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
@@ -203,6 +219,8 @@ ${row.match ? `<div class="match">${row.match}</div>` : ''}</div>`).join('\n');
   const defs = ['explain = "off"', ...p.answer.filter(l => /^\w+\s*=[^=]/.test(l))];
   return `<h2>The paper beside the calculation</h2>
 <p class="hint">${p.besideNote || ''}</p>
+${scans ? `<div class="pages">${scans.pages.map(n => `<a href="scan/page-${n}.jpg"><img src="scan/thumb-${n}.jpg" alt="Page ${n} of the original paper" loading="lazy">p. ${n}</a>`).join('')}</div>
+<p class="hint">${scans.credit}</p>` : ''}
 <div class="rows">
 <pre class="galileo" data-hidden>${esc(defs.join('\n'))}</pre>
 ${rows}
@@ -343,6 +361,7 @@ async function main() {
   }
   const today = rest[0] === '--today' ? rest[1] : todayUTC();
   S = seriesOf(bankPath);
+  BANK_DIR = path.dirname(bankPath);
   const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
   const g = engine(wasmPath);
   const failed = [], seen = new Map(), checked = [];
@@ -385,6 +404,7 @@ async function main() {
     const d = path.join(dir, slug(p.date));
     fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(d, 'index.html'), (S === SERIES.paper ? paperPage : dayPage)(p, days[k - 1]));
+    if (p.beside && fs.existsSync(scanDir(p))) fs.cpSync(scanDir(p), path.join(d, 'scan'), { recursive: true });
     fs.writeFileSync(path.join(d, 'post.json'), JSON.stringify({
       id: p.id, date: p.date, url: pageUrl(p), image: pageUrl(p) + 'card.png', alt: p.alt,
       bluesky: postText(p, 'bluesky'), threads: postText(p, 'threads'), mastodon: postText(p, 'mastodon')
