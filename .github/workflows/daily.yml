@@ -24,6 +24,10 @@ on:
         type: choice
         options: [puzzle, paper]
         default: puzzle
+      date:
+        description: "Day to post (YYYY-MM-DD), empty for today"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -41,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node lite/daily-post.mjs ${{ github.event_name == 'workflow_dispatch' && (inputs.check && '--check-logins' || format('--now --series {0}', inputs.series)) || '' }}
+      - run: node lite/daily-post.mjs ${{ github.event_name == 'workflow_dispatch' && (inputs.check && '--check-logins' || format('--now --series {0}{1}', inputs.series, inputs.date && format(' --date {0}', inputs.date) || '')) || '' }}
         env:
           DAILY_POST: ${{ vars.DAILY_POST }}
           MASTODON_URL: ${{ vars.MASTODON_URL }}
