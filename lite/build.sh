@@ -22,6 +22,7 @@ if [ -z "$ENGINE" ]; then
   if [ -d "$ENGINE/.git" ]; then git -C "$ENGINE" pull -q; else git clone -q --depth 1 https://github.com/cascala/galileo "$ENGINE"; fi
 fi
 
+ENGINE="$(cd "$ENGINE" && pwd)"
 echo "== engine: WebAssembly"
 (cd "$ENGINE" && cargo build --release --target wasm32-unknown-unknown --lib)
 WASM="$ENGINE/target/wasm32-unknown-unknown/release/galileo_rs.wasm"
