@@ -173,6 +173,7 @@ h2{font:500 26px/1.2 Newsreader,Georgia,serif;margin:44px 0 6px}
 .row q{font-family:Newsreader,Georgia,serif;font-size:18px}
 .tex.plain{text-align:center;font-family:ui-monospace,Menlo,monospace}
 .tex{overflow-x:auto;overflow-y:hidden;padding:6px 0;font-size:15.5px}
+.rows .galileo-cell{margin:8px 0 2px}.galileo-cell:has(.gg-out:not(:empty))+.tex{display:none}
 .row pre{margin:8px 0 2px;padding:9px 11px;border-radius:8px;background:var(--bg);font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row>.ours{border-left:0;border-top:1px solid var(--line)}}
 footer{margin-top:40px;color:var(--dim);font-size:14px}`;
@@ -195,13 +196,18 @@ function beside(p) {
 <div class="paper"><div class="kick">In the paper</div><div class="where">${esc(row.where)}</div>
 ${row.says ? `<p>${row.says}</p>` : ''}${(row.tex || []).map(t => tex(t)).join('')}</div>
 <div class="ours"><div class="kick">In Galileo</div>
-${(row.code || []).map(code => `<pre>${esc(code)}</pre>` + (p.outs[code].tex ? tex(p.outs[code].tex, p.outs[code].text) : (p.outs[code].text != null && !/^(metric|tensor)\(/.test(p.outs[code].text) ? `<div class="tex plain">${esc(p.outs[code].text)}</div>` : ''))).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
+${(row.code || []).map(code => `<pre class="galileo">${esc(code)}</pre>` + (p.outs[code].tex ? tex(p.outs[code].tex, p.outs[code].text) : (p.outs[code].text != null && !/^(metric|tensor)\(/.test(p.outs[code].text) ? `<div class="tex plain">${esc(p.outs[code].text)}</div>` : ''))).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
 ${row.match ? `<div class="match">${row.match}</div>` : ''}</div>`).join('\n');
+  // the blocks are live (site/embed/galileo.js): a hidden block defines everything the answer
+  // names, so any block runs on its own; the results worked out here show until a block is run
+  const defs = ['explain = "off"', ...p.answer.filter(l => /^\w+\s*=[^=]/.test(l))];
   return `<h2>The paper beside the calculation</h2>
 <p class="hint">${p.besideNote || ''}</p>
 <div class="rows">
+<pre class="galileo" data-hidden>${esc(defs.join('\n'))}</pre>
 ${rows}
 </div>
+<script src="../../embed/galileo.js" defer></script>
 <link rel="stylesheet" href="../../playground/vendor/katex/katex.min.css">
 <script src="../../playground/vendor/katex/katex.min.js"></script>
 <script>for (const e of document.querySelectorAll('.tex[data-tex]')) try { katex.render(e.dataset.tex, e, { displayMode: true, throwOnError: false }); } catch (x) {}</script>`;
