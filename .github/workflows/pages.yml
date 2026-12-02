@@ -1,7 +1,9 @@
 # Builds the web site (landing page, playground, JupyterLite, language reference) and publishes
 # it to GitHub Pages. Runs when the site, the notebooks or this workflow change, every night
 # (so the engine and the reference from cascala/galileo docs/ follow its master branch),
-# and by hand (Actions > "Web site" > Run workflow).
+# and by hand (Actions > "Web site" > Run workflow). The lessons and the daily banks come from
+# the private repository cascala/galileo-content, read with the secret CONTENT_TOKEN (a
+# fine-grained token with "Contents: read" on it); its "Publish" workflow starts this one.
 name: Web site
 
 on:
@@ -31,6 +33,12 @@ jobs:
         with:
           repository: cascala/galileo
           path: lite/.work/galileo
+      - uses: actions/checkout@v4
+        with:
+          repository: cascala/galileo-content
+          token: ${{ secrets.CONTENT_TOKEN }}
+          path: lite/.work/content
+      - run: echo "GALILEO_CONTENT=$GITHUB_WORKSPACE/lite/.work/content" >> "$GITHUB_ENV"
       - run: rustup target add wasm32-unknown-unknown
       - uses: actions/setup-node@v4
         with:

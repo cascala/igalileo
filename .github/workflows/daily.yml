@@ -4,7 +4,7 @@
 # repository variable DAILY_POST is "on" (Settings > Secrets and variables > Actions >
 # Variables). Secrets: BLUESKY_HANDLE, BLUESKY_APP_PASSWORD, THREADS_TOKEN, and SECRETS_PAT
 # (a fine-grained token with "Secrets: read and write" on this repository) so the Threads
-# token can renew itself. MASTODON_TOKEN is optional. Run it by hand to post at once.
+# token can renew itself, and CONTENT_TOKEN to read the banks in cascala/galileo-content. MASTODON_TOKEN is optional. Run it by hand to post at once.
 name: Daily puzzle
 
 on:
@@ -42,11 +42,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      # the banks (only for the backlog warning; the posts come from the published site)
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: cascala/galileo-content
+          token: ${{ secrets.CONTENT_TOKEN }}
+          path: content
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node lite/daily-post.mjs ${{ github.event_name == 'workflow_dispatch' && (inputs.check && '--check-logins' || format('--now --series {0}{1}', inputs.series, inputs.date && format(' --date {0}', inputs.date) || '')) || '' }}
         env:
+          GALILEO_CONTENT: ${{ github.workspace }}/content
           DAILY_POST: ${{ vars.DAILY_POST }}
           MASTODON_URL: ${{ vars.MASTODON_URL }}
           MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}

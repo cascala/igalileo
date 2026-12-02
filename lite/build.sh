@@ -4,6 +4,8 @@
 #
 #   lite/build.sh [path/to/galileo]
 #
+# The lessons (examples/) and the daily banks (daily/) come from the private repository
+# cascala/galileo-content: GALILEO_CONTENT points at a checkout of it (default: ../galileo-content).
 # Needs Rust (with the wasm32-unknown-unknown target), Node 20+ and Python 3.10+
 # with lite/requirements.txt installed. Without a path, galileo is cloned.
 set -euo pipefail
@@ -11,6 +13,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/_site"
 WORK="$ROOT/lite/.work"
 mkdir -p "$WORK"
+CONTENT="$(cd "${GALILEO_CONTENT:-$ROOT/../galileo-content}" && pwd)"
+export GALILEO_CONTENT="$CONTENT"
 
 ENGINE="${1:-}"
 if [ -z "$ENGINE" ]; then
@@ -23,10 +27,10 @@ echo "== engine: WebAssembly"
 WASM="$ENGINE/target/wasm32-unknown-unknown/release/galileo_rs.wasm"
 
 echo "== check: every example notebook runs in the WebAssembly engine"
-(cd "$ROOT" && node lite/test-notebooks.mjs "$WASM" examples/*.ipynb examples/*/*.ipynb)
+(cd "$CONTENT" && node "$ROOT/lite/test-notebooks.mjs" "$WASM" examples/*.ipynb examples/*/*.ipynb)
 echo "== check: every daily puzzle's picture and answer run, give the expected answers, and draw a card"
-node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/puzzles.json" --preview "$WORK/daily-preview"
-node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/papers.json" --preview "$WORK/papers-preview"
+node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/puzzles.json" --preview "$WORK/daily-preview"
+node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/papers.json" --preview "$WORK/papers-preview"
 
 echo "== JupyterLite kernel extension"
 cp "$WASM" "$ROOT/lite/kernel/src/galileo.wasm"
@@ -57,8 +61,8 @@ cp -r "$ROOT/site" "$OUT"
   --output-dir "$OUT/lab" --FederatedExtensionAddon.extra_labextensions_path=kernel/build/labextensions)
 rm -f "$ROOT/lite/.jupyterlite.doit.db"
 echo "== daily puzzles published so far: pages, cards and posts (cards need playwright-core)"
-node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/puzzles.json" --site "$OUT/daily"
-node "$ROOT/lite/daily.mjs" "$WASM" "$ROOT/daily/papers.json" --site "$OUT/papers"
+node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/puzzles.json" --site "$OUT/daily"
+node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/papers.json" --site "$OUT/papers"
 echo "== language reference, from the engine's docs/"
 node "$ROOT/lite/reference.mjs" "$ENGINE" "$OUT"
 echo "== visitor counts (GoatCounter: no cookies, no personal data) on every page but the embed kit"

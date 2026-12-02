@@ -3,6 +3,8 @@
 # The engine, galileo, is built from source, passed in as a named build context:
 #   docker build --build-context galileo=../galileo -t cascala/igalileo .
 #   docker build --build-context galileo=https://github.com/cascala/galileo.git -t cascala/igalileo .
+# The notebooks come from the private repository cascala/galileo-content, a second context:
+#   docker build --build-context galileo=../galileo --build-context content=../galileo-content -t cascala/igalileo .
 
 # ---- Build stage: the galileo executable (Rust, no dependencies) ----
 FROM rust:1-slim AS build
@@ -38,7 +40,7 @@ COPY docker/kernel.json /usr/local/share/jupyter/kernels/galileo/kernel.json
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 RUN useradd -m -u 1000 -s /bin/bash galileo
-COPY --chown=galileo:galileo examples /home/galileo/notebooks
+COPY --chown=galileo:galileo --from=content examples /home/galileo/notebooks
 
 USER galileo
 WORKDIR /home/galileo/notebooks

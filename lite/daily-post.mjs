@@ -20,7 +20,11 @@
 //     write this repository's secrets) it stores the renewed token itself.
 //   MASTODON_TOKEN, MASTODON_URL (default https://mathstodon.xyz), optional
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SITE, SERIES, todayUTC, slug } from './daily.mjs';
+// the banks live in the private repository cascala/galileo-content
+const CONTENT = process.env.GALILEO_CONTENT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../galileo-content');
 
 const args = process.argv.slice(2);
 const now = args.includes('--now');
@@ -171,7 +175,7 @@ async function send(S) {
   if (S.hold) { say(`${S.plural} are on hold: nothing is posted.`); return false; }
   // the backlog: ask for more before it runs out
   try {
-    const bank = JSON.parse(fs.readFileSync(new URL('../daily/' + S.bank, import.meta.url), 'utf8'));
+    const bank = JSON.parse(fs.readFileSync(path.join(CONTENT, 'daily', S.bank), 'utf8'));
     const ahead = bank.filter(p => p.status === 'approved' && p.date > date).length;
     if (ahead < S.backlog) say(`::warning::Only ${ahead} approved ${S.plural.toLowerCase()} left after ${date}. Time for the next batch.`);
   } catch (e) { /* the bank is optional here */ }

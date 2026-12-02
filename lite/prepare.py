@@ -8,10 +8,11 @@
 * writes the playground's lessons (markdown and code cells) to <lessons.json>.
 """
 import html
-import json, pathlib, re, shutil, sys
+import json, os, pathlib, re, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EXAMPLES = ROOT / "examples"
+# the lessons live in the private repository cascala/galileo-content (GALILEO_CONTENT)
+EXAMPLES = pathlib.Path(os.environ.get("GALILEO_CONTENT", ROOT.parent / "galileo-content")) / "examples"
 
 GROUPS = [
     ("tours", "Tours", "Two quick tours: the language, and differential geometry with physics.",
@@ -139,7 +140,7 @@ def lessons(dest):
 def landing(groups):
     """Writes the learning paths into the landing page: the data its star chart draws
     (one constellation per path, one star per lesson) and a plain list with a link per lesson."""
-    index = EXAMPLES.parent / "site" / "index.html"
+    index = ROOT / "site" / "index.html"
     page = index.read_text()
     start, end = "<!-- paths:start -->", "<!-- paths:end -->"
     if start not in page:
