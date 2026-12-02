@@ -121,18 +121,25 @@ function check(g, p) {
   if (svg && !png.length) errs.push('picture: the plot could not be turned into a PNG');
   // the answer: every entry runs, and the expected values come out
   g.reset();
-  const got = {};
+  const got = {}, outs = {};
   for (const code of session(p)) {
     const r = g.run(code);
     if (r.error) { errs.push(`answer: ${code}: ${errText(r.error)}`); break; }
     got[code] = shown(r);
+    const o = (r.outputs || []).find(o => !o.notes && o.data && o.data['text/latex']);
+    outs[code] = { text: got[code], tex: o ? o.data['text/latex'].replace(/^\$\$|\$\$$/g, '') : null };
+  }
+  // the paper beside the calculation: each row quotes the paper and names entries of the answer
+  for (const [k, row] of (p.beside || []).entries()) {
+    if (!row.where || !(row.says || row.tex)) errs.push(`beside ${k + 1}: needs "where" and "says" or "tex"`);
+    for (const code of row.code || []) if (!(code in outs)) errs.push(`beside ${k + 1}: "${code}" is not one of the answer's entries`);
   }
   for (const [code, want] of p.expect || []) {
     if (!(code in got)) errs.push(`expect: "${code}" is not one of the answer's entries`);
     else if (got[code] !== want) errs.push(`expect: ${code} gives ${got[code]}, not ${want}`);
   }
   g.reset();
-  return { errs, png };
+  return { errs, png, outs };
 }
 
 // ---- pages ----
@@ -156,6 +163,18 @@ h1{font:500 clamp(26px,5vw,38px)/1.18 Newsreader,Georgia,serif;margin:8px 0 18px
 ol{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 ol a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);text-decoration:none}
 ol img{width:100%;height:auto;border-radius:8px;display:block}ol small{color:var(--dim)}ol span{display:block;margin-top:6px;font-size:15px}
+.wide{max-width:1120px}.wide>:not(.rows){max-width:828px}
+h2{font:500 26px/1.2 Newsreader,Georgia,serif;margin:44px 0 6px}
+.rows{display:grid;gap:14px;margin:18px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row>div{padding:14px 16px;min-width:0}.row>.ours{border-left:1px solid var(--line)}
+.row>.match{grid-column:1/-1;border-top:1px solid var(--line);color:var(--dim);font-size:15.5px}
+.row .kick{font-size:11.5px}.row .where{font-weight:600;margin:2px 0 6px}.row p{margin:6px 0}
+.row q{font-family:Newsreader,Georgia,serif;font-size:18px}
+.tex.plain{text-align:center;font-family:ui-monospace,Menlo,monospace}
+.tex{overflow-x:auto;overflow-y:hidden;padding:6px 0;font-size:15.5px}
+.row pre{margin:8px 0 2px;padding:9px 11px;border-radius:8px;background:var(--bg);font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row>.ours{border-left:0;border-top:1px solid var(--line)}}
 footer{margin-top:40px;color:var(--dim);font-size:14px}`;
 const head = (title, desc, fonts, extra = '') => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -167,6 +186,26 @@ const follow = '<a href="https://bsky.app/profile/mathgalileo.bsky.social">Follo
 
 // ---- classic paper pages ----
 const cite = p => `${esc(p.authors)}, “${esc(p.title)}”, ${p.journal} (${esc(p.year)})`;
+// The paper beside the calculation: one row per step, the paper's own equations on the left
+// (typeset here from the paper) and the Galileo entries with their results on the right.
+const tex = (t, plain) => `<div class="tex" data-tex="${esc(t)}">${esc(plain == null ? t : plain)}</div>`;
+function beside(p) {
+  if (!p.beside) return '';
+  const rows = p.beside.map(row => `<div class="row">
+<div class="paper"><div class="kick">In the paper</div><div class="where">${esc(row.where)}</div>
+${row.says ? `<p>${row.says}</p>` : ''}${(row.tex || []).map(t => tex(t)).join('')}</div>
+<div class="ours"><div class="kick">In Galileo</div>
+${(row.code || []).map(code => `<pre>${esc(code)}</pre>` + (p.outs[code].tex ? tex(p.outs[code].tex, p.outs[code].text) : (p.outs[code].text != null && !/^(metric|tensor)\(/.test(p.outs[code].text) ? `<div class="tex plain">${esc(p.outs[code].text)}</div>` : ''))).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
+${row.match ? `<div class="match">${row.match}</div>` : ''}</div>`).join('\n');
+  return `<h2>The paper beside the calculation</h2>
+<p class="hint">${p.besideNote || ''}</p>
+<div class="rows">
+${rows}
+</div>
+<link rel="stylesheet" href="../../playground/vendor/katex/katex.min.css">
+<script src="../../playground/vendor/katex/katex.min.js"></script>
+<script>for (const e of document.querySelectorAll('.tex[data-tex]')) try { katex.render(e.dataset.tex, e, { displayMode: true, throwOnError: false }); } catch (x) {}</script>`;
+}
 function paperPage(p, prev) {
   const img = pageUrl(p) + 'card.png';
   const meta = `
@@ -175,7 +214,7 @@ function paperPage(p, prev) {
 <meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">
 <meta property="og:image:alt" content="${esc(p.alt)}"><meta name="twitter:card" content="summary_large_image">`;
   return `${head(`${p.title} (${p.year}) · Galileo`, p.summary, '../../fonts', meta)}
-<body><main>${nav('../../')}
+<body><main${p.beside ? ' class="wide"' : ''}>${nav('../../')}
 <div class="kick">${esc(label(p))} · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
 <h1>${esc(p.headline)}</h1>
 <img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
@@ -183,6 +222,7 @@ ${p.about.map(t => `<p>${t}</p>`).join('\n')}
 <p class="hint">The paper: <a href="${esc(p.source)}">${cite(p)}</a>.</p>
 <p><a class="go" href="${esc(p.link)}">Redo it in Galileo</a><a class="go quiet" href="../../playground/">Open an empty playground</a></p>
 <p>The calculation opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
+${beside(p)}
 ${prev ? `<p><a href="../${slug(prev.date)}/">← The paper before: ${esc(prev.authors)}, ${esc(prev.year)}, ${esc(prev.title)}</a></p>` : ''}
 <footer>A classic paper every Saturday. ${follow} · <a href="../">All papers</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
@@ -301,12 +341,12 @@ async function main() {
   const g = engine(wasmPath);
   const failed = [], seen = new Map(), checked = [];
   for (const p of bank) {
-    const { errs, png } = check(g, p);
+    const { errs, png, outs } = check(g, p);
     if (seen.has(p.id)) errs.push(`the id is used twice`);
     if (p.date && [...seen.values()].includes(p.date)) errs.push(`another entry is on ${p.date} too`);
     seen.set(p.id, p.date);
     if (errs.length) failed.push(`${p.id || '(no id)'}:\n    ${errs.join('\n    ')}`);
-    checked.push({ ...p, png, link: shareLink(session(p)) });
+    checked.push({ ...p, png, outs, link: shareLink(session(p)) });
   }
   const what = S.plural.toLowerCase();
   if (failed.length) { console.error(`${what} failed:\n  ` + failed.join('\n  ')); process.exit(1); }

@@ -146,6 +146,85 @@
         "subs(K, r, r_s)",
         "12/r_s^4"
       ]
+    ],
+    "besideNote": "Left, what Schwarzschild wrote in 1916, with his section and equation numbers and in his notation. Right, the Galileo entries that do the same job today, with their results. Below each pair, how the two fit together. The quotations follow the English translation by S. Antoci and A. Loinger that is linked above.",
+    "beside": [
+      {
+        "where": "§1, the four conditions, and §3, equation (6)",
+        "says": "Schwarzschild asks for a field that does not change in time, has no mixed time and space terms, looks the same in every direction, and becomes flat far away. He writes: <q>the most general line element that satisfies the conditions 1-3 is clearly the following</q>, and in polar coordinates it is",
+        "tex": [
+          "ds^2 = F\\,dt^2-(G+Hr^2)\\,dr^2-Gr^2\\,(d\\vartheta^2+\\sin^2\\vartheta\\,d\\varphi^2)"
+        ],
+        "code": [
+          "g = metric([t r theta phi], -f(r)*dt^2 + dr^2/h(r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)"
+        ],
+        "match": "The same assumptions, written with one function fewer. His r is the distance in ordinary rectangular coordinates, so he needs three unknown functions F, G and H. We use the freedom to choose r so that a sphere has area 4πr², which makes his G equal to 1 and leaves two: our f is his F, and our 1/h is his G + Hr². The signs are flipped throughout: he counts time as plus and space as minus, we do the opposite, as most textbooks do today."
+      },
+      {
+        "where": "§1, equations (4) and (5)",
+        "says": "The field equations as Einstein had published them in November 1915. They are written with the quantities Γ, which are built from first derivatives of the metric, and they come with a side condition on the determinant of the metric:",
+        "tex": [
+          "\\sum_\\alpha \\frac{\\partial\\Gamma^\\alpha_{\\mu\\nu}}{\\partial x_\\alpha}+\\sum_{\\alpha\\beta}\\Gamma^\\alpha_{\\mu\\beta}\\,\\Gamma^\\beta_{\\nu\\alpha}=0",
+          "|g_{\\mu\\nu}|=-1"
+        ],
+        "code": [
+          "e = fieldeqs(g)"
+        ],
+        "match": "Both say that empty space has no Ricci curvature. In 1915 the equations only had this short form in coordinates where the determinant is −1, so Schwarzschild first has to change variables, in his equation (7), to x₁ = r³/3, x₂ = −cos ϑ, x₃ = φ. The modern form that <code>fieldeqs</code> uses holds in any coordinates, so we can stay with r and θ and skip that step."
+      },
+      {
+        "where": "§4, equations (a) to (d) and (10) to (12)",
+        "says": "In his variables the unknowns are f₁ to f₄. He gets three differential equations, (a), (b), (c), plus the determinant condition (d), sets (b) aside, and integrates the rest. Two constants of integration appear, α and ρ. The time part of the metric comes out as",
+        "tex": [
+          "f_4=1-\\alpha\\,(3x_1+\\rho)^{-1/3}"
+        ],
+        "code": [
+          "dsolve(e[0], h, r)",
+          "g = metric([t r theta phi], -f(r)*dt^2 + dr^2/(1 - r_s/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)",
+          "dsolve(fieldeqs(g)[0], f, r)"
+        ],
+        "match": "The same integration in different variables. Since 3x₁ = r³, his result reads f₄ = 1 − α/(r³ + ρ)<sup>1/3</sup>, a constant divided by a radius, exactly the shape of our (C1 + r)/r = 1 + C1/r. Our two equations are of first order and each holds one unknown, which is why two calls to <code>dsolve</code> are enough. He then checks that the equation he set aside holds too: <q>the equation (b) is automatically fulfilled</q>."
+      },
+      {
+        "where": "§4, equations (13) and (14)",
+        "says": "He fixes the second constant by asking that the metric misbehaves only at the origin, which gives ρ = α³, and introduces <q>the auxiliary quantity</q> R. The result is the line element that carries his name:",
+        "tex": [
+          "ds^2=\\left(1-\\frac{\\alpha}{R}\\right)dt^2-\\frac{dR^2}{1-\\alpha/R}-R^2\\,(d\\vartheta^2+\\sin^2\\vartheta\\,d\\varphi^2)",
+          "R=(r^3+\\alpha^3)^{1/3}"
+        ],
+        "code": [
+          "s = metric([t r theta phi], -(1 - r_s/r)*dt^2 + dr^2/(1 - r_s/r) + r^2*dtheta^2 + r^2*sin(theta)^2*dphi^2)",
+          "fieldeqs(s)"
+        ],
+        "match": "Identical, once you read his R as our r and his α as our r_s. One thing is easy to miss: his own radius r is not ours. His origin r = 0 sits at R = α, which is the place we call r = r_s. So in the paper the mass point is located where we now put the horizon, and the region inside it is not part of his solution. The empty row [] is our version of his check that all field equations hold."
+      },
+      {
+        "where": "§4, after equation (14)",
+        "says": "About the one constant that is left he says only that the line element <q>contains only the constant α that depends on the value of the mass at the origin</q>. He does not write the relation out; it was known from Einstein's paper on Mercury a few weeks earlier.",
+        "code": [
+          "convert(2*const.G*const.Msun/const.c^2, km)",
+          "convert(2*const.G*const.Mearth/const.c^2, mm)"
+        ],
+        "match": "Step 5 of the calculation finds the relation by comparing with Newton far from the star: α = r_s = 2GM/c². For the Sun that is about 3 km."
+      },
+      {
+        "where": "§5",
+        "says": "Schwarzschild notes that without his continuity condition <q>the two constants α and ρ appear to remain arbitrary, hence the problem would be physically undetermined</q>. Placing the bad point at the origin is what makes the solution unique for him.",
+        "code": [
+          "K = kretschmann(s)",
+          "subs(K, r, r_s)"
+        ],
+        "match": "This is where today's view differs from the paper. Schwarzschild took the place where the metric blows up to be the mass point itself. The curvature, which does not depend on the choice of coordinates, stays finite there: 12/r_s⁴. Only at our r = 0 is it infinite. That the first place is a horizon one can fall through, and not an edge of space, was understood decades later. This step is ours, not his."
+      },
+      {
+        "where": "§6, equation (18)",
+        "says": "He closes with the motion of a planet in this field. With x = 1/R he finds the orbit equation below and remarks that it <q>gives the observed anomaly of the perihelion of Mercury</q>. Einstein's approximate result has become exact.",
+        "tex": [
+          "\\left(\\frac{dx}{d\\varphi}\\right)^2=\\frac{1-h}{c^2}+\\frac{h\\alpha}{c^2}\\,x-x^2+\\alpha x^3"
+        ],
+        "ours": "Not redone here. The last term, αx³, is the only one Newton's theory does not have, and it is what turns Mercury's ellipse. The paper on Mercury in this series works that out.",
+        "match": "In this equation h and c are constants of the motion (c is not the speed of light here)."
+      }
     ]
   },
   {
