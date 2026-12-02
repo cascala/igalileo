@@ -81,17 +81,9 @@ How Galileo is written (statements, numbers, operators, functions, matrices, str
 * `help` lists all commands, and `help(name)` explains one. Shift+Tab on a name shows the same text.
 * Tab completes Galileo's functions and the variables you defined.
 
-### Example notebooks
+### Notebooks and lessons
 
-* [A tour of Galileo](examples/galileo-tour.ipynb): numbers, simplification, calculus, 2D and 3D plotting, matrices
-* [Differential geometry and physics](examples/differential-geometry-tour.ipynb): curvature of surfaces, geodesics in 3D, the Schwarzschild black hole, Mercury's perihelion precession, light bending, GPS clocks, the pendulum and the Lorenz attractor
-
-### Learning paths
-
-* [Differential geometry](examples/differential-geometry/README.md), seven notebooks: curves, metrics, surfaces, Gaussian curvature, parallel transport, geodesics and the Riemann tensor
-* [General relativity](examples/general-relativity/README.md), nine notebooks: spacetime, the equivalence principle, Einstein's equations, black holes, Mercury's orbit, light bending, GPS, gravitational waves and cosmology
-
-More notebooks go in [examples/](examples/), and the Docker image includes all of them. The learning-path notebooks are generated from the text sources in [examples/src](examples/src) with `python3 examples/src/build.py`, then executed with `examples/src/execute.sh` so that their results and plots are stored with them.
+The Docker image opens with the notebooks: a tour of Galileo, differential geometry and physics, and the learning paths. The same lessons run in the browser in the [playground](https://cascala.github.io/igalileo/playground/) and in [JupyterLite](https://cascala.github.io/igalileo/lab/lab/index.html).
 
 ## Using your own Jupyter, with the kernel in Docker
 
@@ -132,15 +124,15 @@ To build and push for Intel and Apple Silicon at once, see [NOTES](NOTES). The i
 
 ## The web site
 
-The site lives in `site/` (landing page and playground) and `lite/` (the JupyterLite kernel extension and build). `lite/build.sh` builds the engine for WebAssembly from [galileo](https://github.com/cascala/galileo), runs every example notebook through it, builds the kernel extension and JupyterLite, renders the language reference from galileo `docs/` into `reference/` (with `lite/reference.mjs`), and writes the static site to `_site/`:
+The site lives in `site/` (landing page and playground) and `lite/` (the JupyterLite kernel extension and build). `lite/build.sh` builds the engine for WebAssembly from [galileo](https://github.com/cascala/galileo), runs every lesson notebook through it (the lessons and the daily banks come from the content checkout that `GALILEO_CONTENT` points at), builds the kernel extension and JupyterLite, renders the language reference from galileo `docs/` into `reference/` (with `lite/reference.mjs`), and writes the static site to `_site/`:
 
 ```
 pip install -r lite/requirements.txt          # needs Rust with wasm32-unknown-unknown and Node 20+
-lite/build.sh ../galileo                   # or no argument to clone galileo
+GALILEO_CONTENT=../galileo-content lite/build.sh ../galileo   # or no argument to clone galileo
 python3 -m http.server -d _site 8000
 ```
 
-The `Web site` GitHub Actions workflow runs the same script and publishes to GitHub Pages when `site/`, `lite/` or `examples/` change on master, and every night, so the engine and its reference on the site follow galileo. To publish a galileo change sooner, run it by hand from the Actions tab.
+The `Web site` GitHub Actions workflow runs the same script and publishes to GitHub Pages when `site/` or `lite/` change on master, when the lessons change, and every night, so the engine and its reference on the site follow galileo. To publish a galileo change sooner, run it by hand from the Actions tab.
 
 ## How it works
 

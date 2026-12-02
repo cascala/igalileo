@@ -3,9 +3,6 @@
 *.DS_Store
 *.ipynb
 
-# example notebooks are part of the repo
-!examples/*.ipynb
-!examples/*/*.ipynb
 
 # Python
 __pycache__/

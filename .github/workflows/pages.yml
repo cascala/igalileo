@@ -9,7 +9,7 @@ name: Web site
 on:
   push:
     branches: [master]
-    paths: [site/**, lite/**, examples/**, daily/**, .github/workflows/pages.yml]
+    paths: [site/**, lite/**, .github/workflows/pages.yml]
   schedule:
     - cron: "2 0 * * *"   # just after midnight UTC: publishes the day's puzzle
   workflow_dispatch:
