@@ -168,6 +168,7 @@ if (!due.length) { console.log(`It is ${nyHour}:00 in New York, before 9:00: not
 // one series: true if anything failed
 async function send(S) {
   const what = S.name.toLowerCase();
+  if (S.hold) { say(`${S.plural} are on hold: nothing is posted.`); return false; }
   // the backlog: ask for more before it runs out
   try {
     const bank = JSON.parse(fs.readFileSync(new URL('../daily/' + S.bank, import.meta.url), 'utf8'));
