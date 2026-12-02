@@ -36,7 +36,7 @@ GROUPS = [
     ("random-processes", "Random processes",
      "Three lessons: Markov chains and the gambler's ruin, random walks and Brownian motion, then noisy differential equations, option prices and the phase transition of a magnet.", None),
     ("finance", "Finance and economics",
-     "Nine lessons: supply and demand, growth and business cycles, interest and present value, the dividend discount model, bond duration and convexity, Brownian motion and Itô's lemma, convexity corrections, correlated prices with Cholesky, and portfolios with value at risk.", None),
+     "Sixteen lessons: supply and demand, growth and business cycles, interest and present value, the dividend discount model, bond duration and convexity, Brownian motion and Itô's lemma, convexity corrections, correlated prices with Cholesky, portfolios with value at risk, options and hedging, interest-rate models, credit risk, real market data, the econometrics of returns, games and auctions, and utility with the Kelly criterion.", None),
     ("pde", "Partial differential equations",
      "Three lessons: how a rod cools and why simulations can explode, waves on a guitar string and its overtones, then steady temperatures, soap films and membranes.", None),
     ("variations", "Calculus of variations",
