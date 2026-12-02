@@ -135,7 +135,7 @@ function check(g, p) {
   // the paper beside the calculation: each row quotes the paper and names entries of the answer
   for (const [k, row] of (p.beside || []).entries()) {
     if (!row.where || !(row.says || row.tex)) errs.push(`beside ${k + 1}: needs "where" and "says" or "tex"`);
-    for (const code of row.code || []) if (!(code in outs)) errs.push(`beside ${k + 1}: "${code}" is not one of the answer's entries`);
+    for (const code of (row.code || []).filter(c => typeof c === 'string')) if (!(code in outs)) errs.push(`beside ${k + 1}: "${code}" is not one of the answer's entries`);
     if (row.scan && !fs.existsSync(path.join(scanDir(p), row.scan))) errs.push(`beside ${k + 1}: no scan ${row.scan} in scans/${p.id}/`);
   }
   for (const [code, want] of p.expect || []) {
@@ -182,6 +182,7 @@ h2{font:500 26px/1.2 Newsreader,Georgia,serif;margin:44px 0 6px}
 .pages a{flex:none;width:92px;color:var(--dim);font-size:12.5px;text-align:center;text-decoration:none}
 .pages img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;margin-bottom:3px;background:#f1ecdf}
 .english{font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+.ours p{font-size:16px;margin:10px 0 4px}.ours p code,.match code{font-size:.92em;background:var(--bg);padding:1px 5px;border-radius:4px}
 .row .kick{font-size:11.5px}.row .where{font-weight:600;margin:2px 0 6px}.row p{margin:6px 0}
 .row q{font-family:Newsreader,Georgia,serif;font-size:18px}
 .tex.plain{text-align:center;font-family:ui-monospace,Menlo,monospace}
@@ -212,7 +213,7 @@ ${row.title ? `<div class="step"><b>Step ${k + 1} of ${p.beside.length}</b>${row
 ${row.scan ? `<figure class="scan"><a href="scan/${row.page ? `page-${row.page}.jpg` : esc(row.scan)}"><img src="scan/${esc(row.scan)}" alt="${esc(`The passage as printed${row.page ? ` on page ${row.page}` : ''}: ${row.where}`)}" loading="lazy"></a><figcaption>As printed${row.page ? ` on page ${row.page}` : ''}. Select it to see the whole page.</figcaption></figure><div class="english">In English</div>` : ''}
 ${row.says ? `<p>${row.says}</p>` : ''}${(row.tex || []).map(t => tex(t)).join('')}</div>
 <div class="ours"><div class="kick">In Galileo</div>
-${(row.code || []).map(code => `<pre class="galileo">${esc(code)}</pre>` + (p.outs[code].tex ? tex(p.outs[code].tex, p.outs[code].text) : (p.outs[code].text != null && !/^(metric|tensor)\(/.test(p.outs[code].text) ? `<div class="tex plain">${esc(p.outs[code].text)}</div>` : ''))).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
+${(row.code || []).map(code => typeof code !== 'string' ? `<p>${code.say}</p>` : `<pre class="galileo">${esc(code)}</pre>` + (p.outs[code].tex ? tex(p.outs[code].tex, p.outs[code].text) : (p.outs[code].text != null && !/^(metric|tensor)\(/.test(p.outs[code].text) ? `<div class="tex plain">${esc(p.outs[code].text)}</div>` : ''))).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
 ${row.match ? `<div class="match">${row.match}</div>` : ''}</div>`).join('\n');
   // the blocks are live (site/embed/galileo.js): a hidden block defines everything the answer
   // names, so any block runs on its own; the results worked out here show until a block is run
