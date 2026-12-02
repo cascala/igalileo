@@ -35,6 +35,8 @@ GROUPS = [
      "Three lessons: Euler's bridges and tours, shortest routes, spanning trees, flows and matchings, then scheduling by coloring, PageRank, the rise of the Medici and random graphs.", None),
     ("random-processes", "Random processes",
      "Three lessons: Markov chains and the gambler's ruin, random walks and Brownian motion, then noisy differential equations, option prices and the phase transition of a magnet.", None),
+    ("finance", "Finance and economics",
+     "Nine lessons: supply and demand, growth and business cycles, interest and present value, the dividend discount model, bond duration and convexity, Brownian motion and Itô's lemma, convexity corrections, correlated prices with Cholesky, and portfolios with value at risk.", None),
     ("pde", "Partial differential equations",
      "Three lessons: how a rod cools and why simulations can explode, waves on a guitar string and its overtones, then steady temperatures, soap films and membranes.", None),
     ("variations", "Calculus of variations",
