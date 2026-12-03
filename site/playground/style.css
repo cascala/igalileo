@@ -182,7 +182,8 @@ details.path[open] .path-head strong::after { content: ' ▾'; }
 details.path > p.muted { margin: 10px 0 0; }
 .card.done { border-color: var(--ok); }
 .card.done small { color: var(--ok); }
-.progress-note { font-size: 14px; margin-top: 22px; }
+.progress-note { font-size: 14px; margin-top: 22px; margin-bottom: 4px; }
+.progress-io { font-size: 14px; margin-top: 0; }
 .lesson-done { display: inline-flex; align-items: center; gap: 8px; margin: 24px 0 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; }
 .lesson-done .box { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--muted); border-radius: 5px; font-size: 13px; }
 .lesson-done.on { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }

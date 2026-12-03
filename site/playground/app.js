@@ -777,8 +777,31 @@
       }
       box.appendChild(sec);
     }
-    const note = el('p', 'muted progress-note', 'A lesson counts as done when every cell in it has run without an error, or when you mark it done at its end. Progress is kept in this browser only.');
+    const note = el('p', 'muted progress-note', 'A lesson counts as done when every cell in it has run without an error, or when you mark it done at its end. Progress is kept in this browser.');
     box.appendChild(note);
+    // carry progress to another device: a small file to save here and load there
+    const io = el('p', 'muted progress-io');
+    const save = el('a', '', 'Save progress to a file');
+    save.href = '#lessons';
+    save.onclick = ev => {
+      ev.preventDefault();
+      const url = URL.createObjectURL(new Blob([PROG.toFile()], { type: 'application/json' }));
+      const a = el('a'); a.href = url; a.download = 'galileo-progress.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const load = el('a', '', 'load progress from a file');
+    load.href = '#lessons';
+    const pick = el('input'); pick.type = 'file'; pick.accept = '.json,application/json'; pick.hidden = true;
+    load.onclick = ev => { ev.preventDefault(); pick.click(); };
+    pick.onchange = async () => {
+      const f = pick.files[0]; pick.value = '';
+      if (!f) return;
+      try { const n = PROG.fromFile(await f.text()); renderIndex(); toast(n ? `Loaded ${n} finished ${n === 1 ? 'lesson' : 'lessons'}.` : 'Nothing new in that file.'); }
+      catch (e) { toast('That is not a Galileo progress file.'); }
+    };
+    io.append(save, ' or ', load, ' to carry it to another device.', pick);
+    box.appendChild(io);
   }
 
   let current = null; // {lesson, cells: [{code, textarea, out, ran}], ranUpTo}

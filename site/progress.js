@@ -14,6 +14,16 @@
     pathDone: path => path.lessons.length > 0 && P.count(path) === path.lessons.length,
     // prereqs: list of path objects
     cleared: prereqs => prereqs.every(P.pathDone),
+    // a file to carry progress to another browser, and loading one (merged with what is here)
+    toFile: () => JSON.stringify({ galileo: 'progress', version: 1, done: state }, null, 1),
+    fromFile(text) {
+      const d = JSON.parse(text);
+      if (!d || d.galileo !== 'progress' || typeof d.done !== 'object') throw new Error('not a Galileo progress file');
+      let added = 0;
+      for (const [id, t] of Object.entries(d.done)) if (typeof id === 'string' && !state[id]) { state[id] = Number(t) || Date.now(); added++; }
+      save();
+      return added;
+    },
   };
   window.GalileoProgress = P;
 })();
