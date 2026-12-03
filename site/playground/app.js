@@ -693,24 +693,92 @@
     return null;
   };
 
+  // the index: sections (fields) that fold open, groups inside them, and per path its level,
+  // prerequisites, what you can do at the end, lesson count and progress
+  const PROG = window.GalileoProgress;
+  const OPEN_KEY = 'galileo.index.open';
+  let openSecs = null;
+  const isOpen = id => {
+    if (!openSecs) { try { openSecs = JSON.parse(localStorage.getItem(OPEN_KEY)); } catch (e) { /* none */ } }
+    return openSecs ? openSecs.includes(id) : id === 'start';
+  };
+  const rememberOpen = () => {
+    openSecs = [...document.querySelectorAll('#lesson-index details[data-id]')].filter(d => d.open).map(d => d.dataset.id);
+    try { localStorage.setItem(OPEN_KEY, JSON.stringify(openSecs)); } catch (e) { /* private window */ }
+  };
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+  function pathBlock(g, byId) {
+    const done = PROG.count(g), n = g.lessons.length, prereqs = g.prereqs.map(id => byId[id]).filter(Boolean);
+    const box = el('details', 'path' + (PROG.pathDone(g) ? ' complete' : ''));
+    box.dataset.id = 'path:' + g.id;
+    box.open = isOpen('path:' + g.id);
+    box.addEventListener('toggle', rememberOpen);
+    const sum = el('summary');
+    const head = el('div', 'path-head');
+    head.appendChild(el('strong', '', g.title));
+    if (PROG.pathDone(g)) head.appendChild(el('span', 'tick', '✓ Completed'));
+    sum.appendChild(head);
+    if (g.outcome) sum.appendChild(el('p', 'outcome', g.outcome));
+    const meta = el('div', 'path-meta');
+    if (g.level) meta.appendChild(el('span', 'level', g.level));
+    meta.appendChild(el('span', '', done ? `${done} of ${plural(n, 'lesson')} done` : plural(n, 'lesson')));
+    if (prereqs.length) {
+      const ok = PROG.cleared(prereqs);
+      const pr = el('span', 'prereq' + (ok ? ' ok' : ''));
+      pr.appendChild(el('span', 'box', ok ? '✓' : ''));
+      pr.append(ok ? 'Prerequisites done: ' : 'Needs ');
+      prereqs.forEach((q, i) => {
+        if (i) pr.append(', ');
+        const qa = el('span', PROG.pathDone(q) ? 'q done' : 'q', q.title);
+        pr.appendChild(qa);
+      });
+      meta.appendChild(pr);
+    } else meta.appendChild(el('span', 'prereq ok', 'No prerequisites'));
+    sum.appendChild(meta);
+    if (n > 1) {
+      const bar = el('div', 'progressbar');
+      const fill = el('i'); fill.style.width = (100 * done / n) + '%';
+      bar.appendChild(fill); sum.appendChild(bar);
+    }
+    box.appendChild(sum);
+    if (g.blurb) { const p = el('p', 'muted'); p.innerHTML = markdown(g.blurb, true); box.appendChild(p); }
+    const cards = el('div', 'cards');
+    g.lessons.forEach((l, i) => {
+      const a = el('a', 'card' + (PROG.done(l.id) ? ' done' : ''));
+      a.href = '#lesson/' + l.id;
+      a.appendChild(el('small', '', (PROG.done(l.id) ? '✓ ' : '') + (n > 1 ? `Part ${i + 1}` : 'One lesson')));
+      a.appendChild(el('strong', '', l.title));
+      cards.appendChild(a);
+    });
+    box.appendChild(cards);
+    return box;
+  }
+
   function renderIndex() {
     const box = $('lesson-index');
     box.replaceChildren();
-    for (const g of lessons.groups) {
-      const sec = el('section', 'group');
-      sec.appendChild(el('h2', '', g.title));
-      if (g.blurb) { const p = el('p', 'muted'); p.innerHTML = markdown(g.blurb, true); sec.appendChild(p); }
-      const cards = el('div', 'cards');
-      g.lessons.forEach((l, i) => {
-        const a = el('a', 'card');
-        a.href = '#lesson/' + l.id;
-        a.appendChild(el('small', '', g.lessons.length > 1 ? `Part ${i + 1}` : 'Tour'));
-        a.appendChild(el('strong', '', l.title));
-        cards.appendChild(a);
-      });
-      sec.appendChild(cards);
+    const byId = Object.fromEntries(lessons.groups.map(g => [g.id, g]));
+    const fields = lessons.fields || [{ id: 'all', title: 'All paths', groups: [{ title: null, paths: lessons.groups.map(g => g.id) }] }];
+    for (const f of fields) {
+      const paths = f.groups.flatMap(s => s.paths).map(id => byId[id]).filter(Boolean);
+      const n = paths.reduce((k, g) => k + g.lessons.length, 0), done = paths.reduce((k, g) => k + PROG.count(g), 0);
+      const sec = el('details', 'field');
+      sec.dataset.id = f.id;
+      sec.open = isOpen(f.id);
+      sec.addEventListener('toggle', rememberOpen);
+      const sum = el('summary');
+      sum.appendChild(el('span', 'field-title', f.title));
+      sum.appendChild(el('span', 'field-count', (paths.length > 1 ? plural(paths.length, 'path') + ', ' : '') + plural(n, 'lesson') + (done ? `, ${done} done` : '')));
+      sec.appendChild(sum);
+      for (const sub of f.groups) {
+        if (sub.title) sec.appendChild(el('h3', 'sub', sub.title));
+        for (const g of sub.paths.map(id => byId[id]).filter(Boolean)) sec.appendChild(pathBlock(g, byId));
+      }
       box.appendChild(sec);
     }
+    const note = el('p', 'muted progress-note', 'A lesson counts as done when every cell in it has run without an error, or when you mark it done at its end. Progress is kept in this browser only.');
+    box.appendChild(note);
   }
 
   let current = null; // {lesson, cells: [{code, textarea, out, ran}], ranUpTo}
@@ -782,7 +850,20 @@
     if (prev) { const a = el('a', 'button ghost', '← ' + prev.title); a.href = '#lesson/' + prev.id; pager.appendChild(a); }
     else pager.appendChild(el('span'));
     if (next) { const a = el('a', 'button primary', next.title + ' →'); a.href = '#lesson/' + next.id; pager.appendChild(a); }
+    showDone();
     window.scrollTo(0, 0);
+  }
+
+  // a lesson is done when every cell ran without an error, or when the learner says so
+  function showDone() {
+    const box = $('lesson-done');
+    if (!current) return;
+    const id = current.lesson.id, on = PROG.done(id);
+    box.replaceChildren();
+    box.classList.toggle('on', on);
+    box.appendChild(el('span', 'box', on ? '✓' : ''));
+    box.appendChild(el('span', '', on ? 'Lesson done' : 'Mark this lesson as done'));
+    box.onclick = () => { PROG.set(id, !PROG.done(id)); showDone(); };
   }
 
   // Running a cell first runs the cells above it that have not run yet
@@ -801,8 +882,14 @@
         renderOutputs(res, c.out);
         await quietNote(c.textarea.value, res, c.out);
         c.ran = true;
+        c.err = !!res.error;
         c.label.textContent = res.error ? 'error' : (i < n ? `ran first: cell ${n + 1} builds on it` : '✓ ran');
         if (res.error) return;
+      }
+      if (current === lesson && lesson.cells.every(c => c.ran && !c.err) && !PROG.done(lesson.lesson.id)) {
+        PROG.set(lesson.lesson.id, true);
+        showDone();
+        toast('Lesson done: every cell ran.');
       }
     });
     return queue;

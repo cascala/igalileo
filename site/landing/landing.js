@@ -6,7 +6,8 @@
 'use strict';
 const { demos: DEMOS, baked: BAKED } = window.GALILEO_LANDING || { demos: null, baked: {} };
 if (!DEMOS) return;
-const PATHS = (() => { try { return JSON.parse(document.getElementById('paths').textContent); } catch (e) { return []; } })();
+const FIELDS = (() => { try { return JSON.parse(document.getElementById('paths').textContent); } catch (e) { return []; } })();
+const PATHS = FIELDS.flatMap(f => f.paths);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // when the visitor asked to save data, the engine waits for the first tap; on a phone it starts
 // once the console scrolls into view (it is below the fold there)
@@ -361,16 +362,27 @@ function drawAtlas() {
   const host = $('#atlas'); const W = Math.max(280, host.clientWidth - 16);
   if (W === atlasW) return; atlasW = W;
   const cols = W < 520 ? 3 : W < 760 ? 4 : 5;
-  const cw = W / cols, ch = Math.max(118, cw * 0.78), rows = Math.ceil(PATHS.length / cols), H = rows * ch;
+  const cw = W / cols, ch = Math.max(118, cw * 0.78), band = 34;
+  // one band per field: its name, then its paths in rows of `cols`, basic to advanced
+  const cells = [], heads = []; let top = 0;
+  FIELDS.forEach(f => {
+    heads.push([f.title, top]); top += band;
+    f.paths.forEach((g, k) => cells.push([g, k % cols, top + Math.floor(k / cols) * ch]));
+    top += Math.ceil(f.paths.length / cols) * ch;
+  });
+  const H = top;
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
   const bg = rng('sky'); let dots = '';
   for (let i = 0; i < Math.round(W * H / 2600); i++) dots += '<circle cx="' + (bg() * W).toFixed(1) + '" cy="' + (bg() * H).toFixed(1) + '" r="' + (bg() * .9 + .3).toFixed(2) + '" fill="currentColor" opacity="' + (bg() * .35 + .1).toFixed(2) + '"/>';
-  svg.innerHTML = '<g style="color:var(--dim)">' + dots + '</g>';
-  PATHS.forEach((g, i) => {
-    const r = rng(g.id), col = i % cols, row = Math.floor(i / cols);
-    const x0 = col * cw + cw * .14, y0 = row * ch + ch * .12, w = cw * .72, h = ch * .58;
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  svg.innerHTML = '<g style="color:var(--dim)">' + dots + '</g>' + heads.map(([t, y], i) =>
+    (i ? '<line class="fieldrule" x1="12" x2="' + (W - 12) + '" y1="' + (y + 4) + '" y2="' + (y + 4) + '"/>' : '') +
+    '<text class="field" x="14" y="' + (y + 25) + '">' + esc(t.toUpperCase()) + '</text>').join('');
+  cells.forEach(([g, col, yTop]) => {
+    const r = rng(g.id);
+    const x0 = col * cw + cw * .14, y0 = yTop + ch * .12, w = cw * .72, h = ch * .58;
     const n = g.lessons.length; const pts = [];
     let x = x0 + r() * w * .3, y = y0 + h * (.25 + r() * .5);
     for (let k = 0; k < n; k++) {
@@ -382,11 +394,11 @@ function drawAtlas() {
     grp.setAttribute('class', 'c' + (g.id === current ? ' on' : ''));
     grp.setAttribute('tabindex', '0'); grp.setAttribute('role', 'button');
     grp.setAttribute('aria-label', g.title + ', ' + n + (n === 1 ? ' lesson' : ' lessons'));
-    let s = '<rect class="hit" x="' + (col * cw) + '" y="' + (row * ch) + '" width="' + cw + '" height="' + ch + '"/>';
+    let s = '<rect class="hit" x="' + (col * cw) + '" y="' + yTop + '" width="' + cw + '" height="' + ch + '"/>';
     for (let k = 1; k < n; k++) s += '<line x1="' + pts[k - 1][0].toFixed(1) + '" y1="' + pts[k - 1][1].toFixed(1) + '" x2="' + pts[k][0].toFixed(1) + '" y2="' + pts[k][1].toFixed(1) + '"/>';
     pts.forEach((p, k) => { s += '<circle ' + (k === 0 && g.id === 'foundations' ? 'class="first" ' : '') + 'cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (k === 0 ? 3.4 : 1.6 + r() * 1.3).toFixed(2) + '"/>'; });
     const label = cw < 170 && SHORT[g.title] ? SHORT[g.title] : g.title;
-    s += '<text x="' + (col * cw + cw / 2) + '" y="' + (row * ch + ch * .9) + '" text-anchor="middle"' + (cw < 125 ? ' style="font-size:10.5px"' : '') + '>' + label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>';
+    s += '<text x="' + (col * cw + cw / 2) + '" y="' + (yTop + ch * .9) + '" text-anchor="middle"' + (cw < 125 ? ' style="font-size:10.5px"' : '') + '>' + label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>';
     grp.innerHTML = s;
     const pick = () => { current = g.id; host.querySelectorAll('.c').forEach(c => c.classList.remove('on')); grp.classList.add('on'); showPath(g); };
     grp.addEventListener('click', pick);
@@ -398,12 +410,24 @@ function drawAtlas() {
 }
 function showPath(g) {
   const c = $('#pathcard'); c.textContent = '';
-  const n = g.lessons.length;
-  c.append(el('div', 'count', n + (n === 1 ? ' lesson' : ' lessons')), el('h3', null, g.title), el('p', null, g.blurb));
+  const n = g.lessons.length, P = window.GalileoProgress;
+  const byId = Object.fromEntries(PATHS.map(q => [q.id, q]));
+  const done = P ? P.count(g) : 0;
+  c.append(el('div', 'count', (g.level ? g.level + ' · ' : '') + n + (n === 1 ? ' lesson' : ' lessons') + (done ? ', ' + done + ' done' : '')), el('h3', null, g.title + (P && P.pathDone(g) ? ' ✓' : '')));
+  if (g.outcome) c.append(el('p', 'outcome', g.outcome));
+  if (g.prereqs && g.prereqs.length) {
+    const qs = g.prereqs.map(([, id]) => byId[id]).filter(Boolean);
+    const ok = P && P.cleared(qs);
+    const pr = el('p', 'prereq' + (ok ? ' ok' : ''));
+    pr.append(el('span', 'box', ok ? '✓' : ''), (ok ? 'Prerequisites done: ' : 'Needs ') + g.prereqs.map(q => q[0]).join(', '));
+    c.append(pr);
+  }
+  c.append(el('p', null, g.blurb));
   const ol = el('ol');
-  g.lessons.slice(0, 6).forEach(([t, id]) => { const li = el('li'); const a = el('a', null, t); a.href = 'playground/#lesson/' + id; li.append(a); ol.append(li); });
+  g.lessons.slice(0, 6).forEach(([t, id]) => { const li = el('li'); const a = el('a', null, (P && P.done(id) ? '✓ ' : '') + t); a.href = 'playground/#lesson/' + id; li.append(a); ol.append(li); });
   if (n > 6) ol.append(el('li', 'more', 'and ' + (n - 6) + ' more'));
-  const go = el('a', 'btn primary', 'Start ' + g.title); go.href = 'playground/#lesson/' + g.lessons[0][1];
+  const next = g.lessons.find(([, id]) => !(P && P.done(id))) || g.lessons[0];
+  const go = el('a', 'btn primary', (done && done < n ? 'Continue ' : 'Start ') + g.title); go.href = 'playground/#lesson/' + next[1];
   c.append(ol, go);
 }
 if (PATHS.length) {

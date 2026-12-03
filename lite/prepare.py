@@ -15,8 +15,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = pathlib.Path(os.environ.get("GALILEO_CONTENT", ROOT.parent / "galileo-content")) / "examples"
 
 GROUPS = [
-    ("tours", "Tours", "Two quick tours: the language, and differential geometry with physics.",
-     ["galileo-tour", "differential-geometry-tour"]),
+    ("tour", "Galileo tour", "The language in ten minutes: numbers, symbols, functions, plots and matrices.",
+     ["galileo-tour"]),
+    ("geometry-tour", "Differential geometry tour",
+     "A short tour of curves, surfaces, curvature and geodesics, with a glimpse of physics.",
+     ["differential-geometry-tour"]),
     ("foundations", "Foundations",
      "Ten lessons: how Galileo works out answers, then arithmetic to calculus, differential equations and conic sections. Start here.", None),
     ("linear-algebra", "Linear algebra",
@@ -60,6 +63,61 @@ GROUPS = [
     ("general-relativity", "General relativity",
      "For the adventurous, after differential geometry: nine lessons from flat spacetime to black holes, gravitational waves and the age of the universe.", None),
 ]
+
+# The lessons index, in the order it is shown: sections (fields), each with groups of paths
+# ordered from basic to advanced. A path missing here is listed at the end of Mathematics
+# with a warning, so give every new path a place (and an entry in PATHS below).
+SECTIONS = [
+    ("start", "Start here", [
+        (None, ["foundations", "tour"])]),
+    ("math", "Mathematics", [
+        ("Analysis", ["multivariable", "differential-equations", "chaos", "complex-analysis", "pde", "variations"]),
+        ("Algebra", ["linear-algebra", "group-theory"]),
+        ("Probability and statistics", ["statistics", "random-processes"]),
+        ("Number theory and discrete math", ["number-theory", "graphs"]),
+        ("Geometry", ["geometry-tour", "differential-geometry"])]),
+    ("methods", "Methods and data", [
+        (None, ["data-analysis", "numerical-methods"])]),
+    ("physics", "Physics", [
+        (None, ["mechanics", "waves", "discovery", "general-relativity"])]),
+    ("engineering", "Engineering", [
+        (None, ["power-systems", "control", "structures"])]),
+    ("finance", "Finance", [
+        (None, ["finance"])]),
+    ("papers", "Research papers", [
+        (None, ["papers"])]),
+]
+
+# Per path: level, the paths to finish first, and what you can do at the end.
+PATHS = {
+    "foundations": ("School math", [], "Work out algebra, trigonometry, complex numbers and calculus exactly, and know when Galileo simplifies and when it evaluates."),
+    "tour": ("School math", [], "Find your way around Galileo in ten minutes."),
+    "multivariable": ("First year", ["foundations"], "Find maxima with gradients and Lagrange multipliers, integrate over regions, and use Green, Stokes and Gauss."),
+    "differential-equations": ("First year", ["foundations"], "Solve and draw first- and second-order equations, use Laplace transforms and read a phase plane."),
+    "chaos": ("First year", ["foundations"], "Draw bifurcation diagrams, the Lorenz attractor and the Mandelbrot set, and see why chaos limits prediction."),
+    "complex-analysis": ("Second year", ["multivariable"], "Evaluate real integrals with residues and map flows with conformal maps."),
+    "pde": ("Second year", ["differential-equations"], "Simulate heat and waves without blowing up, and solve for steady temperatures and membranes."),
+    "variations": ("Second year", ["multivariable", "differential-equations"], "Find the curves that minimize time or energy, and derive equations of motion from least action."),
+    "linear-algebra": ("First year", ["foundations"], "Solve linear systems, compute eigenvalues and the SVD, and fit data by least squares."),
+    "group-theory": ("Second year", ["linear-algebra"], "Compute with groups, finite fields and Galois groups, count with symmetry and build error-correcting codes."),
+    "statistics": ("First year", ["foundations"], "Summarize data, simulate chance, build confidence intervals, test hypotheses and fit regressions."),
+    "random-processes": ("Second year", ["statistics", "linear-algebra"], "Model Markov chains, random walks and noisy differential equations."),
+    "number-theory": ("First year", ["foundations"], "Factor large numbers, compute modulo n and see how RSA and Diffie-Hellman keep secrets."),
+    "graphs": ("First year", ["foundations"], "Find shortest routes, spanning trees, flows, colorings and PageRank in a network."),
+    "geometry-tour": ("Second year", ["multivariable"], "See metrics, curvature and geodesics in one short tour."),
+    "differential-geometry": ("Advanced", ["multivariable", "linear-algebra"], "Compute the curvature of curves and surfaces, geodesics and the Riemann tensor."),
+    "data-analysis": ("First year", ["statistics"], "Load real datasets, summarize and plot them, and fit and check models."),
+    "numerical-methods": ("Second year", ["linear-algebra", "differential-equations"], "Interpolate, integrate and solve equations numerically, and know how accurate the answer is."),
+    "mechanics": ("First year", ["foundations"], "Solve motion with forces, energy, rotation and orbits, then with Lagrangians and Hamiltonians."),
+    "waves": ("First year", ["differential-equations"], "Analyze oscillators, normal modes, sound spectra, interference and lenses."),
+    "discovery": ("First year", ["foundations"], "Recover Kepler's and Newton's laws from planet data, and find the term Mercury needs."),
+    "general-relativity": ("Advanced", ["differential-geometry", "mechanics"], "Compute black holes, orbits, light bending, GPS clocks, gravitational waves and the age of the universe."),
+    "power-systems": ("Second year", ["foundations", "linear-algebra"], "Compute AC power, run a power flow, analyze faults and stability, and price electricity by location."),
+    "control": ("Second year", ["differential-equations", "linear-algebra"], "Analyze signals with transforms, design filters and tune feedback controllers."),
+    "structures": ("Second year", ["mechanics", "linear-algebra"], "Compute forces, stresses and deflections in beams, trusses and frames."),
+    "finance": ("First year", ["foundations", "statistics"], "Value bonds, stocks and options, model risk and correlation, and build portfolios."),
+    "papers": ("Advanced", ["general-relativity"], "Follow a recent research paper step by step and compute each result yourself."),
+}
 
 
 def text(src):
@@ -130,38 +188,69 @@ def lesson(path, lesson_id):
 
 
 def lessons(dest):
-    groups = []
+    found = {}
     for gid, gtitle, blurb, names in GROUPS:
         if names:
             items = [lesson(EXAMPLES / f"{n}.ipynb", n) for n in names]
         else:
             items = [lesson(p, f"{gid}/{p.stem}") for p in sorted((EXAMPLES / gid).glob("*.ipynb"))]
-        groups.append({"id": gid, "title": gtitle, "blurb": blurb, "lessons": items})
-    pathlib.Path(dest).write_text(json.dumps({"groups": groups}, ensure_ascii=False, separators=(",", ":")))
-    landing(groups)
+        if not items:
+            continue
+        level, prereqs, outcome = PATHS.get(gid, (None, [], None))
+        found[gid] = {"id": gid, "title": gtitle, "blurb": blurb, "level": level, "outcome": outcome,
+                      "prereqs": prereqs, "lessons": items}
+    for g in found.values():
+        g["prereqs"] = [q for q in g["prereqs"] if q in found]
+    placed = {g for _, _, subs in SECTIONS for _, ids in subs for g in ids}
+    stray = [g for g in found if g not in placed]
+    if stray:
+        print("prepare.py: paths without a place in SECTIONS, listed under Mathematics:", ", ".join(stray), file=sys.stderr)
+    groups, fields = [], []
+    for fid, ftitle, subs in SECTIONS:
+        out = []
+        for k, (stitle, ids) in enumerate(subs):
+            ids = [g for g in ids if g in found] + (stray if fid == "math" and k == len(subs) - 1 else [])
+            if ids:
+                out.append({"title": stitle, "paths": ids})
+                for g in ids:
+                    found[g]["field"] = fid
+                    groups.append(found[g])
+        if out:
+            fields.append({"id": fid, "title": ftitle, "groups": out})
+    pathlib.Path(dest).write_text(json.dumps({"fields": fields, "groups": groups}, ensure_ascii=False, separators=(",", ":")))
+    landing(fields, groups)
 
 
-def landing(groups):
+def landing(fields, groups):
     """Writes the learning paths into the landing page: the data its star chart draws
-    (one constellation per path, one star per lesson) and a plain list with a link per lesson."""
+    (one band per field, one constellation per path, one star per lesson) and a plain list
+    with a link per lesson, grouped by field."""
     index = ROOT / "site" / "index.html"
     page = index.read_text()
     start, end = "<!-- paths:start -->", "<!-- paths:end -->"
     if start not in page:
         return
-    paths, cols = [], []
-    for g in groups:
-        if g["id"] == "tours" or not g["lessons"]:
-            continue
-        paths.append({"id": g["id"], "title": g["title"], "blurb": g["blurb"],
-                      "lessons": [[l["title"], l["id"]] for l in g["lessons"]]})
-        items = "".join(f'<a href="playground/#lesson/{l["id"]}">{html.escape(l["title"])}</a>' for l in g["lessons"])
-        cols.append(f'<div><b>{html.escape(g["title"])}</b>{items}</div>')
-    data = json.dumps(paths, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    byid = {g["id"]: g for g in groups}
+    out, cols = [], []
+    for f in fields:
+        paths = [byid[i] for sub in f["groups"] for i in sub["paths"]]
+        out.append({"id": f["id"], "title": f["title"], "paths": [
+            {"id": g["id"], "title": g["title"], "blurb": g["blurb"], "level": g["level"],
+             "outcome": g["outcome"], "prereqs": [[byid[q]["title"], q] for q in g["prereqs"]],
+             "lessons": [[l["title"], l["id"]] for l in g["lessons"]]} for g in paths]})
+        blocks = "".join(
+            f'<div><b>{html.escape(g["title"])}</b>'
+            + "".join(f'<a href="playground/#lesson/{l["id"]}">{html.escape(l["title"])}</a>' for l in g["lessons"])
+            + "</div>" for g in paths)
+        n = sum(len(g["lessons"]) for g in paths)
+        count = f'{len(paths)} paths, {n} lessons' if len(paths) > 1 else f'{n} lesson' + ("s" if n > 1 else "")
+        cols.append(f'<details{" open" if f["id"] == "start" else ""}><summary>{html.escape(f["title"])} '
+                    f'<small>{count}</small></summary><div class="cols">{blocks}</div></details>')
+    data = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     block = (start + "\n"
              f'    <script type="application/json" id="paths">{data}</script>\n'
              '    <details class="alllessons"><summary>All lessons as a list</summary>\n'
-             '      <div class="cols">' + "".join(cols) + "</div>\n"
+             '      ' + "".join(cols) + "\n"
              "    </details>\n    " + end)
     a, b = page.index(start), page.index(end) + len(end)
     index.write_text(page[:a] + block + page[b:])

@@ -192,6 +192,8 @@ a.place:hover { border-color: var(--brass); }
 .atlas .c:hover circle, .atlas .c.on circle { fill: var(--brass); }
 .atlas .c:hover text, .atlas .c.on text { fill: var(--ink); }
 .atlas .c .first { fill: var(--brass); }
+.atlas .field { fill: var(--brass); font: 600 11.5px var(--body); letter-spacing: .14em; }
+.atlas .fieldrule { stroke: var(--line); stroke-width: 1; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 76px); }
 .card h3 { font-size: 30px; line-height: 1.1; }
 .card .count { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--brass); margin-bottom: 10px; }
@@ -246,11 +248,19 @@ button.engine { font: 500 12px/1 var(--mono); cursor: pointer; }
 .teach pre .c { color: var(--dim); }
 .alllessons { margin-top: 22px; font-size: 15px; color: var(--dim); }
 .alllessons summary { cursor: pointer; color: var(--brass); font-weight: 600; }
-.alllessons .cols { columns: 3 240px; column-gap: 28px; margin-top: 16px; }
+.alllessons details { border-top: 1px solid var(--line); }
+.alllessons details summary { padding: 10px 0; font: 600 12px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.alllessons details summary small { font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 13px; color: var(--dim); margin-left: 8px; }
+.alllessons .cols { columns: 3 240px; column-gap: 28px; margin: 4px 0 14px; }
 .alllessons .cols div { break-inside: avoid; margin-bottom: 14px; }
 .alllessons b { color: var(--ink); display: block; }
 .alllessons a { color: var(--dim); text-decoration: none; display: block; }
 .alllessons a:hover { color: var(--brass); }
+#pathcard .outcome { color: var(--ink); font-weight: 500; }
+#pathcard .prereq { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dim); }
+#pathcard .prereq .box { display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; border: 1.5px solid var(--dim); border-radius: 4px; font-size: 12px; }
+#pathcard .prereq.ok { color: #2e9e5b; }
+#pathcard .prereq.ok .box { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
 @media (max-width: 920px) { .teach { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; } }
 .out img.plot { max-height: 250px; width: auto; }
 .share-wrap { position: relative; display: inline-flex; }
