@@ -357,7 +357,7 @@ document.querySelectorAll('svg[data-night]').forEach(svg => {
 /* ---------- the star chart of learning paths ---------- */
 function rng(seed) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const SHORT = { 'Partial differential equations': 'PDEs', 'Calculus of variations': 'Variations', 'Probability and statistics': 'Statistics', 'Reading research papers': 'Research papers', 'Discovering physical laws': 'Discovering laws', 'Differential equations': 'Diff. equations', 'Differential geometry': 'Diff. geometry', 'Oscillations and waves': 'Waves', 'Multivariable calculus': 'Multivariable', 'Graphs and networks': 'Graphs' };
-let current = 'foundations', atlasW = 0;
+let current = 'tour', atlasW = 0;
 function drawAtlas() {
   const host = $('#atlas'); const W = Math.max(280, host.clientWidth - 16);
   if (W === atlasW) return; atlasW = W;
@@ -396,7 +396,7 @@ function drawAtlas() {
     grp.setAttribute('aria-label', g.title + ', ' + n + (n === 1 ? ' lesson' : ' lessons'));
     let s = '<rect class="hit" x="' + (col * cw) + '" y="' + yTop + '" width="' + cw + '" height="' + ch + '"/>';
     for (let k = 1; k < n; k++) s += '<line x1="' + pts[k - 1][0].toFixed(1) + '" y1="' + pts[k - 1][1].toFixed(1) + '" x2="' + pts[k][0].toFixed(1) + '" y2="' + pts[k][1].toFixed(1) + '"/>';
-    pts.forEach((p, k) => { s += '<circle ' + (k === 0 && g.id === 'foundations' ? 'class="first" ' : '') + 'cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (k === 0 ? 3.4 : 1.6 + r() * 1.3).toFixed(2) + '"/>'; });
+    pts.forEach((p, k) => { s += '<circle ' + (k === 0 && g.id === 'tour' ? 'class="first" ' : '') + 'cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (k === 0 ? 3.4 : 1.6 + r() * 1.3).toFixed(2) + '"/>'; });
     const label = cw < 170 && SHORT[g.title] ? SHORT[g.title] : g.title;
     s += '<text x="' + (col * cw + cw / 2) + '" y="' + (yTop + ch * .9) + '" text-anchor="middle"' + (cw < 125 ? ' style="font-size:10.5px"' : '') + '>' + label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>';
     grp.innerHTML = s;

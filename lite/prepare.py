@@ -15,13 +15,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = pathlib.Path(os.environ.get("GALILEO_CONTENT", ROOT.parent / "galileo-content")) / "examples"
 
 GROUPS = [
-    ("tour", "Galileo tour", "The language in ten minutes: numbers, symbols, functions, plots and matrices.",
+    ("tour", "A quick tour of Galileo",
+     "How Galileo works: exact answers, digits with eval, simplify, exact and numeric math side by side, then a quick look at calculus, plots and matrices.",
      ["galileo-tour"]),
     ("geometry-tour", "Differential geometry tour",
      "A short tour of curves, surfaces, curvature and geodesics, with a glimpse of physics.",
      ["differential-geometry-tour"]),
     ("foundations", "Foundations",
-     "Ten lessons: how Galileo works out answers, then arithmetic to calculus, differential equations and conic sections. Start here.", None),
+     "Nine lessons: arithmetic, algebra, functions and graphs, polynomials, trigonometry, complex numbers, calculus, differential equations and conic sections.", None),
     ("linear-algebra", "Linear algebra",
      "Nine lessons: vectors and matrices, elimination and LU, vector spaces, determinants, least squares and QR, eigenvalues, symmetric matrices and Cholesky, the SVD, and the matrix exponential with the Jordan form.", None),
     ("differential-equations", "Differential equations",
@@ -75,7 +76,7 @@ GROUPS = [
 # with a warning, so give every new path a place (and an entry in PATHS below).
 SECTIONS = [
     ("start", "Start here", [
-        (None, ["foundations", "tour"])]),
+        (None, ["tour", "foundations"])]),
     ("math", "Mathematics", [
         ("Analysis", ["multivariable", "differential-equations", "chaos", "complex-analysis", "pde", "variations"]),
         ("Algebra", ["linear-algebra", "group-theory"]),
@@ -96,8 +97,8 @@ SECTIONS = [
 
 # Per path: level, the paths to finish first, and what you can do at the end.
 PATHS = {
-    "foundations": ("Foundations", [], "Work out algebra, trigonometry, complex numbers and calculus exactly, and know when Galileo simplifies and when it evaluates."),
-    "tour": ("Foundations", [], "Find your way around Galileo in ten minutes."),
+    "foundations": ("Foundations", ["tour"], "Work out algebra, trigonometry, complex numbers, calculus and differential equations, exactly or in digits."),
+    "tour": ("Foundations", [], "Know how Galileo works out answers: exact by default, digits with eval, and both side by side."),
     "multivariable": ("Foundations", ["foundations"], "Find maxima with gradients and Lagrange multipliers, integrate over regions, and use Green, Stokes and Gauss."),
     "differential-equations": ("Foundations", ["foundations"], "Solve and draw first- and second-order equations, use Laplace transforms and read a phase plane."),
     "chaos": ("Foundations", ["foundations"], "Draw bifurcation diagrams, the Lorenz attractor and the Mandelbrot set, and see why chaos limits prediction."),
