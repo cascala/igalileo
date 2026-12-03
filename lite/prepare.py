@@ -58,6 +58,8 @@ GROUPS = [
      "Ten lessons: transfer functions, poles and zeros, Bode plots, feedback and the root locus, Nyquist and stability margins, PID tuning and windup, state space with observers and the optimal regulator, sampling and the z-transform, digital filters, and the FFT.", None),
     ("structures", "Structural engineering",
      "Nine lessons: loads and equilibrium, trusses by joints and by the stiffness method, shear and moment diagrams, beam deflection, steel sections and stresses, column buckling, vibration modes of buildings and footbridges, and earthquake response with response spectra.", None),
+    ("data-analysis", "Real data analysis",
+     "Eight lessons on real, openly licensed data: opening and cleaning messy files, group statistics with confidence intervals and tests, regression and Simpson's paradox, the Mauna Loa CO2 record, global temperature against CO2, World Bank population and income, and an 86,000-row airports file.", None),
     ("papers", "Reading research papers",
      "Recent papers built from the ground up: quantum gravity from the null cone (arXiv:2611.34924), from black hole entropy to causal diamonds, focusing and the clock states.", None),
     ("discovery", "Discovering physical laws",
@@ -110,7 +112,7 @@ PATHS = {
     "graphs": ("Foundations", ["foundations"], "Find shortest routes, spanning trees, flows, colorings and PageRank in a network."),
     "geometry-tour": ("Intermediate", ["multivariable"], "See metrics, curvature and geodesics in one short tour."),
     "differential-geometry": ("Advanced", ["multivariable", "linear-algebra"], "Compute the curvature of curves and surfaces, geodesics and the Riemann tensor."),
-    "data-analysis": ("Foundations", ["statistics"], "Load real datasets, summarize and plot them, and fit and check models."),
+    "data-analysis": ("Foundations", ["statistics"], "Load and clean real data files, compare groups, fit and check models, and work fast with tables of tens of thousands of rows."),
     "numerical-methods": ("Intermediate", ["linear-algebra", "differential-equations"], "Interpolate, integrate and solve equations numerically, and know how accurate the answer is."),
     "mechanics": ("Foundations", ["foundations"], "Solve motion with forces, energy, rotation and orbits, then with Lagrangians and Hamiltonians."),
     "waves": ("Foundations", ["differential-equations"], "Analyze oscillators, normal modes, sound spectra, interference and lenses."),
@@ -188,7 +190,15 @@ def lesson(path, lesson_id):
     title = title or lesson_id
     # "Differential geometry 1: Curves" -> "Curves"
     title = re.sub(r"^[A-Z][A-Za-z ]{2,40} \d+:\s*", "", title)
-    return {"id": lesson_id, "title": title, "cells": cells}
+    out = {"id": lesson_id, "title": title, "cells": cells}
+    # data files beside the notebook that its code names, e.g. read("penguins.csv"):
+    # the playground fetches them from the JupyterLite contents (lab/files/...) before the lesson runs
+    code = "\n".join(c["s"] for c in cells if c["t"] == "code")
+    files = sorted(f.name for f in path.parent.iterdir() if f.is_file() and f.suffix not in (".ipynb", ".md")
+                   and not f.name.startswith(".") and f'"{f.name}"' in code)
+    if files:
+        out["files"] = files
+    return out
 
 
 def lessons(dest):

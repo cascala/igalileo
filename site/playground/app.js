@@ -814,6 +814,25 @@
     return m ? '#lesson/' + m[1] : null;
   }
 
+  // a lesson's data files (read("penguins.csv")) come from the notebook's folder in the lab's contents
+  const fetched = new Map();
+  async function lessonFiles(lesson) {
+    const dir = lesson.id.includes('/') ? lesson.id.slice(0, lesson.id.lastIndexOf('/') + 1) : '';
+    for (const name of lesson.files || []) {
+      const url = '../lab/files/' + dir + name;
+      try {
+        if (!fetched.has(url)) {
+          const r = await fetch(url);
+          if (!r.ok) throw new Error(r.status);
+          fetched.set(url, new Uint8Array(await r.arrayBuffer()));
+        }
+        await request('put', '', 0, { path: '/' + name, data: fetched.get(url) });
+      } catch (err) {
+        toast(`Could not load ${name}, which this lesson reads.`);
+      }
+    }
+  }
+
   async function openLesson(id) {
     await lessonsReady;
     const found = findLesson(id);
@@ -823,6 +842,7 @@
     $('lesson-group').textContent = '← ' + group.title;
     $('open-lab').href = '../lab/lab/index.html?path=' + encodeURIComponent(lesson.id + '.ipynb');
     await request('reset');
+    await lessonFiles(lesson);
     const body = $('lesson-body');
     body.replaceChildren();
     const hint = el('p', 'hint', 'Cells build on each other, like a notebook: a cell can use variables defined above it. You don\u2019t have to run them in order by hand. Running a cell first runs every earlier cell that hasn\u2019t run yet, and “Run all” runs the whole lesson.');
