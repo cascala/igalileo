@@ -63,6 +63,8 @@ GROUPS = [
      "Eight lessons on real, openly licensed data: opening and cleaning messy files, group statistics with confidence intervals and tests, regression and Simpson's paradox, the Mauna Loa CO2 record, global temperature against CO2, World Bank population and income, and an 86,000-row airports file.", None),
     ("numerical-methods", "Numerical methods",
      "Seven lessons: floating-point numbers and rounding error, bisection and Newton's method, linear systems and the condition number, interpolation and splines, least-squares fitting, numerical derivatives and integrals, and differential equations step by step, stiff ones included.", None),
+    ("optimization", "Optimization",
+     "Eight lessons on the best decision within limits, solved exactly: a workshop's production plan, shadow prices and duality, the cheapest diet, shipping from warehouses to stores, shortest paths and maximum flows, staff rosters and project schedules, whole-number decisions by branch and bound, and curved objectives from fitting to placing a depot.", None),
     ("papers", "Reading research papers",
      "Recent papers built from the ground up: quantum gravity from the null cone (arXiv:2611.34924), from black hole entropy to causal diamonds, focusing and the clock states.", None),
     ("discovery", "Discovering physical laws",
@@ -86,7 +88,7 @@ SECTIONS = [
         ("Number theory and discrete math", ["number-theory", "graphs"]),
         ("Geometry", ["geometry-tour", "differential-geometry"])]),
     ("methods", "Methods and data", [
-        (None, ["data-analysis", "numerical-methods"])]),
+        (None, ["data-analysis", "numerical-methods", "optimization"])]),
     ("physics", "Physics", [
         (None, ["mechanics", "waves", "discovery", "general-relativity"])]),
     ("engineering", "Engineering", [
@@ -117,6 +119,7 @@ PATHS = {
     "differential-geometry": ("Advanced", ["multivariable", "linear-algebra"], "Compute the curvature of curves and surfaces, geodesics and the Riemann tensor."),
     "data-analysis": ("Foundations", ["statistics"], "Load and clean real data files, compare groups, fit and check models, and work fast with tables of tens of thousands of rows."),
     "numerical-methods": ("Intermediate", ["linear-algebra", "differential-equations"], "Solve, fit, integrate and simulate with floats, and check every answer against exact arithmetic."),
+    "optimization": ("Intermediate", ["linear-algebra"], "Plan production, diets, shipping, rosters and projects as linear and integer programs, and read the prices hidden in every answer."),
     "mechanics": ("Foundations", ["foundations"], "Solve motion with forces, energy, rotation and orbits, then with Lagrangians and Hamiltonians."),
     "waves": ("Foundations", ["differential-equations"], "Analyze oscillators, normal modes, sound spectra, interference and lenses."),
     "discovery": ("Foundations", ["foundations"], "Recover Kepler's and Newton's laws from planet data, and find the term Mercury needs."),
