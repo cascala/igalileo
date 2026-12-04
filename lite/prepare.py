@@ -53,6 +53,14 @@ GROUPS = [
      "Seven lessons: Newton's laws with units and air drag, energy and rockets, rotation and the spinning top, orbits and the three-body problem, Lagrangian and Hamiltonian mechanics with the double pendulum, and rotating frames with Foucault's pendulum.", None),
     ("waves", "Oscillations and waves",
      "Seven lessons: the harmonic oscillator and resonance, coupled oscillators and normal modes, strings and Fourier series, sound and the Fourier transform, dispersion and wave packets, interference and diffraction of light, and geometric optics with the rainbow.", None),
+    ("thermodynamics", "Heat and thermodynamics",
+     "Seven lessons: heat, work and the first law, engines and the second law, entropy, counting states, the Boltzmann distribution, phase transitions with a simulated magnet, and quantum statistics from starlight to white dwarfs.", None),
+    ("electromagnetism", "Electricity and magnetism",
+     "Seven lessons: electric fields and Coulomb's law, Gauss's law and potentials, currents and circuits, magnetic fields and motors, induction and transformers, Maxwell's equations and the speed of light, and radiation with the blue sky.", None),
+    ("quantum", "Quantum mechanics",
+     "Seven lessons: photons and Bohr's atom, wavefunctions and the particle in a box, tunneling and alpha decay, the harmonic oscillator, angular momentum and spin with MRI, the hydrogen atom and the periodic table, and qubits with Bell's inequality.", None),
+    ("special-relativity", "Special relativity",
+     "Seven lessons: slow clocks and short rulers, Lorentz transformations and spacetime diagrams, E = mc² against measured electron speeds, collisions and the Higgs bump, electric and magnetic fields as one field, rockets at 1 g and the twin paradox, and the road to general relativity.", None),
     ("power-systems", "Electric power systems",
      "Ten lessons: phasors and reactive power, three-phase systems, transformers and per unit, transmission lines, street cables with rooftop solar, power flow, faults, rotor-angle stability, frequency control with low inertia, and economic dispatch with nodal prices.", None),
     ("control-and-signals", "Control and signal processing",
@@ -92,7 +100,7 @@ SECTIONS = [
     ("methods", "Methods and data", [
         (None, ["data-analysis", "numerical-methods", "optimization"])]),
     ("physics", "Physics", [
-        (None, ["mechanics", "waves", "discovery", "general-relativity"])]),
+        (None, ["mechanics", "waves", "thermodynamics", "electromagnetism", "special-relativity", "quantum", "discovery", "general-relativity"])]),
     ("chemistry", "Chemistry", [
         (None, ["kinetics"])]),
     ("engineering", "Engineering", [
@@ -126,6 +134,10 @@ PATHS = {
     "optimization": ("Intermediate", ["linear-algebra"], "Plan production, diets, shipping, rosters and projects as linear and integer programs, and read the prices hidden in every answer."),
     "mechanics": ("Foundations", ["foundations"], "Solve motion with forces, energy, rotation and orbits, then with Lagrangians and Hamiltonians."),
     "waves": ("Foundations", ["differential-equations"], "Analyze oscillators, normal modes, sound spectra, interference and lenses."),
+    "thermodynamics": ("Foundations", ["mechanics"], "Compute engine efficiencies, entropy changes, Boltzmann populations, phase diagrams and the spectrum of starlight."),
+    "electromagnetism": ("Intermediate", ["mechanics", "multivariable"], "Compute and draw electric and magnetic fields, solve circuits, and derive light from Maxwell's equations."),
+    "special-relativity": ("Intermediate", ["mechanics"], "Compute time dilation, Lorentz transformations, particle energies, collision thresholds and journeys at 1 g."),
+    "quantum": ("Intermediate", ["linear-algebra", "differential-equations"], "Find energy levels and wavefunctions as matrix eigenvectors, watch tunneling, and compute spins, atoms and entangled qubits."),
     "discovery": ("Foundations", ["foundations"], "Recover Kepler's and Newton's laws from planet data, and find the term Mercury needs."),
     "general-relativity": ("Advanced", ["differential-geometry", "mechanics"], "Compute black holes, orbits, light bending, GPS clocks, gravitational waves and the age of the universe."),
     "kinetics": ("Intermediate", ["differential-equations"], "Compute concentrations over time, fit rate laws to data, and work out equilibria, pH and titration curves."),
