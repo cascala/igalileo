@@ -884,6 +884,7 @@
         requestAnimationFrame(() => autosize(ta));
       }
     }
+    showSaved(lesson, current);
     // the hint goes right after the lesson's title and introduction
     const firstCell = body.querySelector('.cell');
     body.insertBefore(hint, firstCell ? firstCell.previousElementSibling || firstCell : null);
@@ -895,6 +896,26 @@
     if (next) { const a = el('a', 'button primary', next.title + ' →'); a.href = '#lesson/' + next.id; pager.appendChild(a); }
     showDone();
     window.scrollTo(0, 0);
+  }
+
+  // The results saved with the lesson are shown until a cell runs, so the lesson reads
+  // (plots included) before anything has been computed. Running a cell replaces them.
+  function showSaved(lesson, state) {
+    fetch('saved/' + lesson.id.split('/').map(encodeURIComponent).join('/') + '.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(saved => {
+        if (!saved || current !== state) return;
+        state.cells.forEach((c, i) => {
+          const res = saved[i];
+          if (!res || c.ran || c.out.childNodes.length || (!res.outputs.length && !res.error)) return;
+          const box = el('div', 'saved');
+          renderOutputs(res, box);
+          c.out.appendChild(box);
+          c.label.textContent = 'saved result';
+          c.label.title = 'Computed when the lesson was published. Run the cell to compute it again here.';
+        });
+      })
+      .catch(() => { /* no saved results: the cells stay empty until they run */ });
   }
 
   // a lesson is done when every cell ran without an error, or when the learner says so
@@ -920,6 +941,7 @@
         if (i < n && c.ran) continue;
         c.out.replaceChildren();
         c.label.textContent = 'running…';
+        c.label.title = '';
         const res = await execute(c.textarea.value);
         if (current !== lesson) return;
         renderOutputs(res, c.out);

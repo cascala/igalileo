@@ -173,9 +173,39 @@ def check_controls():
         sys.exit("control characters in notebooks:\n  " + "\n  ".join(bad))
 
 
+SAVED = ROOT / "site" / "playground" / "saved"
+
+
+def saved_outputs(cell):
+    """A code cell's results as stored in the notebook, in the playground's output format.
+    A plot keeps only its SVG picture (the interactive version appears when the cell runs)."""
+    outs, err = [], None
+    for o in cell.get("outputs", []):
+        kind = o.get("output_type")
+        if kind == "stream":
+            outs.append({"text": text(o.get("text", ""))})
+        elif kind == "error":
+            err = {"ename": o.get("ename", ""), "evalue": o.get("evalue", "")}
+        elif kind in ("display_data", "execute_result"):
+            data = {k: text(v) for k, v in o.get("data", {}).items() if not k.endswith("json")}
+            if "image/svg+xml" not in data and "application/vnd.plotly.v1+json" in o.get("data", {}):
+                v = o["data"]["application/vnd.plotly.v1+json"]
+                data["application/vnd.plotly.v1+json"] = v if isinstance(v, str) else json.dumps(v)
+            if "image/svg+xml" in data:
+                data = {k: v for k, v in data.items() if k in ("image/svg+xml", "text/plain")}
+            out = {"data": data}
+            if (o.get("metadata") or {}).get("galileo", {}).get("notes"):
+                out["notes"] = True
+            outs.append(out)
+    res = {"outputs": outs}
+    if err:
+        res["error"] = err
+    return res
+
+
 def lesson(path, lesson_id):
     nb = json.loads(path.read_text())
-    cells, title = [], None
+    cells, title, saved = [], None, []
     for c in nb["cells"]:
         s = text(c["source"]).strip("\n")
         if not s:
@@ -188,6 +218,10 @@ def lesson(path, lesson_id):
             cells.append({"t": "md", "s": s})
         elif c["cell_type"] == "code":
             cells.append({"t": "code", "s": s})
+            saved.append(saved_outputs(c))
+    out_file = SAVED / f"{lesson_id}.json"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(json.dumps(saved, ensure_ascii=False, separators=(",", ":")))
     title = title or lesson_id
     # "Differential geometry 1: Curves" -> "Curves"
     title = re.sub(r"^[A-Z][A-Za-z ]{2,40} \d+:\s*", "", title)
@@ -203,6 +237,8 @@ def lesson(path, lesson_id):
 
 
 def lessons(dest):
+    if SAVED.exists():
+        shutil.rmtree(SAVED)
     found = {}
     for gid, gtitle, blurb, names in GROUPS:
         if names:

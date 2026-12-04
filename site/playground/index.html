@@ -21,8 +21,10 @@
     <a href="#" data-nav="repl">Playground</a>
     <a href="#lessons" data-nav="lessons">Lessons</a>
     <a href="../lab/lab/index.html" class="hide-sm">Notebooks</a>
+    <a href="../reference/" class="hide-sm">Reference</a>
     <a href="https://github.com/cascala/galileo" class="hide-sm">GitHub</a>
   </nav>
+  <button type="button" class="find" data-search title="Search lessons and commands (press /)" aria-label="Search lessons and commands"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   <button type="button" id="files-toggle" class="files-toggle" aria-controls="files" aria-expanded="false" title="Your files: add data, download results">Files <span id="files-count" class="count"></span></button>
   <span id="status" class="status" title="Engine status">loading engine…</span>
 </header>
@@ -99,6 +101,7 @@
 <script src="vendor/marked.min.js"></script>
 <script src="../share.js"></script>
 <script src="../progress.js"></script>
+<script src="../search.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

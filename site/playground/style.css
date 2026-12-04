@@ -271,3 +271,9 @@ button.link:hover { background: var(--code-bg); text-decoration: underline; }
 .share-menu button { display: block; width: 100%; text-align: left; font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-radius: 8px; padding: 9px 10px; cursor: pointer; }
 .share-menu button:hover, .share-menu button:focus-visible { background: var(--code-bg); }
 .share-menu small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+/* results saved with a lesson, shown until the cell runs */
+.cell .out .saved { opacity: .92; }
+.cell .out .saved .plot svg { max-width: 100%; height: auto; }
+header.bar .find { display: inline-flex; align-items: center; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer; }
+header.bar .find:hover { color: var(--ink); border-color: var(--accent); }

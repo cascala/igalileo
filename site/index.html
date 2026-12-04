@@ -28,14 +28,27 @@
     <nav class="links" aria-label="Main">
       <a href="playground/">Playground</a>
       <a href="#lessons">Lessons</a>
-      <a class="opt" href="reference/">Reference</a>
-      <a class="opt" href="https://github.com/cascala/galileo">GitHub</a>
+      <a href="reference/">Reference</a>
+      <a href="https://github.com/cascala/galileo">GitHub</a>
+      <button type="button" class="find" data-search title="Search lessons and commands (press /)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
     </nav>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button type="button" class="engine" id="engine" data-state="loading" aria-live="polite" title="The Galileo engine, running in this browser">
       <span class="jov" aria-hidden="true"><span class="planet"></span><span class="moon"></span><span class="moon"></span><span class="moon"></span><span class="moon"></span></span>
       <span id="engine-txt">Starting<span class="txt-long"> engine</span></span>
     </button>
   </div>
+  <nav class="menu" id="menu" aria-label="Menu" hidden>
+    <button type="button" class="find" data-search><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Search lessons and commands</button>
+    <a href="playground/">Playground</a>
+    <a href="#lessons">Lessons</a>
+    <a href="lessons/">All lessons as a list</a>
+    <a href="reference/">Language reference</a>
+    <a href="reference/commands.html">All commands</a>
+    <a href="lab/lab/index.html">Notebooks</a>
+    <a href="embed/">Galileo in your own page</a>
+    <a href="https://github.com/cascala/galileo">GitHub</a>
+  </nav>
 </header>
 
 <main>
@@ -200,7 +213,7 @@ plot(f, x, -2.5, 2.5)
     <div class="night"><svg viewBox="0 0 120 14" data-night="4" aria-hidden="true"></svg>LESSONS</div>
     <div class="sec-head">
       <h2><span id="n-paths">19</span> paths, <span id="n-lessons">117</span> lessons, <em>one sky.</em></h2>
-      <p class="lead">Each constellation is a path and each star a lesson you read, change and run, grouped by field from mathematics to physics, engineering and finance. Start top left with the quick tour, then Foundations; neither needs any background. Tap any constellation to see where it goes.</p>
+      <p class="lead">Each constellation is a path and each star a lesson you read, change and run, grouped by field from mathematics to physics, engineering and finance. Start top left with the quick tour, then Foundations; neither needs any background. Tap any constellation to see where it goes. A star lights up when you finish its lesson.</p>
     </div>
     <div class="chart">
       <div class="atlas" id="atlas" role="group" aria-label="Learning paths"></div>
@@ -246,6 +259,7 @@ plot(f, x, -2.5, 2.5)
 <script src="playground/vendor/katex/katex.min.js"></script>
 <script src="share.js"></script>
 <script src="progress.js"></script>
+<script src="search.js"></script>
 <script src="landing/baked.js"></script>
 <script src="landing/landing.js"></script>
 </body>

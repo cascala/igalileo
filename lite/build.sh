@@ -66,6 +66,8 @@ node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/puzzles.json" --site "$OUT/d
 node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/papers.json" --site "$OUT/papers"
 echo "== language reference, from the engine's docs/"
 node "$ROOT/lite/reference.mjs" "$ENGINE" "$OUT"
+echo "== lesson pages with their saved results, the search index and the sitemap"
+node "$ROOT/lite/pages.mjs" "$ENGINE" "$OUT"
 echo "== visitor counts (GoatCounter: no cookies, no personal data) on every page but the embed kit"
 python3 - "$OUT" <<'PY'
 import pathlib, sys

@@ -5,9 +5,11 @@
 (function () {
   const KEY = 'galileo.progress.v1';
   let state = {};
-  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  const load = () => { try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; } };
+  load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window */ } };
   const P = {
+    reload: load,
     done: id => !!state[id],
     set(id, on) { if (on) state[id] = Date.now(); else delete state[id]; save(); },
     count: path => path.lessons.filter(l => P.done(Array.isArray(l) ? l[1] : l.id)).length,

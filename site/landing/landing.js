@@ -393,16 +393,26 @@ function drawAtlas() {
     const grp = document.createElementNS(ns, 'g');
     grp.setAttribute('class', 'c' + (g.id === current ? ' on' : ''));
     grp.setAttribute('tabindex', '0'); grp.setAttribute('role', 'button');
-    grp.setAttribute('aria-label', g.title + ', ' + n + (n === 1 ? ' lesson' : ' lessons'));
+
     let s = '<rect class="hit" x="' + (col * cw) + '" y="' + yTop + '" width="' + cw + '" height="' + ch + '"/>';
     for (let k = 1; k < n; k++) s += '<line x1="' + pts[k - 1][0].toFixed(1) + '" y1="' + pts[k - 1][1].toFixed(1) + '" x2="' + pts[k][0].toFixed(1) + '" y2="' + pts[k][1].toFixed(1) + '"/>';
-    pts.forEach((p, k) => { s += '<circle ' + (k === 0 && g.id === 'tour' ? 'class="first" ' : '') + 'cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (k === 0 ? 3.4 : 1.6 + r() * 1.3).toFixed(2) + '"/>'; });
+    // a finished lesson's star is lit (progress kept in this browser, see progress.js)
+    const P = window.GalileoProgress, lit = k => !!(P && P.done(g.lessons[k][1]));
+    for (let k = 1; k < n; k++) if (lit(k - 1) && lit(k)) s += '<line class="lit" x1="' + pts[k - 1][0].toFixed(1) + '" y1="' + pts[k - 1][1].toFixed(1) + '" x2="' + pts[k][0].toFixed(1) + '" y2="' + pts[k][1].toFixed(1) + '"/>';
+    pts.forEach((p, k) => {
+      const rad = k === 0 ? 3.4 : 1.6 + r() * 1.3, xy = 'cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '"';
+      if (lit(k)) s += '<circle class="halo" ' + xy + ' r="' + (rad + 4.5).toFixed(2) + '"/>';
+      const cls = [k === 0 && g.id === 'tour' ? 'first' : '', lit(k) ? 'lit' : ''].filter(Boolean).join(' ');
+      s += '<circle ' + (cls ? 'class="' + cls + '" ' : '') + xy + ' r="' + (lit(k) ? rad + .8 : rad).toFixed(2) + '"><title>' + esc(g.lessons[k][0]) + (lit(k) ? ' (done)' : '') + '</title></circle>';
+    });
+    const nd = g.lessons.filter((_, k) => lit(k)).length;
     const label = cw < 170 && SHORT[g.title] ? SHORT[g.title] : g.title;
     const fs = cw < 125 ? 10.5 : 12, lines = fitLabel(label, cw - 10, fs), cx = col * cw + cw / 2;
     const ly = yTop + ch * .9 - (lines.length - 1) * (fs + 2);
     s += '<text x="' + cx + '" y="' + ly.toFixed(1) + '" text-anchor="middle"' + (fs !== 12 ? ' style="font-size:' + fs + 'px"' : '') + '>' +
       lines.map((t, i) => '<tspan x="' + cx + '"' + (i ? ' dy="' + (fs + 2) + '"' : '') + '>' + esc(t) + '</tspan>').join('') + '</text>';
     grp.innerHTML = s;
+    grp.setAttribute('aria-label', g.title + ', ' + n + (n === 1 ? ' lesson' : ' lessons') + (nd ? ', ' + nd + ' done' : ''));
     grp.dataset.id = g.id;
     grp.addEventListener('click', () => choose(g, true));
     grp.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choose(g, true); } });
@@ -465,6 +475,10 @@ if (PATHS.length) {
   $('#n-lessons').textContent = PATHS.reduce((n, g) => n + g.lessons.length, 0);
   drawAtlas(); showPath(PATHS.find(g => g.id === current) || PATHS[0]);
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawAtlas, 150); });
+  // lessons finished in another tab, or before coming back to this page, light up their stars
+  const redraw = () => { atlasW = 0; drawAtlas(); const g = PATHS.find(q => q.id === current); if (g) highlight(g); };
+  addEventListener('storage', e => { if (e.key === 'galileo.progress.v1') { if (window.GalileoProgress) window.GalileoProgress.reload(); redraw(); } });
+  addEventListener('pageshow', e => { if (e.persisted) { if (window.GalileoProgress) window.GalileoProgress.reload(); redraw(); } });
 } else { $('.chart').hidden = true; }
 
 /* ---------- the sky behind the headline ---------- */
@@ -546,4 +560,14 @@ else if (phone && 'IntersectionObserver' in window) {
   const seen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen.disconnect(); start(); } }, { rootMargin: '0px 0px 200px 0px' });
   seen.observe(log);
 } else start();
+})();
+
+/* ---------- the menu on narrow screens ---------- */
+(function () {
+  const btn = document.getElementById('menu-btn'), menu = document.getElementById('menu');
+  if (!btn || !menu) return;
+  const set = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', () => set(menu.hidden));
+  menu.addEventListener('click', e => { if (e.target.closest('a, [data-search]')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
 })();

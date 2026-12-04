@@ -68,8 +68,17 @@ nav.links a:hover { color: var(--ink); }
 .jov .moon:nth-child(4) { --r: 13px; animation-duration: 3.4s; animation-delay: -1.9s; }
 .jov .moon:nth-child(5) { --r: 16px; animation-duration: 5.2s; animation-delay: -2.3s; }
 @keyframes orbit { from { transform: translateX(calc(-1 * var(--r))); } to { transform: translateX(var(--r)); } }
-@media (max-width: 720px) { nav.links .opt { display: none; } .engine .txt-long { display: none; } }
-@media (max-width: 420px) { nav.links { display: none; } .engine { margin-left: auto; } }
+nav.links { align-items: center; }
+.find { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 10px; cursor: pointer; }
+.find:hover { color: var(--ink); border-color: var(--dim); }
+.menu-btn { display: none; align-items: center; justify-content: center; width: 38px; height: 34px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; flex: none; }
+nav.menu { display: flex; flex-direction: column; padding: 6px 16px 14px; border-top: 1px solid var(--line); background: var(--bg); }
+nav.menu[hidden] { display: none; }
+nav.menu a { color: var(--ink); text-decoration: none; padding: 11px 4px; font-size: 17px; border-bottom: 1px solid var(--line); }
+nav.menu a:last-child { border-bottom: 0; }
+nav.menu .find { align-self: stretch; justify-content: flex-start; font-size: 16px; padding: 10px 14px; margin: 6px 0 4px; border-radius: 12px; }
+@media (max-width: 860px) { nav.links { display: none; } .menu-btn { display: inline-flex; } .engine { margin-left: auto; } .engine .txt-long { display: none; } }
+@media (min-width: 861px) { nav.menu { display: none !important; } }
 
 /* hero */
 .hero { position: relative; overflow: hidden; }
@@ -191,6 +200,10 @@ a.place:hover { border-color: var(--brass); }
 .atlas .c .hit { fill: transparent; }
 .atlas .c:hover line, .atlas .c.on line { stroke: var(--brass); opacity: 1; stroke-width: 1.5; }
 .atlas .c:hover circle, .atlas .c.on circle { fill: var(--brass); }
+.atlas .c circle.lit { fill: var(--brass); }
+.atlas .c circle.halo { fill: var(--brass); opacity: .22; }
+.atlas .c line.lit { stroke: var(--brass); opacity: .9; stroke-width: 1.6; }
+.chart .lit-note { color: var(--dim); font-size: 14px; margin: 8px 4px 0; }
 .atlas .c:hover text, .atlas .c.on text { fill: var(--ink); }
 .atlas .c .first { fill: var(--brass); }
 .atlas .field { fill: var(--brass); font: 600 11.5px var(--body); letter-spacing: .14em; }
