@@ -57,6 +57,8 @@ GROUPS = [
      "Ten lessons: phasors and reactive power, three-phase systems, transformers and per unit, transmission lines, street cables with rooftop solar, power flow, faults, rotor-angle stability, frequency control with low inertia, and economic dispatch with nodal prices.", None),
     ("control-and-signals", "Control and signal processing",
      "Ten lessons: transfer functions, poles and zeros, Bode plots, feedback and the root locus, Nyquist and stability margins, PID tuning and windup, state space with observers and the optimal regulator, sampling and the z-transform, digital filters, and the FFT.", None),
+    ("kinetics", "Reaction rates and equilibrium",
+     "Nine lessons: moles and balanced equations, rate laws, rate laws from measured data, temperature and the Arrhenius equation, reaction mechanisms, enzymes, chemical equilibrium, acids, bases and buffers, and stiff and oscillating reactions.", None),
     ("structures", "Structural engineering",
      "Nine lessons: loads and equilibrium, trusses by joints and by the stiffness method, shear and moment diagrams, beam deflection, steel sections and stresses, column buckling, vibration modes of buildings and footbridges, and earthquake response with response spectra.", None),
     ("data-analysis", "Real data analysis",
@@ -91,6 +93,8 @@ SECTIONS = [
         (None, ["data-analysis", "numerical-methods", "optimization"])]),
     ("physics", "Physics", [
         (None, ["mechanics", "waves", "discovery", "general-relativity"])]),
+    ("chemistry", "Chemistry", [
+        (None, ["kinetics"])]),
     ("engineering", "Engineering", [
         (None, ["power-systems", "control-and-signals", "structures"])]),
     ("finance", "Finance", [
@@ -124,6 +128,7 @@ PATHS = {
     "waves": ("Foundations", ["differential-equations"], "Analyze oscillators, normal modes, sound spectra, interference and lenses."),
     "discovery": ("Foundations", ["foundations"], "Recover Kepler's and Newton's laws from planet data, and find the term Mercury needs."),
     "general-relativity": ("Advanced", ["differential-geometry", "mechanics"], "Compute black holes, orbits, light bending, GPS clocks, gravitational waves and the age of the universe."),
+    "kinetics": ("Intermediate", ["differential-equations"], "Compute concentrations over time, fit rate laws to data, and work out equilibria, pH and titration curves."),
     "power-systems": ("Intermediate", ["foundations", "linear-algebra"], "Compute AC power, run a power flow, analyze faults and stability, and price electricity by location."),
     "control-and-signals": ("Intermediate", ["differential-equations", "linear-algebra"], "Design and tune feedback controllers with poles, Bode and Nyquist plots and state space, and filter and analyze sampled signals."),
     "structures": ("Intermediate", ["mechanics", "linear-algebra"], "Compute forces, deflections, stresses, buckling loads, vibration modes and earthquake forces in trusses, beams, columns and buildings."),

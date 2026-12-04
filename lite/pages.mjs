@@ -260,7 +260,7 @@ mkdirSync(join(site, "lessons"), { recursive: true });
 writeFileSync(join(site, "lessons", "lessons.css"), css);
 writeFileSync(join(site, "lessons", "index.html"), frame({
   title: "Lessons · Galileo",
-  description: "Interactive lessons in mathematics, physics, engineering and finance, run in your browser with Galileo.",
+  description: "Interactive lessons in mathematics, physics, chemistry, engineering and finance, run in your browser with Galileo.",
   canonical: "lessons/",
   root: "../",
   body: index,
