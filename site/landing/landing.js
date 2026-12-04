@@ -398,16 +398,46 @@ function drawAtlas() {
     for (let k = 1; k < n; k++) s += '<line x1="' + pts[k - 1][0].toFixed(1) + '" y1="' + pts[k - 1][1].toFixed(1) + '" x2="' + pts[k][0].toFixed(1) + '" y2="' + pts[k][1].toFixed(1) + '"/>';
     pts.forEach((p, k) => { s += '<circle ' + (k === 0 && g.id === 'tour' ? 'class="first" ' : '') + 'cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (k === 0 ? 3.4 : 1.6 + r() * 1.3).toFixed(2) + '"/>'; });
     const label = cw < 170 && SHORT[g.title] ? SHORT[g.title] : g.title;
-    s += '<text x="' + (col * cw + cw / 2) + '" y="' + (yTop + ch * .9) + '" text-anchor="middle"' + (cw < 125 ? ' style="font-size:10.5px"' : '') + '>' + label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>';
+    const fs = cw < 125 ? 10.5 : 12, lines = fitLabel(label, cw - 10, fs), cx = col * cw + cw / 2;
+    const ly = yTop + ch * .9 - (lines.length - 1) * (fs + 2);
+    s += '<text x="' + cx + '" y="' + ly.toFixed(1) + '" text-anchor="middle"' + (fs !== 12 ? ' style="font-size:' + fs + 'px"' : '') + '>' +
+      lines.map((t, i) => '<tspan x="' + cx + '"' + (i ? ' dy="' + (fs + 2) + '"' : '') + '>' + esc(t) + '</tspan>').join('') + '</text>';
     grp.innerHTML = s;
-    const pick = () => { current = g.id; host.querySelectorAll('.c').forEach(c => c.classList.remove('on')); grp.classList.add('on'); showPath(g); };
-    grp.addEventListener('click', pick);
-    grp.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
-    grp.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) pick(); });
+    grp.dataset.id = g.id;
+    grp.addEventListener('click', () => choose(g, true));
+    grp.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choose(g, true); } });
+    // hovering previews a path; the chosen one comes back when the pointer leaves the chart,
+    // so the pointer can cross other constellations on its way to the card
+    grp.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) highlight(g); });
     svg.append(grp);
   });
   host.textContent = ''; host.append(svg);
 }
+let measure;
+function fitLabel(t, max, fs) {
+  // one line if it fits the cell, else two lines split at the space nearest the middle
+  measure = measure || document.createElement('canvas').getContext('2d');
+  measure.font = '500 ' + fs + 'px ' + getComputedStyle(document.body).fontFamily;
+  if (measure.measureText(t).width <= max || !t.includes(' ')) return [t];
+  const w = t.split(' '); let best = null;
+  for (let k = 1; k < w.length; k++) {
+    const a = w.slice(0, k).join(' '), b = w.slice(k).join(' ');
+    const m = Math.max(measure.measureText(a).width, measure.measureText(b).width);
+    if (!best || m < best[0]) best = [m, a, b];
+  }
+  return [best[1], best[2]];
+}
+function highlight(g) {
+  $('#atlas').querySelectorAll('.c').forEach(c => c.classList.toggle('on', c.dataset.id === g.id));
+  showPath(g);
+}
+function choose(g, tapped) {
+  current = g.id; highlight(g);
+  // in the one-column layout the card sits below the chart: bring it into view
+  const c = $('#pathcard'), r = c.getBoundingClientRect();
+  if (tapped && (r.top < 0 || r.top > innerHeight * .6)) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('#atlas').addEventListener('mouseleave', () => { const g = PATHS.find(q => q.id === current); if (g) highlight(g); });
 function showPath(g) {
   const c = $('#pathcard'); c.textContent = '';
   const n = g.lessons.length, P = window.GalileoProgress;

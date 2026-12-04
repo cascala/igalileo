@@ -184,6 +184,7 @@ a.place:hover { border-color: var(--brass); }
 .atlas { background: var(--panel-2); border: 1px solid var(--line); border-radius: 18px; padding: 8px; min-width: 0; }
 .atlas svg { display: block; width: 100%; height: auto; }
 .atlas .c { cursor: pointer; }
+.atlas .c:focus:not(:focus-visible) { outline: none; }
 .atlas .c line { stroke: var(--dim); stroke-width: 1; opacity: .45; }
 .atlas .c circle { fill: var(--star); }
 .atlas .c text { fill: var(--dim); font: 500 12px var(--body); }
@@ -256,6 +257,7 @@ button.engine { font: 500 12px/1 var(--mono); cursor: pointer; }
 .alllessons b { color: var(--ink); display: block; }
 .alllessons a { color: var(--dim); text-decoration: none; display: block; }
 .alllessons a:hover { color: var(--brass); }
+#pathcard { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 76px); }
 #pathcard .outcome { color: var(--ink); font-weight: 500; }
 #pathcard .prereq { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dim); }
 #pathcard .prereq .box { display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; border: 1.5px solid var(--dim); border-radius: 4px; font-size: 12px; }
