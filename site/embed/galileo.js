@@ -146,6 +146,15 @@
     return e;
   }
   const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // A LaTeX result that KaTeX cannot typeset is shown as plain text instead of red source
+  function texOk(src) {
+    try {
+      window.katex.renderToString(src.trim().replace(/^\$\$?|\$\$?$/g, ''), { displayMode: true, throwOnError: true });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
   function tex(src, display) {
     try {
       return window.katex.renderToString(src, { displayMode: display, throwOnError: false, output: 'html' });
@@ -263,6 +272,7 @@
         box.appendChild(n);
       } else if (d['application/vnd.plotly.v1+json']) plot(d, box);
       else if (d['image/svg+xml']) { const w = el('div', 'gg-plot'); w.innerHTML = d['image/svg+xml']; box.appendChild(w); }
+      else if (d['text/latex'] && !d['text/markdown'] && d['text/plain'] && !texOk(d['text/latex'])) box.appendChild(copyable(el('pre', 'gg-text', d['text/plain']), d['text/plain']));
       else if (d['text/markdown'] || d['text/latex']) {
         const m = el('div', 'gg-math');
         m.innerHTML = markdown(d['text/markdown'] || d['text/latex']);

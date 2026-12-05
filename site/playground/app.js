@@ -71,6 +71,15 @@
       return el('code', '', src).outerHTML;
     }
   }
+  // A LaTeX result that KaTeX cannot typeset is shown as plain text instead of red source
+  function texOk(src) {
+    try {
+      katex.renderToString(src.trim().replace(/^\$\$?|\$\$?$/g, ''), { displayMode: true, throwOnError: true });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
   // Markdown with $...$ and $$...$$ math; math is set aside so markdown leaves it alone
   function markdown(src, inline) {
     const math = [];
@@ -196,6 +205,7 @@
       }
       if (d['application/vnd.plotly.v1+json']) renderPlot(d, box);
       else if (d['image/svg+xml']) { const w = el('div', 'plot'); w.innerHTML = d['image/svg+xml']; box.appendChild(w); box.appendChild(plotDownloads(d['image/svg+xml'])); }
+      else if (d['text/latex'] && !d['text/markdown'] && d['text/plain'] && !texOk(d['text/latex'])) box.appendChild(copyable(el('pre', '', d['text/plain']), d['text/plain']));
       else if (d['text/markdown'] || d['text/latex']) { const m = el('div', 'math'); m.innerHTML = markdown(d['text/markdown'] || d['text/latex']); box.appendChild(copyable(m, d['text/plain'])); }
       else box.appendChild(copyable(el('pre', '', d['text/plain'] || ''), d['text/plain']));
     }

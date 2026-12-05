@@ -17,6 +17,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(here, "kernel", "package.json"));
 const { marked } = require("marked");
 const katex = require("katex");
+// A LaTeX result that KaTeX cannot typeset is shown as plain text instead of red source
+function texOk(src) {
+  try {
+    katex.renderToString(src.trim().replace(/^\$\$?|\$\$?$/g, ""), { displayMode: true, throwOnError: true });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 const [engine, site] = process.argv.slice(2);
 if (!engine || !site) {
@@ -65,6 +74,7 @@ function outputs(res) {
     if (o.notes) { out += `<div class="notes">${markdown((d["text/markdown"] || "").replace(/^> ?/gm, ""))}</div>`; continue; }
     if (d["image/svg+xml"]) out += `<div class="plot">${d["image/svg+xml"]}</div>`;
     else if (d["application/vnd.plotly.v1+json"]) out += `<p class="muted">An interactive plot: run the lesson to see it.</p>`;
+    else if (d["text/latex"] && !d["text/markdown"] && d["text/plain"] && !texOk(d["text/latex"])) out += `<pre>${esc(d["text/plain"])}</pre>`;
     else if (d["text/markdown"] || d["text/latex"]) out += `<div class="math">${markdown(d["text/markdown"] || d["text/latex"])}</div>`;
     else out += `<pre>${esc(d["text/plain"] || "")}</pre>`;
   }
