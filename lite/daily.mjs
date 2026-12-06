@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkSteps, loadAllowed, judge, report } from './clean-code.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = (process.env.GALILEO_SITE || 'https://cascala.github.io/igalileo/').replace(/\/?$/, '/');
@@ -101,7 +102,7 @@ export const session = p => [
   ...p.answer,
 ];
 // clippings and pages of the original paper, next to the bank: scans/<id>/
-let BANK_DIR = '.';
+let BANK_DIR = '.', ALLOWED = {};
 const scanDir = p => path.join(BANK_DIR, 'scans', p.id);
 function check(g, p) {
   const errs = [];
@@ -114,9 +115,11 @@ function check(g, p) {
   // the picture: the last entry must show a plot
   g.reset();
   let svg;
+  const drawn = [];
   for (const code of p.picture) {
     const r = g.run(code);
     if (r.error) { errs.push(`picture: ${code}: ${errText(r.error)}`); break; }
+    drawn.push({ code, out: shown(r), where: `picture: ${code.split('\n')[0]}` });
     for (const o of r.outputs || []) if (o.data && o.data['image/svg+xml']) svg = o.data['image/svg+xml'];
   }
   if (!svg && !errs.length) errs.push('picture: no plot');
@@ -147,6 +150,10 @@ function check(g, p) {
     }
     if (row.scan && !fs.existsSync(path.join(scanDir(p), row.scan))) errs.push(`beside ${k + 1}: no scan ${row.scan} in scans/${p.id}/`);
   }
+  // clean code (lite/clean-code.mjs): no result retyped, no number typed three times unnamed
+  const cleanKey = `${path.basename(BANK_DIR)}/${S.bank}#${p.id}`;
+  const answer = session(p).filter(c => c in got).map(code => ({ code, out: got[code], where: `answer: ${code.split('\n')[0]}` }));
+  errs.push(...report(cleanKey, judge(cleanKey, [...checkSteps(drawn), ...checkSteps(answer)], ALLOWED)).map(e => e.slice(cleanKey.length + 2)));
   for (const [code, want] of p.expect || []) {
     if (!(code in got)) errs.push(`expect: "${code}" is not one of the answer's entries`);
     else if (got[code] !== want) errs.push(`expect: ${code} gives ${got[code]}, not ${want}`);
@@ -373,6 +380,7 @@ async function main() {
   const today = rest[0] === '--today' ? rest[1] : todayUTC();
   S = seriesOf(bankPath);
   BANK_DIR = path.dirname(bankPath);
+  ALLOWED = loadAllowed(path.dirname(path.resolve(BANK_DIR)));
   const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
   const g = engine(wasmPath);
   const failed = [], seen = new Map(), checked = [];

@@ -29,7 +29,9 @@ WASM="$ENGINE/target/wasm32-unknown-unknown/release/galileo_rs.wasm"
 
 echo "== check: every example notebook runs in the WebAssembly engine"
 (cd "$CONTENT" && node "$ROOT/lite/test-notebooks.mjs" "$WASM" examples/*.ipynb examples/*/*.ipynb)
-echo "== check: every daily puzzle's picture and answer run, give the expected answers, and draw a card"
+echo "== check: clean code in the lessons (no retyped results, numbers used three times are named)"
+node "$ROOT/lite/clean-code.mjs" "$CONTENT"
+echo "== check: every daily puzzle's picture and answer run, give the expected answers, draw a card and keep their code clean"
 node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/puzzles.json" --preview "$WORK/daily-preview"
 node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/papers.json" --preview "$WORK/papers-preview"
 
