@@ -22,7 +22,7 @@ GROUPS = [
      "A short tour of curves, surfaces, curvature and geodesics, with a glimpse of physics.",
      ["differential-geometry-tour"]),
     ("foundations", "Foundations",
-     "Nine lessons: arithmetic, algebra, functions and graphs, polynomials, trigonometry, complex numbers, calculus, differential equations and conic sections.", None),
+     "Ten lessons: arithmetic, algebra, an optional look ahead at what Galileo can solve, functions and graphs, polynomials, trigonometry, complex numbers, calculus, differential equations and conic sections.", None),
     ("linear-algebra", "Linear algebra",
      "Nine lessons: vectors and matrices, elimination and LU, vector spaces, determinants, least squares and QR, eigenvalues, symmetric matrices and Cholesky, the SVD, and the matrix exponential with the Jordan form.", None),
     ("differential-equations", "Differential equations",

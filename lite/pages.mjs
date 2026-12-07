@@ -251,6 +251,16 @@ ${body}
   });
 }
 
+// lessons that moved: their old pages send readers on to the new ones (same list as site/progress.js)
+["functions-and-graphs", "polynomials", "trigonometry", "complex-numbers", "calculus", "differential-equations", "geometry-and-conics"]
+  .forEach((name, i) => {
+    const from = `foundations/0${i + 3}-${name}`, to = `foundations/${String(i + 4).padStart(2, "0")}-${name}`;
+    if (!written.includes(pageOf(to))) return;
+    const out = join(site, pageOf(from));
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${to.split("/")[1]}.html"><meta http-equiv="refresh" content="0; url=${to.split("/")[1]}.html"><p>This lesson moved: <a href="${to.split("/")[1]}.html">open it here</a>.</p>\n`);
+  });
+
 // all lessons, by field
 let index = `    <h1>Lessons</h1>
     <p>${data.groups.length} paths and ${written.length} lessons. Each lesson runs in your browser: open it in the <a href="../playground/#lessons">playground</a> to run every line and change it, or read it here with the results it was published with.</p>\n`;

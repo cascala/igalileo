@@ -696,6 +696,9 @@
   let lessons = null;
   const lessonsReady = fetch('lessons.json').then(r => r.json()).then(j => { lessons = j; return j; });
   const findLesson = id => {
+    // a lesson that moved opens under its new id
+    const moved = window.GalileoProgress && window.GalileoProgress.renamed(id);
+    if (moved) id = moved;
     for (const g of lessons.groups) {
       const i = g.lessons.findIndex(l => l.id === id);
       if (i >= 0) return { group: g, lesson: g.lessons[i], index: i };
