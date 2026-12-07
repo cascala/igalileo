@@ -8,9 +8,10 @@
   const load = () => { try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window */ } };
   // lessons that moved: progress under the old id carries over, and old links still open them
-  const RENAMED = {};
+  // (Foundations 4-10 of 7 Dec 2026 went back to 3-9 when "What Galileo can solve" moved to Start here)
+  const RENAMED = { 'foundations/03-what-galileo-can-solve': 'what-galileo-can-solve' };
   ['functions-and-graphs', 'polynomials', 'trigonometry', 'complex-numbers', 'calculus', 'differential-equations', 'geometry-and-conics']
-    .forEach((name, i) => { RENAMED[`foundations/0${i + 3}-${name}`] = `foundations/${String(i + 4).padStart(2, '0')}-${name}`; });
+    .forEach((name, i) => { RENAMED[`foundations/${String(i + 4).padStart(2, '0')}-${name}`] = `foundations/0${i + 3}-${name}`; });
   const migrate = () => {
     let moved = false;
     for (const [from, to] of Object.entries(RENAMED)) if (state[from]) { if (!state[to]) state[to] = state[from]; delete state[from]; moved = true; }

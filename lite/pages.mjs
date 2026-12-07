@@ -10,7 +10,7 @@
 // engine's docs/builtins.md. marked and katex come from lite/kernel/node_modules.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -252,14 +252,16 @@ ${body}
 }
 
 // lessons that moved: their old pages send readers on to the new ones (same list as site/progress.js)
+const moved = [["foundations/03-what-galileo-can-solve", "what-galileo-can-solve"]];
 ["functions-and-graphs", "polynomials", "trigonometry", "complex-numbers", "calculus", "differential-equations", "geometry-and-conics"]
-  .forEach((name, i) => {
-    const from = `foundations/0${i + 3}-${name}`, to = `foundations/${String(i + 4).padStart(2, "0")}-${name}`;
-    if (!written.includes(pageOf(to))) return;
-    const out = join(site, pageOf(from));
-    mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${to.split("/")[1]}.html"><meta http-equiv="refresh" content="0; url=${to.split("/")[1]}.html"><p>This lesson moved: <a href="${to.split("/")[1]}.html">open it here</a>.</p>\n`);
-  });
+  .forEach((name, i) => moved.push([`foundations/${String(i + 4).padStart(2, "0")}-${name}`, `foundations/0${i + 3}-${name}`]));
+for (const [from, to] of moved) {
+  if (!written.includes(pageOf(to)) || written.includes(pageOf(from))) continue;
+  const out = join(site, pageOf(from));
+  const href = relative(dirname(out), join(site, pageOf(to)));
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${href}"><meta http-equiv="refresh" content="0; url=${href}"><p>This lesson moved: <a href="${href}">open it here</a>.</p>\n`);
+}
 
 // all lessons, by field
 let index = `    <h1>Lessons</h1>

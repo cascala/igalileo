@@ -16,13 +16,13 @@ EXAMPLES = pathlib.Path(os.environ.get("GALILEO_CONTENT", ROOT.parent / "galileo
 
 GROUPS = [
     ("tour", "A quick tour of Galileo",
-     "How Galileo works: exact answers, digits with eval, simplify, exact and numeric math side by side, then a quick look at calculus, plots and matrices.",
-     ["galileo-tour"]),
+     "How Galileo works: exact answers, digits with eval, simplify, exact and numeric math side by side, then a quick look at calculus, plots and matrices; and an optional look ahead at what Galileo can solve.",
+     ["galileo-tour", "what-galileo-can-solve"]),
     ("geometry-tour", "Differential geometry tour",
      "A short tour of curves, surfaces, curvature and geodesics, with a glimpse of physics.",
      ["differential-geometry-tour"]),
     ("foundations", "Foundations",
-     "Ten lessons: arithmetic, algebra, an optional look ahead at what Galileo can solve, functions and graphs, polynomials, trigonometry, complex numbers, calculus, differential equations and conic sections.", None),
+     "Nine lessons: arithmetic, algebra, functions and graphs, polynomials, trigonometry, complex numbers, calculus, differential equations and conic sections.", None),
     ("linear-algebra", "Linear algebra",
      "Nine lessons: vectors and matrices, elimination and LU, vector spaces, determinants, least squares and QR, eigenvalues, symmetric matrices and Cholesky, the SVD, and the matrix exponential with the Jordan form.", None),
     ("differential-equations", "Differential equations",
