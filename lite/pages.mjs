@@ -304,7 +304,7 @@ for (const part of ref) {
 writeFileSync(join(site, "search.json"), JSON.stringify({ lessons: searchLessons, commands }));
 
 // ---------- sitemap ----------
-const urls = ["", "playground/", "reference/", "reference/commands.html", "embed/", "lessons/", ...written];
+const urls = ["", "playground/", "reference/", "reference/commands.html", "reference/ai.html", "embed/", "lessons/", ...written];
 writeFileSync(join(site, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${[...new Set(urls)].map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join("\n")}

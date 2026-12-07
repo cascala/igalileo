@@ -1,5 +1,6 @@
-// Renders the language reference from galileo (docs/language.md and docs/builtins.md)
-// into pages of the web site: reference/index.html and reference/commands.html.
+// Renders the language reference from galileo (docs/language.md and docs/builtins.md) and
+// the guide to using Galileo with an AI assistant (docs/ai.md) into pages of the web site:
+// reference/index.html, reference/commands.html and reference/ai.html.
 //
 //   node lite/reference.mjs path/to/galileo path/to/_site
 //
@@ -21,9 +22,11 @@ if (!engine || !site) {
 
 const pages = [
   { src: "docs/language.md", out: "index.html", title: "Galileo language reference" },
-  { src: "docs/builtins.md", out: "commands.html", title: "Galileo commands" },
+  { src: "docs/builtins.md", out: "commands.html", title: "Galileo commands", nav: "Commands" },
+  { src: "docs/ai.md", out: "ai.html", title: "Galileo with your AI assistant", nav: "AI", desc: "What to ask Galileo through an AI assistant, and how to ask it, with real examples." },
 ];
-const links = { "language.md": "./", "builtins.md": "commands.html" };
+pages[0].nav = "Language";
+const links = { "language.md": "./", "builtins.md": "commands.html", "ai.md": "ai.html" };
 
 const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/ /g, "-");
 // marked 12: renderer methods take positional arguments
@@ -71,6 +74,7 @@ h3 { font-size: 19px; margin: 26px 0 6px; }
 h1 a.anchor, h2 a.anchor, h3 a.anchor { color: inherit; text-decoration: none; }
 code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 code { background: var(--code-bg); border: 1px solid var(--line); padding: .05em .35em; border-radius: 4px; font-size: .9em; overflow-wrap: anywhere; }
+td code { overflow-wrap: normal; white-space: nowrap; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
 pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; }
 table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; font-size: 15px; }
@@ -96,7 +100,7 @@ for (const p of pages) {
       "</code></pre>"
   );
   const nav = pages
-    .map((q) => `<a href="${links[q.src.split("/").pop()]}"${q === p ? ' class="here"' : ""}>${q === pages[0] ? "Language" : "Commands"}</a>`)
+    .map((q) => `<a href="${links[q.src.split("/").pop()]}"${q === p ? ' class="here"' : ""}>${q.nav}</a>`)
     .join("\n      ");
   const html = `<!doctype html>
 <html lang="en">
@@ -104,7 +108,7 @@ for (const p of pages) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(p.title)}</title>
-<meta name="description" content="${esc(p.title)}: how to write mathematics in Galileo, with examples.">
+<meta name="description" content="${esc(p.desc || p.title + ": how to write mathematics in Galileo, with examples.")}">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <style>${css}</style>
 </head>
@@ -121,7 +125,7 @@ for (const p of pages) {
 ${body}
   </main>
   <footer>
-    The reference is part of the <a href="https://github.com/cascala/galileo/tree/master/docs">Galileo engine</a>. Apache 2.0.
+    ${p.desc ? "This page" : "The reference"} is part of the <a href="https://github.com/cascala/galileo/tree/master/docs">Galileo engine</a>. Apache 2.0.
   </footer>
 </div>
 </body>
