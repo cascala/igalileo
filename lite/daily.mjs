@@ -158,6 +158,7 @@ function check(g, p) {
       if (def) onPage.add(def);
     }
     if (row.scan && !fs.existsSync(path.join(scanDir(p), row.scan))) errs.push(`beside ${k + 1}: no scan ${row.scan} in scans/${p.id}/`);
+    for (const f of row.hand ? [row.hand.scan, row.hand.page] : []) if (!fs.existsSync(path.join(scanDir(p), f || ''))) errs.push(`beside ${k + 1}: no scan ${f} in scans/${p.id}/`);
   }
   // clean code (lite/clean-code.mjs): no result retyped, no number typed three times unnamed
   const cleanKey = `${path.basename(BANK_DIR)}/${S.bank}#${p.id}`;
@@ -235,7 +236,7 @@ function beside(p) {
   const rows = p.beside.map((row, k) => `<div class="row" id="step-${k + 1}">
 ${row.title ? `<div class="step"><b>Step ${k + 1} of ${p.beside.length}</b>${row.title}</div>` : ''}
 <div class="paper"><div class="kick">In the paper</div><div class="where">${esc(row.where)}</div>
-${row.scan ? `<figure class="scan"><a href="scan/${row.page ? `page-${row.page}.jpg` : esc(row.scan)}"><img src="scan/${esc(row.scan)}" alt="${esc(`The passage as printed${row.page ? ` on page ${row.page}` : ''}: ${row.where}`)}" loading="lazy"></a><figcaption>As printed${row.page ? ` on page ${row.page}` : ''}. Select it to see the whole page.</figcaption></figure><div class="english">In English</div>` : ''}
+${row.scan ? `<figure class="scan"><a href="scan/${row.page ? `page-${row.page}.jpg` : esc(row.scan)}"><img src="scan/${esc(row.scan)}" alt="${esc(`The passage as printed${row.page ? ` on page ${row.page}` : ''}: ${row.where}`)}" loading="lazy"></a><figcaption>As printed${row.page ? ` on page ${row.page}` : ''}. Select it to see the whole page.</figcaption></figure>${row.hand ? `<figure class="scan"><a href="scan/${esc(row.hand.page)}"><img src="scan/${esc(row.hand.scan)}" alt="${esc(row.hand.alt)}" loading="lazy"></a><figcaption>${row.hand.caption} Select it to see the whole page.</figcaption></figure>` : ''}<div class="english">In English</div>` : ''}
 ${row.says ? `<p>${row.says}</p>` : ''}${(row.tex || []).map(t => tex(t)).join('')}</div>
 <div class="ours"><div class="kick">In Galileo</div>
 ${(row.code || []).map(code => typeof code !== 'string' ? `<p>${code.say}</p>` : `<pre class="galileo">${esc(code)}</pre>` + (p.outs[code].tex ? tex(p.outs[code].tex, p.outs[code].text) : (p.outs[code].text != null && !/^(metric|tensor)\(/.test(p.outs[code].text) ? `<div class="tex plain">${esc(p.outs[code].text)}</div>` : ''))).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
