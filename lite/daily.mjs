@@ -42,7 +42,14 @@ let S = SERIES.puzzle;
 export const seriesOf = bankPath => path.basename(bankPath) === 'papers.json' ? SERIES.paper : SERIES.puzzle;
 // a paper may carry its own label in place of the series' name, such as "New paper"
 const label = p => p.label || S.name;
-const tagsOf = (p, network) => (p.tags && network === 'bluesky' ? p.tags : (S.tags[network] || []));
+// An entry's own tags are its Bluesky tags; the other networks take the same ones without the
+// feed tags (#MathSky), Threads only the first.
+const tagsOf = (p, network) => {
+  if (!p.tags) return S.tags[network] || [];
+  if (network === 'bluesky') return p.tags;
+  const plain = p.tags.filter(t => !/Sky$/.test(t));
+  return network === 'threads' ? plain.slice(0, 1) : plain;
+};
 
 // ---- the engine ----
 function engine(wasmPath) {
@@ -108,6 +115,7 @@ const scanDir = p => path.join(BANK_DIR, 'scans', p.id);
 function check(g, p) {
   const errs = [];
   for (const k of S.fields) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
+  if (p.tags && (!Array.isArray(p.tags) || p.tags.some(t => !/^#\w+$/.test(t)))) errs.push(`tags must be hashtags such as "#math"`);
   if (p.date && !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) errs.push(`date "${p.date}" is not YYYY-MM-DD`);
   if (!['draft', 'approved'].includes(p.status)) errs.push(`status is "${p.status}", not "draft" or "approved"`);
   if (p.topic && !S.topics.includes(p.topic)) errs.push(`topic "${p.topic}" is not one of ${S.topics.join(', ')}`);
