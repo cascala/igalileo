@@ -356,7 +356,7 @@ document.querySelectorAll('svg[data-night]').forEach(svg => {
 
 /* ---------- the star chart of learning paths ---------- */
 function rng(seed) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const SHORT = { 'Partial differential equations': 'PDEs', 'Calculus of variations': 'Variations', 'Probability and statistics': 'Statistics', 'Reading research papers': 'Research papers', 'Discovering physical laws': 'Discovering laws', 'Differential equations': 'Diff. equations', 'Differential geometry': 'Diff. geometry', 'Oscillations and waves': 'Waves', 'Multivariable calculus': 'Multivariable', 'Graphs and networks': 'Graphs' };
+const SHORT = { 'Partial differential equations': 'PDEs', 'Calculus of variations': 'Variations', 'Probability and statistics': 'Statistics', 'Discovering physical laws': 'Discovering laws', 'Differential equations': 'Diff. equations', 'Differential geometry': 'Diff. geometry', 'Oscillations and waves': 'Waves', 'Multivariable calculus': 'Multivariable', 'Graphs and networks': 'Graphs' };
 let current = 'tour', atlasW = 0;
 function drawAtlas() {
   const host = $('#atlas'); const W = Math.max(280, host.clientWidth - 16);

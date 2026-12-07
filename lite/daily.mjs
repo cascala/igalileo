@@ -10,7 +10,8 @@
 // An entry is published once its status is "approved" and its date has begun in UTC, at
 // daily/YYYYMMDD/ or papers/YYYYMMDD/ (the site build runs just after midnight UTC).
 // --site writes, for each published day, daily/<date>/index.html, card.png and post.json, and
-// the archive daily/index.html. Cards are drawn by a headless Chromium (playwright or
+// the archive daily/index.html; once both series are written, puzzles-and-papers/index.html shows
+// the latest of each (a section of its own, apart from the lessons and not linked from them). Cards are drawn by a headless Chromium (playwright or
 // playwright-core; CHROME=/path/to/chrome picks the browser).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -212,7 +213,7 @@ const head = (title, desc, fonts, extra = '') => `<!doctype html>
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${extra}
 <link rel="icon" href="${fonts.replace('fonts', 'logo.svg')}" type="image/svg+xml">
 <style>${STYLE.replace(/FONTS/g, fonts)}</style></head>`;
-const nav = up => `<nav><a href="${up}"><b>Galileo</b></a><span><a href="${up}daily/">Daily puzzles</a> · <a href="${up}papers/">Classic papers</a> · <a href="${up}playground/">Playground</a></span></nav>`;
+const nav = up => `<nav><a href="${up}"><b>Galileo</b></a><span><a href="${up}${HUB}/">Puzzles and papers</a> · <a href="${up}daily/">Daily puzzles</a> · <a href="${up}papers/">Classic papers</a> · <a href="${up}playground/">Playground</a></span></nav>`;
 const follow = '<a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a>';
 
 // ---- classic paper pages ----
@@ -315,6 +316,40 @@ ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first puzzle is coming soon.</
 <footer>A new puzzle every day. <a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
+}
+
+// ---- the section's front page: the latest of both series ----
+// Each --site run leaves its newest entries in <dir>/recent.json; the run that finds both
+// writes HUB/index.html beside them. Nothing else on the site links here.
+const HUB = 'puzzles-and-papers';
+const recentItem = p => S === SERIES.paper
+  ? { href: `${S.dir}/${slug(p.date)}/`, small: `${p.authors}, ${p.year}`, text: p.headline }
+  : { href: `${S.dir}/${slug(p.date)}/`, small: `${longDate(p.date)} · ${p.topic}`, text: p.question };
+function hubPage(puzzles, papers) {
+  const list = items => `<ol>\n${items.map(i => `<li><a href="../${esc(i.href)}"><img src="../${esc(i.href)}card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(i.small)}</small><span>${esc(i.text)}</span></a></li>`).join('\n')}\n</ol>`;
+  return `${head('Puzzles and papers · Galileo', 'A short math puzzle every day and a landmark paper every week, worked out step by step in Galileo.', '../fonts',
+    `<meta property="og:title" content="Puzzles and papers · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
+<body><main>${nav('../')}
+<div class="kick">Puzzles and papers</div>
+<h1>A short math puzzle every day and a landmark paper every week, worked out step by step.</h1>
+<h2>Daily puzzles</h2>
+${puzzles.length ? list(puzzles) : '<p>The first puzzle is coming soon.</p>'}
+<p><a class="go quiet" href="../daily/">All puzzles</a></p>
+<h2>Classic papers</h2>
+${papers.length ? list(papers) : '<p>The first paper is coming soon.</p>'}
+<p><a class="go quiet" href="../papers/">All papers</a></p>
+<footer>A new puzzle every day and a classic paper every Saturday. ${follow} · Galileo is made by Joris Esch.</footer>
+</main></body></html>
+`;
+}
+function writeHub(dir) {
+  const site = path.dirname(path.resolve(dir));
+  const recent = d => { try { return JSON.parse(fs.readFileSync(path.join(site, d, 'recent.json'), 'utf8')); } catch (e) { return null; } };
+  const puzzles = recent(SERIES.puzzle.dir), papers = recent(SERIES.paper.dir);
+  if (!puzzles || !papers) return;
+  fs.mkdirSync(path.join(site, HUB), { recursive: true });
+  fs.writeFileSync(path.join(site, HUB, 'index.html'), hubPage(puzzles, papers));
+  console.log(`${HUB}: ${puzzles.length} puzzles and ${papers.length} papers on its front page`);
 }
 
 // ---- cards: the question beside the picture, 1200 x 675, drawn by a browser ----
@@ -432,6 +467,8 @@ async function main() {
   });
   await drawCards(jobs);
   fs.writeFileSync(path.join(dir, 'index.html'), (S === SERIES.paper ? paperArchive : archivePage)(days));
+  fs.writeFileSync(path.join(dir, 'recent.json'), JSON.stringify(days.slice(-3).reverse().map(recentItem), null, 1) + '\n');
+  writeHub(dir);
   console.log(`${what}: ${days.length} published up to ${today}`);
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();

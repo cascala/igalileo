@@ -85,6 +85,12 @@ GROUPS = [
      "For the adventurous, after differential geometry: nine lessons from flat spacetime to black holes, gravitational waves and the age of the universe.", None),
 ]
 
+# Paths that are not lessons: the playground still opens them by their link (#lesson/<id>),
+# but the lessons index, the landing page, the lesson pages, the search and the sitemap leave
+# them out, and so does the notebook file tree. The quantum gravity notebook is the full
+# version of a classic paper page.
+HIDDEN = {"papers"}
+
 # The lessons index, in the order it is shown: sections (fields), each with groups of paths
 # ordered from basic to advanced. A path missing here is listed at the end of Mathematics
 # with a warning, so give every new path a place (and an entry in PATHS below).
@@ -107,8 +113,6 @@ SECTIONS = [
         (None, ["power-systems", "control-and-signals", "structures"])]),
     ("finance", "Finance", [
         (None, ["finance"])]),
-    ("papers", "Research papers", [
-        (None, ["papers"])]),
 ]
 
 # Per path: level, the paths to finish first, and what you can do at the end.
@@ -145,7 +149,6 @@ PATHS = {
     "control-and-signals": ("Intermediate", ["differential-equations", "linear-algebra"], "Design and tune feedback controllers with poles, Bode and Nyquist plots and state space, and filter and analyze sampled signals."),
     "structures": ("Intermediate", ["mechanics", "linear-algebra"], "Compute forces, deflections, stresses, buckling loads, vibration modes and earthquake forces in trusses, beams, columns and buildings."),
     "finance": ("Foundations", ["foundations", "statistics"], "Value bonds, stocks and options, model risk and correlation, and build portfolios."),
-    "papers": ("Advanced", ["general-relativity"], "Follow a recent research paper step by step and compute each result yourself."),
 }
 
 
@@ -159,7 +162,7 @@ def copy_contents(dest):
         shutil.rmtree(dest)
     for nb in sorted(EXAMPLES.rglob("*")):
         rel = nb.relative_to(EXAMPLES)
-        if rel.parts[0] == "src" or nb.is_dir() or nb.name.startswith("."):
+        if rel.parts[0] in ("src", *HIDDEN) or nb.is_dir() or nb.name.startswith("."):
             continue
         out = dest / rel
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -272,6 +275,7 @@ def lessons(dest):
         level, prereqs, outcome = PATHS.get(gid, (None, [], None))
         found[gid] = {"id": gid, "title": gtitle, "blurb": blurb, "level": level, "outcome": outcome,
                       "prereqs": prereqs, "lessons": items}
+    hidden = [found.pop(gid) for gid in list(found) if gid in HIDDEN]
     for g in found.values():
         g["prereqs"] = [q for q in g["prereqs"] if q in found]
     placed = {g for _, _, subs in SECTIONS for _, ids in subs for g in ids}
@@ -290,7 +294,7 @@ def lessons(dest):
                     groups.append(found[g])
         if out:
             fields.append({"id": fid, "title": ftitle, "groups": out})
-    pathlib.Path(dest).write_text(json.dumps({"fields": fields, "groups": groups}, ensure_ascii=False, separators=(",", ":")))
+    pathlib.Path(dest).write_text(json.dumps({"fields": fields, "groups": groups, "hidden": hidden}, ensure_ascii=False, separators=(",", ":")))
     landing(fields, groups)
 
 
