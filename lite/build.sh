@@ -60,6 +60,7 @@ python3 -c 'import base64,sys; sys.stdout.write("window.GALILEO_WASM_BASE64=\""+
 echo "== site"
 rm -rf "$OUT"
 cp -r "$ROOT/site" "$OUT"
+python3 "$ROOT/lite/prepare.py" --landing "$OUT/index.html" "$ROOT/site/playground/lessons.json"
 (cd "$ROOT/lite" && jupyter lite build --no-sourcemaps --lite-dir . --contents "$WORK/contents" \
   --output-dir "$OUT/lab" --FederatedExtensionAddon.extra_labextensions_path=kernel/build/labextensions)
 rm -f "$ROOT/lite/.jupyterlite.doit.db"
