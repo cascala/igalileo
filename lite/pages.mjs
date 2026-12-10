@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { frame as pageFrame } from "./frame.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(here, "kernel", "package.json"));
@@ -82,92 +83,10 @@ function outputs(res) {
   return out;
 }
 
-// ---------- page frame ----------
-const css = `
-:root{--bg:#eef1f7;--panel:#fff;--ink:#121a30;--muted:#56617a;--line:#d6dce9;--accent:#a95f00;--code-bg:#f6f8fc;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#0a1022;--panel:#111a31;--ink:#e8ebf4;--muted:#98a2bb;--line:#232f4e;--accent:#f4ab3c;--code-bg:#0e1730}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:0 18px}
-header.top{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
-header.top .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;flex:1}
-header.top nav{display:flex;align-items:center;gap:14px}
-header.top nav a{color:var(--muted);text-decoration:none}
-header.top nav a.here{color:var(--ink);font-weight:600}
-header.top .find{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer}
-@media (max-width:520px){header.top nav .hide-sm{display:none}}
-a{color:var(--accent)}
-.crumbs{color:var(--muted);font-size:14px;margin:18px 0 0}
-.crumbs a{color:var(--muted)}
-.live{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:15px}
-.live .button{margin-left:auto}
-.button{display:inline-block;background:var(--accent);color:#fff;border-radius:9px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:15px}
-@media (prefers-color-scheme:dark){.button{color:#1a1205}}
-.button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
-h1{font-size:30px;line-height:1.25;margin:22px 0 10px}
-h2{font-size:23px;margin:30px 0 8px}
-h3{font-size:19px}
-code{font:14.5px ui-monospace,Menlo,monospace;background:var(--code-bg);padding:1px 4px;border-radius:4px}
-.cell{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
-.cell>pre.code{margin:0;padding:10px 12px;background:var(--code-bg);font:15px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
-.cell .out{padding:8px 12px 12px;overflow-x:auto}
-.cell .out:empty{display:none}
-.out pre{margin:0;font-size:14px;white-space:pre}
-.out .notes{margin:6px 0 4px;padding:6px 12px;border-left:3px solid var(--line);color:var(--muted);font-size:15px}
-.out .notes p{margin:.3em 0}
-.out .plot svg{max-width:100%;height:auto;background:#fff;border-radius:6px}
-.out .katex-display{margin:.3em 0;text-align:left}
-.out .katex-display>.katex{text-align:left}
-.out .error{color:#b3261e}
-.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
-table{border-collapse:collapse}td,th{border:1px solid var(--line);padding:3px 8px}
-.muted{color:var(--muted)}
-.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:30px 0}
-footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:30px;padding:16px 0 40px}
-.field h2{margin-top:34px}
-.path{margin:14px 0 18px}
-.path h3{margin:0}
-.path p{margin:2px 0 6px;color:var(--muted);font-size:15px}
-.path ol{margin:0;padding-left:22px}
-`;
-function frame({ title, description, canonical, root, body, katexCss = true }) {
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${ORIGIN}img/social.png">
-<meta property="og:url" content="${ORIGIN}${canonical}">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="${ORIGIN}${canonical}">
-<link rel="icon" href="${root}logo.svg" type="image/svg+xml">
-${katexCss ? `<link rel="stylesheet" href="${root}playground/vendor/katex/katex.min.css">` : ""}
-<link rel="stylesheet" href="${root}lessons/lessons.css">
-<script src="${root}search.js" defer></script>
-</head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="${root}"><img src="${root}logo.svg" alt="" width="30" height="30">Galileo</a>
-    <nav>
-      <a href="${root}playground/" class="hide-sm">Playground</a>
-      <a href="${root}lessons/">Lessons</a>
-      <a href="${root}reference/" class="hide-sm">Reference</a>
-      <button type="button" class="find" data-search title="Search lessons and commands (/)">Search</button>
-    </nav>
-  </header>
-  <main>
-${body}
-  </main>
-  <footer>Galileo is free and open source (Apache 2.0). Every lesson runs in your browser in the <a href="${root}playground/#lessons">playground</a>.</footer>
-</div>
-</body>
-</html>
-`;
+// ---------- page frame (lite/frame.mjs, styles in site/pages.css) ----------
+function frame({ katexCss = true, root, ...rest }) {
+  const head = katexCss ? `<link rel="stylesheet" href="${root}playground/vendor/katex/katex.min.css">\n` : "";
+  return pageFrame({ ...rest, root, head, origin: ORIGIN });
 }
 
 // ---------- lessons ----------
@@ -227,7 +146,8 @@ for (const g of data.groups) {
       description: desc,
       canonical: pageOf(l.id),
       root,
-      body: `    <p class="crumbs"><a href="${root}lessons/">Lessons</a> · <a href="${root}lessons/#${g.id}">${esc(g.title)}</a>${g.lessons.length > 1 ? `, part ${i + 1} of ${g.lessons.length}` : ""}</p>
+      section: "lessons",
+      body: `    <div class="eyebrow crumbs"><a href="${root}lessons/">Lessons</a> · <a href="${root}lessons/#${g.id}">${esc(g.title)}</a>${g.lessons.length > 1 ? `, part ${i + 1} of ${g.lessons.length}` : ""}</div>
     <h1>${esc(l.title)}</h1>
     <div class="live"><span>Read it here with its results, or run it yourself and change any line.</span><a class="button" href="${root}playground/#lesson/${l.id}">Run this lesson</a></div>
     <article>
@@ -279,12 +199,12 @@ for (const f of data.fields) {
   index += "    </section>\n";
 }
 mkdirSync(join(site, "lessons"), { recursive: true });
-writeFileSync(join(site, "lessons", "lessons.css"), css);
 writeFileSync(join(site, "lessons", "index.html"), frame({
   title: "Lessons · Galileo",
   description: "Interactive lessons in mathematics, physics, chemistry, engineering and finance, run in your browser with Galileo.",
   canonical: "lessons/",
   root: "../",
+  section: "lessons",
   body: index,
   katexCss: false,
 }));
