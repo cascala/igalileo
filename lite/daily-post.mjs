@@ -136,6 +136,65 @@ async function bluesky(post, png) {
   return `https://bsky.app/profile/${session.handle}/post/${r.uri.split('/').pop()}`;
 }
 
+// The answer follow-up: a reply under the puzzle's own post, the morning after.
+async function blueskyReveal(post) {
+  const xrpc = 'https://bsky.social/xrpc/';
+  const session = await (await get(xrpc + 'com.atproto.server.createSession', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identifier: process.env.BLUESKY_HANDLE, password: process.env.BLUESKY_APP_PASSWORD })
+  })).json();
+  const auth = { Authorization: 'Bearer ' + session.accessJwt };
+  const feed = await (await get(`${xrpc}app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(session.did)}&limit=30`, { headers: auth })).json();
+  const mine = (feed.feed || []).map(f => f.post).filter(q => q?.author?.did === session.did && (q.record?.text || '').includes(post.url));
+  if (mine.some(q => q.record.reply)) return 'already posted';
+  const parent = mine.find(q => !q.record.reply);
+  if (!parent) return 'skipped (the puzzle itself is not among the latest posts)';
+  const text = post.reveal, at = text.indexOf(post.url), byte = s => Buffer.byteLength(s, 'utf8');
+  const ref = { uri: parent.uri, cid: parent.cid };
+  const record = {
+    $type: 'app.bsky.feed.post', text, createdAt: new Date().toISOString(), langs: ['en'],
+    reply: { root: ref, parent: ref },
+    facets: [{ index: { byteStart: byte(text.slice(0, at)), byteEnd: byte(text.slice(0, at)) + byte(post.url) },
+               features: [{ $type: 'app.bsky.richtext.facet#link', uri: post.url }] }],
+  };
+  const r = await (await get(xrpc + 'com.atproto.repo.createRecord', {
+    method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ repo: session.did, collection: 'app.bsky.feed.post', record })
+  })).json();
+  return `https://bsky.app/profile/${session.handle}/post/${r.uri.split('/').pop()}`;
+}
+// yesterday's puzzle gets its answer when today's goes out; true if it failed
+async function reveal() {
+  const y = new Date(new Date(date + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+  let post;
+  try {
+    const r = await fetch(`${SITE}${SERIES.puzzle.dir}/${slug(y)}/post.json`);
+    if (!r.ok) return false;
+    post = await r.json();
+  } catch (e) { return false; }
+  if (!post.reveal) return false;
+  say(`### Answer follow-up, ${y}\n` + '```\n' + post.reveal + '\n```');
+  if (!live) return false;
+  if (!process.env.BLUESKY_HANDLE || !process.env.BLUESKY_APP_PASSWORD) return false;
+  try { say(`Bluesky: ${await blueskyReveal(post)}`); return false; } catch (e) { say(`Bluesky: answer follow-up failed: ${e.message}`); return true; }
+}
+
+// How the latest posts did: likes, reposts and replies, in the run summary.
+async function blueskyStats() {
+  if (!process.env.BLUESKY_HANDLE || !process.env.BLUESKY_APP_PASSWORD) return;
+  try {
+    const xrpc = 'https://bsky.social/xrpc/';
+    const session = await (await get(xrpc + 'com.atproto.server.createSession', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: process.env.BLUESKY_HANDLE, password: process.env.BLUESKY_APP_PASSWORD })
+    })).json();
+    const feed = await (await get(`${xrpc}app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(session.did)}&limit=30`, { headers: { Authorization: 'Bearer ' + session.accessJwt } })).json();
+    const rows = (feed.feed || []).map(f => f.post).filter(q => q?.author?.did === session.did && !q.record?.reply)
+      .map(q => `| ${q.record.createdAt.slice(0, 10)} | ${q.likeCount || 0} | ${q.repostCount || 0} | ${q.replyCount || 0} | ${(q.record.text || '').split('\n')[0].slice(0, 60).replace(/\|/g, '/')} |`);
+    if (rows.length) say('### Bluesky so far\n| Day | Likes | Reposts | Replies | Post |\n|---|---|---|---|---|\n' + rows.join('\n'));
+  } catch (e) { say(`Bluesky counts could not be read: ${e.message}`); }
+}
+
 // ---- --check-logins: sign in to each network and say who it is, without posting ----
 if (args.includes('--check-logins')) {
   const checks = [
@@ -220,5 +279,10 @@ async function send(S) {
 }
 
 let failed = false;
-for (const S of due) failed = (await send(S)) || failed;
+for (const S of due) {
+  // yesterday's answer first, so that today's puzzle stays on top of the profile
+  if (S === SERIES.puzzle) failed = (await reveal()) || failed;
+  failed = (await send(S)) || failed;
+}
+if (due.includes(SERIES.puzzle)) await blueskyStats();
 done(failed ? 1 : 0);

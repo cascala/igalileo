@@ -23,6 +23,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = (process.env.GALILEO_SITE || 'https://cascala.github.io/igalileo/').replace(/\/?$/, '/');
 const PLAYGROUND = SITE + 'playground/';
 const BLUESKY_LIMIT = 300;
+// Optional fields of an entry that shape its post: hook (an opening line), and for a puzzle
+// choices (2 to 6 answers to pick from) and reveal (the answer in a sentence, posted the next
+// morning as a reply under the puzzle).
 // The two series. A bank named papers.json is the classic paper; any other bank is the puzzle.
 export const SERIES = {
   puzzle: {
@@ -39,6 +42,7 @@ export const SERIES = {
   },
 };
 let S = SERIES.puzzle;
+export const setSeries = s => { S = s; };
 export const seriesOf = bankPath => path.basename(bankPath) === 'papers.json' ? SERIES.paper : SERIES.puzzle;
 // a paper may carry its own label in place of the series' name, such as "New paper"
 const label = p => p.label || S.name;
@@ -88,16 +92,22 @@ export const pageUrl = p => SITE + S.dir + '/' + slug(p.date) + '/';
 // The tags each network gets; Bluesky drops the last ones when a long question needs the room
 // (Threads takes one topic tag per post). A paper may name its own Bluesky tags.
 export function postText(p, network) {
+  // The hook comes first (the question itself, or a paper's human angle); the series label
+  // goes last, with the tags. A puzzle may offer choices, so that a one-letter reply is a guess.
+  const hook = p.hook ? `${p.hook}\n\n` : '';
   const base = S === SERIES.paper
-    ? `${label(p)} · ${p.authors}, ${p.year}\n\n${p.summary}\n\nRedo it in Galileo: ${pageUrl(p)}`
-    : `Daily puzzle · ${p.topic}\n\n${p.question}\n\nReply with your answer! Worked answer: ${pageUrl(p)}`;
+    ? `${hook}${p.summary}\n\nRedo it in Galileo: ${pageUrl(p)}\n\n${label(p)} · ${p.authors}, ${p.year}`
+    : `${hook}${p.question}\n\n${p.choices ? choiceLine(p) + '\n\n' : ''}Reply with your guess! ${p.reveal ? 'Answer tomorrow, or peek' : 'Worked answer'}: ${pageUrl(p)}\n\nDaily puzzle`;
   const tags = tagsOf(p, network);
   for (let n = tags.length; n > 0; n--) {
-    const text = `${base}\n\n${tags.slice(0, n).join(' ')}`;
+    const text = `${base} ${tags.slice(0, n).join(' ')}`;
     if (network !== 'bluesky' || graphemes(text) <= BLUESKY_LIMIT || n === 1) return text;
   }
   return base;
 }
+const choiceLine = p => p.choices.map((c, k) => `${'ABCDEF'[k]}) ${c}`).join('   ');
+// The next morning's follow-up, a reply under the puzzle's own post: the answer in a sentence.
+export const revealText = p => p.reveal ? `Yesterday's answer: ${p.reveal}\n\nEvery step, ready to run: ${pageUrl(p)}` : '';
 const graphemes = s => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s)].length;
 
 // ---- checking ----
@@ -120,6 +130,8 @@ function check(g, p) {
   if (!['draft', 'approved'].includes(p.status)) errs.push(`status is "${p.status}", not "draft" or "approved"`);
   if (p.topic && !S.topics.includes(p.topic)) errs.push(`topic "${p.topic}" is not one of ${S.topics.join(', ')}`);
   if (p.date && p.question && graphemes(postText(p, 'bluesky')) > BLUESKY_LIMIT) errs.push(`the post is longer than ${BLUESKY_LIMIT} characters`);
+  if (p.date && p.reveal && graphemes(revealText(p)) > BLUESKY_LIMIT) errs.push(`the answer follow-up is longer than ${BLUESKY_LIMIT} characters`);
+  if (p.choices && !(Array.isArray(p.choices) && p.choices.length >= 2 && p.choices.length <= 6)) errs.push('choices is a list of 2 to 6 answers');
   if (errs.length) return { errs };
   // the picture: the last entry must show a plot
   g.reset();
@@ -470,7 +482,8 @@ async function main() {
     if (p.beside && fs.existsSync(scanDir(p))) fs.cpSync(scanDir(p), path.join(d, 'scan'), { recursive: true });
     fs.writeFileSync(path.join(d, 'post.json'), JSON.stringify({
       id: p.id, date: p.date, url: pageUrl(p), image: pageUrl(p) + 'card.png', alt: p.alt,
-      bluesky: postText(p, 'bluesky'), threads: postText(p, 'threads'), mastodon: postText(p, 'mastodon')
+      bluesky: postText(p, 'bluesky'), threads: postText(p, 'threads'), mastodon: postText(p, 'mastodon'),
+      ...(revealText(p) ? { reveal: revealText(p) } : {})
     }, null, 1) + '\n');
     jobs.push({ p, png: p.png, out: path.join(d, 'card.png') });
   });
