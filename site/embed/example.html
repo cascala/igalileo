@@ -13,21 +13,21 @@
 <body>
 <h1>Falling objects</h1>
 
-<!-- a hidden block: runs before the others, readers do not see it -->
-<pre class="galileo" data-hidden>g = 9.81;</pre>
+<p>A ball dropped from rest falls a distance <i>h</i>(<i>t</i>) = ½ <i>g t</i>², where <i>g</i> = 9.81 m/s² is the pull of gravity. How far has it fallen after 3 seconds?</p>
 
-<p>A ball dropped from rest falls a distance <i>h</i>(<i>t</i>) = ½ <i>g t</i>². How far has it fallen after 3 seconds?</p>
-
-<pre class="galileo" data-autorun>h(t) := g*t^2/2
+<pre class="galileo" data-autorun>g = 9.81
+h(t) := g*t^2/2
 h(3)</pre>
 
 <p>Its speed is the derivative of the distance:</p>
 
 <pre class="galileo">deriv(h(t), t)</pre>
 
-<p>When does it hit the ground from a 50 m tower? Change the height and run it again.</p>
+<p>When does it hit the ground from a 50 m tower? The equation has two roots, and the negative one would be before the drop, so the answer is the larger one. Change the height and run it again.</p>
 
-<pre class="galileo">solve(h(t) == 50, t)</pre>
+<pre class="galileo">height = 50
+times = solve(h(t) == height, t)
+max(times)</pre>
 
 <pre class="galileo">plot(h(t), t, 0, 4)</pre>
 </body>
