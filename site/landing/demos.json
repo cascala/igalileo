@@ -18,7 +18,7 @@
     ["Factor", "factor(x^4 - 1)"]
   ],
   "round": ["G = integrate(x^2 * exp(x), x)", "simplify(d(G, x))", "simplify(d(G, x)) == x^2*exp(x)"],
-  "facts": ["0.1 + 0.2 == 3/10", "sqrt(8)", "1/3 + 1/6", "2^127 - 1"],
+  "facts": ["1/10 + 2/10 == 3/10", "sqrt(8)", "1/3 + 1/6", "2^127 - 1"],
   "explain": "solve(x^2 - 2*x - 1 == 0, x)",
   "tool": "factor(2^64 + 1)"
 }

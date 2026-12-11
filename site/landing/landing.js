@@ -303,7 +303,7 @@ const roundCells = DEMOS.round.map((code, i) => {
   return c;
 });
 const WHY = {
-  '0.1 + 0.2 == 3/10': 'A decimal you type is the number you wrote, so this is simply true.',
+  '1/10 + 2/10 == 3/10': 'Fractions are exact, so this is simply true. A typed decimal such as 0.1 is a float.',
   'sqrt(8)': 'Roots stay roots until you ask for digits with eval.',
   '2^127 - 1': 'Whole numbers keep every digit, however large.',
   '1/3 + 1/6': 'Fractions stay fractions.'
