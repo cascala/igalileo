@@ -219,6 +219,8 @@ a.place:hover { border-color: var(--brass); }
 
 /* closing */
 .closing { text-align: left; display: grid; gap: 22px; justify-items: start; border-top: 1px solid var(--line); padding-top: 64px; }
+.closing .follow { color: var(--dim); margin: 0; }
+.closing .follow a { color: var(--brass); }
 .closing h2 { font-size: clamp(34px, 5.6vw, 64px); max-width: 18ch; }
 footer { color: var(--dim); font-size: 14px; padding-block: 40px 56px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
