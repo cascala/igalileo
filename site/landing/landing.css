@@ -84,7 +84,8 @@ nav.menu .find { align-self: stretch; justify-content: flex-start; font-size: 16
 .hero { position: relative; overflow: hidden; }
 #sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 48px; align-items: center; padding-block: 64px 72px; }
-.hero h1 { font-size: clamp(44px, 7.4vw, 88px); line-height: .98; letter-spacing: -.025em; margin: 18px 0 22px; }
+.hero h1 { font-size: clamp(36px, 4.8vw, 60px); line-height: 1.04; letter-spacing: -.025em; margin: 18px 0 22px; }
+.hero h1 em { white-space: nowrap; }
 .hero .lead { margin-bottom: 30px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--body); padding: 14px 20px; border-radius: 10px; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--panel); cursor: pointer; }
