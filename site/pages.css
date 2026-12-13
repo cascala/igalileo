@@ -118,7 +118,7 @@ blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--bra
 .out .plot svg { max-width: 100%; height: auto; background: var(--plate); border-radius: 8px; }
 .out .katex-display { margin: .3em 0; text-align: left; }
 .out .katex-display > .katex { text-align: left; }
-.out .error { color: #b3261e; }
+.out .error { color: #b3261e; font: 14px/1.45 var(--mono); white-space: pre-wrap; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 36px 0 0; }
 

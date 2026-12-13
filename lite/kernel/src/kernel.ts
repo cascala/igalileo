@@ -219,7 +219,10 @@ export class GalileoKernel extends BaseKernel {
     });
     if (res.error) {
       const { ename, evalue } = res.error;
-      this.publishExecuteError({ ename, evalue, traceback: [`${ename}: ${evalue}`] });
+      // the traceback is what the notebook shows: say "Syntax error" in words, and keep
+      // the lines of the message (the source line and the ^ under the place)
+      const head = ename === 'SyntaxError' ? 'Syntax error' : ename;
+      this.publishExecuteError({ ename, evalue, traceback: `${head}: ${evalue}`.split('\n') });
       return { status: 'error', execution_count: this.executionCount, ename, evalue, traceback: [] };
     }
     return { status: 'ok', execution_count: this.executionCount, user_expressions: {} };

@@ -37,7 +37,8 @@ class GalileoKernel(Kernel):
         self.engine = Engine()
 
     def _error(self, ename, evalue):
-        traceback = [f"{ename}: {evalue}"]
+        head = "Syntax error" if ename == "SyntaxError" else ename
+        traceback = f"{head}: {evalue}".split("\n")
         self.send_response(self.iopub_socket, "error", {"ename": ename, "evalue": evalue, "traceback": traceback})
         return {"status": "error", "execution_count": self.execution_count, "ename": ename, "evalue": evalue,
                 "traceback": traceback}

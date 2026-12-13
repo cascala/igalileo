@@ -280,7 +280,7 @@
       } else box.appendChild(copyable(el('pre', 'gg-text', d['text/plain'] || ''), d['text/plain']));
     }
     if (res.error) {
-      box.appendChild(el('div', 'gg-error', (res.error.ename === 'SyntaxError' ? 'Syntax error: ' : 'Error: ') + res.error.evalue));
+      box.appendChild(el('div', 'gg-error', (res.error.ename === 'SyntaxError' ? 'Syntax error: ' : 'Error: ') + res.error.evalue.replace(/^parse error: /, '')));
     }
   }
 
@@ -312,7 +312,7 @@
 .galileo-cell .gg-notes p{margin:.3em 0}
 .galileo-cell .gg-plot{max-width:100%;margin:.4em 0}
 .galileo-cell .gg-plot svg{max-width:100%;height:auto}
-.galileo-cell .gg-error{margin:.3em 0;padding:6px 10px;border-radius:6px;background:var(--gg-error-bg);color:var(--gg-error);white-space:pre-wrap}
+.galileo-cell .gg-error{margin:.3em 0;padding:6px 10px;border-radius:6px;background:var(--gg-error-bg);color:var(--gg-error);white-space:pre-wrap;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
 .galileo-cell .gg-busy{color:var(--gg-muted);font-size:14px}
 .galileo-cell.gg-readonly textarea{cursor:default}`;
 
