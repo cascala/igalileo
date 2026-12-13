@@ -122,6 +122,8 @@ export const session = p => [
 // clippings and pages of the original paper, next to the bank: scans/<id>/
 let BANK_DIR = '.', ALLOWED = {};
 const scanDir = p => path.join(BANK_DIR, 'scans', p.id);
+// a step's flow item as code: an answer entry, or {draw: entry} (a picture, its code folded away)
+const codeOf = it => typeof it === 'string' ? it : it && it.draw;
 // the names an entry defines: x = ..., [a, b] = ..., f(x) := ... (several on one line, split by ;)
 const definedBy = code => code.split(/[;\n]/).flatMap(part => {
   const m = /^\s*(\w+)\s*(\([^)]*\))?\s*:?=(?!=)/.exec(part);
@@ -188,11 +190,11 @@ function check(g, p) {
   // every entry of the answer on the page (its comments are the playground's short notes)
   for (const [k, step] of (p.steps || []).entries()) {
     if (!step.title || !(step.flow || []).length) errs.push(`step ${k + 1}: needs "title" and "flow"`);
-    for (const it of step.flow || []) if (typeof it !== 'string' && !it.say && !it.tex) errs.push(`step ${k + 1}: a flow item is an answer entry, {say} or {tex}`);
-    pageBlocks('step', k, step.flow || []);
+    for (const it of step.flow || []) if (typeof it !== 'string' && !it.say && !it.tex && !it.draw) errs.push(`step ${k + 1}: a flow item is an answer entry, {say}, {tex} or {draw}`);
+    pageBlocks('step', k, (step.flow || []).map(codeOf));
   }
   if (p.steps) {
-    const shownOnPage = p.steps.flatMap(s => (s.flow || []).filter(c => typeof c === 'string'));
+    const shownOnPage = p.steps.flatMap(s => (s.flow || []).map(codeOf).filter(c => typeof c === 'string'));
     for (const code of p.answer) if (!/^\s*\/\//.test(code) && !shownOnPage.includes(code)) errs.push(`steps: the answer's "${code.split('\n')[0]}" is not on the page`);
     for (const code of new Set(shownOnPage)) if (shownOnPage.indexOf(code) !== shownOnPage.lastIndexOf(code)) errs.push(`steps: "${code}" is shown twice`);
   }
@@ -256,7 +258,9 @@ h2{font:500 26px/1.2 Newsreader,Georgia,serif;margin:44px 0 6px}
 .wstep>.step b{font:600 11.5px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-right:10px}
 .wbody{padding:6px 18px 14px}.wbody>p{margin:12px 0}.wbody p code{font-size:.92em;background:var(--bg);padding:1px 5px;border-radius:4px}
 .walk .galileo-cell{margin:10px 0 2px}.galileo-cell:has(.gg-out:not(:empty))+.static{display:none}
-.static.plot svg{display:block;max-width:100%;height:auto;margin:6px auto}
+.static.plot svg,.draw svg{display:block;max-width:100%;height:auto;margin:6px auto}
+.draw{margin:12px 0 4px}.drawcode{margin:0 0 12px;font-size:14.5px;color:var(--dim)}.drawcode summary{cursor:pointer;width:max-content}
+.drawcode[open] summary{margin-bottom:6px}
 .row pre{margin:8px 0 2px;padding:9px 11px;border-radius:8px;background:var(--bg);font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row>.ours{border-left:0;border-top:1px solid var(--line)}}
 footer{margin-top:40px;color:var(--dim);font-size:14px}`;
@@ -312,7 +316,8 @@ const hiddenDefs = codes => `<pre class="galileo" data-hidden>${esc(['explain = 
 const LIVE = `<script src="../../embed/galileo.js" defer></script>
 <link rel="stylesheet" href="../../playground/vendor/katex/katex.min.css">
 <script src="../../playground/vendor/katex/katex.min.js"></script>
-<script>for (const e of document.querySelectorAll('.tex[data-tex], .itex[data-tex]')) try { katex.render(e.dataset.tex, e, { displayMode: !e.classList.contains('itex'), throwOnError: false }); } catch (x) {}</script>`;
+<script>for (const e of document.querySelectorAll('.tex[data-tex], .itex[data-tex]')) try { katex.render(e.dataset.tex, e, { displayMode: !e.classList.contains('itex'), throwOnError: false }); } catch (x) {}
+document.addEventListener('toggle', () => dispatchEvent(new Event('resize')), true);</script>`;
 // The calculation step by step, the way a lesson reads: prose, a short block, its result, prose.
 // steps: [{title, flow: [answer entry | {say: html} | {tex: latex}]}]; the answer's own
 // comments stay in the playground session only.
@@ -320,11 +325,14 @@ const LIVE = `<script src="../../embed/galileo.js" defer></script>
 const inlineMath = html => html.replace(/\$([^$]+)\$/g, (m, t) => `<span class="itex" data-tex="${esc(t)}">${esc(t)}</span>`);
 function stepsHtml(p) {
   if (!p.steps) return '';
-  const items = step => step.flow.map(it => typeof it === 'string' ? block(p, it) : it.tex ? `<div class="formula">${tex(it.tex)}</div>` : `<p>${inlineMath(it.say)}</p>`).join('\n');
+  // a picture: the drawing shows, its code waits behind a toggle (still a live block)
+  const drawing = code => `<figure class="draw">${p.outs[code].svg || ''}</figure>
+<details class="drawcode"><summary>Show the drawing code</summary><pre class="galileo">${esc(code)}</pre></details>`;
+  const items = step => step.flow.map(it => typeof it === 'string' ? block(p, it) : it.draw ? drawing(it.draw) : it.tex ? `<div class="formula">${tex(it.tex)}</div>` : `<p>${inlineMath(it.say)}</p>`).join('\n');
   return `<h2>The calculation, step by step</h2>
 ${p.stepsNote ? `<p class="hint">${p.stepsNote}</p>` : ''}
 <div class="walk">
-${hiddenDefs(p.steps.flatMap(s => s.flow))}
+${hiddenDefs(p.steps.flatMap(s => s.flow.map(codeOf)))}
 ${p.steps.map((step, k) => `<section class="wstep" id="step-${k + 1}"><div class="step"><b>Step ${k + 1} of ${p.steps.length}</b>${step.title}</div>
 <div class="wbody">${items(step)}</div></section>`).join('\n')}
 </div>
