@@ -122,6 +122,13 @@ export const session = p => [
 // clippings and pages of the original paper, next to the bank: scans/<id>/
 let BANK_DIR = '.', ALLOWED = {};
 const scanDir = p => path.join(BANK_DIR, 'scans', p.id);
+// the names an entry defines: x = ..., [a, b] = ..., f(x) := ... (several on one line, split by ;)
+const definedBy = code => code.split(';').flatMap(part => {
+  const m = /^\s*(\w+)\s*(\([^)]*\))?\s*:?=(?!=)/.exec(part);
+  if (m) return [m[1]];
+  const u = /^\s*\[([\w\s,]+)\]\s*=(?!=)/.exec(part);
+  return u ? u[1].split(',').map(n => n.trim()) : [];
+});
 function check(g, p) {
   const errs = [];
   for (const k of S.fields) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
@@ -154,23 +161,40 @@ function check(g, p) {
     if (r.error) { errs.push(`answer: ${code}: ${errText(r.error)}`); break; }
     got[code] = shown(r);
     const o = (r.outputs || []).find(o => !o.notes && o.data && o.data['text/latex']);
-    outs[code] = { text: got[code], tex: o ? o.data['text/latex'].replace(/^\$\$|\$\$$/g, '') : null };
+    const pic = (r.outputs || []).find(o => o.data && o.data['image/svg+xml']);
+    outs[code] = { text: got[code], tex: o ? o.data['text/latex'].replace(/^\$\$|\$\$$/g, '') : null, svg: pic ? pic.data['image/svg+xml'] : null };
   }
   // the paper beside the calculation: each row quotes the paper and names entries of the answer
   // no magic variables: a name the answer defines may be used on the page only after a block
   // above it (or the entry itself) has defined it there
-  const named = new Set((p.answer || []).map(l => (/^(\w+)\s*=[^=]/.exec(l) || [])[1]).filter(Boolean)), onPage = new Set();
+  const named = new Set((p.answer || []).flatMap(definedBy)), onPage = new Set();
+  const pageBlocks = (what, k, codes) => {
+    for (const code of codes.filter(c => typeof c === 'string')) {
+      if (!(code in outs)) { errs.push(`${what} ${k + 1}: "${code}" is not one of the answer's entries`); continue; }
+      const defs = definedBy(code);
+      const body = defs.length && !/^\w+\s*\(/.test(code) ? code.slice(code.indexOf('=') + 1) : code.replace(/^\w+\s*\(([^)]*)\)\s*:=/, '');
+      const args = (/^\w+\s*\(([^)]*)\)\s*:=/.exec(code) || ['', ''])[1].split(',').map(a => a.trim());
+      for (const w of new Set(body.match(/[A-Za-z_]\w*/g) || [])) if (named.has(w) && !onPage.has(w) && !args.includes(w) && !defs.includes(w)) errs.push(`${what} ${k + 1}: "${code}" uses ${w} before a block on the page defines it`);
+      defs.forEach(d => onPage.add(d));
+    }
+  };
   for (const [k, row] of (p.beside || []).entries()) {
     if (!row.where || !(row.says || row.tex)) errs.push(`beside ${k + 1}: needs "where" and "says" or "tex"`);
-    for (const code of (row.code || []).filter(c => typeof c === 'string')) if (!(code in outs)) errs.push(`beside ${k + 1}: "${code}" is not one of the answer's entries`);
-    for (const code of (row.code || []).filter(c => typeof c === 'string')) {
-      const def = (/^(\w+)\s*=[^=]/.exec(code) || [])[1];
-      const body = def ? code.slice(code.indexOf('=') + 1) : code;
-      for (const w of new Set(body.match(/[A-Za-z_]\w*/g) || [])) if (named.has(w) && !onPage.has(w)) errs.push(`beside ${k + 1}: "${code}" uses ${w} before a block on the page defines it`);
-      if (def) onPage.add(def);
-    }
+    pageBlocks('beside', k, row.code || []);
     if (row.scan && !fs.existsSync(path.join(scanDir(p), row.scan))) errs.push(`beside ${k + 1}: no scan ${row.scan} in scans/${p.id}/`);
     for (const f of row.hand ? [row.hand.scan, row.hand.page] : []) if (!fs.existsSync(path.join(scanDir(p), f || ''))) errs.push(`beside ${k + 1}: no scan ${f} in scans/${p.id}/`);
+  }
+  // the calculation step by step: prose between the answer's entries, each entry shown once,
+  // every entry of the answer on the page (its comments are the playground's short notes)
+  for (const [k, step] of (p.steps || []).entries()) {
+    if (!step.title || !(step.flow || []).length) errs.push(`step ${k + 1}: needs "title" and "flow"`);
+    for (const it of step.flow || []) if (typeof it !== 'string' && !it.say && !it.tex) errs.push(`step ${k + 1}: a flow item is an answer entry, {say} or {tex}`);
+    pageBlocks('step', k, step.flow || []);
+  }
+  if (p.steps) {
+    const shownOnPage = p.steps.flatMap(s => (s.flow || []).filter(c => typeof c === 'string'));
+    for (const code of p.answer) if (!/^\s*\/\//.test(code) && !shownOnPage.includes(code)) errs.push(`steps: the answer's "${code.split('\n')[0]}" is not on the page`);
+    for (const code of new Set(shownOnPage)) if (shownOnPage.indexOf(code) !== shownOnPage.lastIndexOf(code)) errs.push(`steps: "${code}" is shown twice`);
   }
   // clean code (lite/clean-code.mjs): no result retyped, no number typed three times unnamed
   const cleanKey = `${path.basename(BANK_DIR)}/${S.bank}#${p.id}`;
@@ -226,6 +250,13 @@ h2{font:500 26px/1.2 Newsreader,Georgia,serif;margin:44px 0 6px}
 .tex.plain{text-align:center;font-family:ui-monospace,Menlo,monospace}
 .tex{overflow-x:auto;overflow-y:hidden;padding:6px 0;font-size:15.5px}
 .rows .galileo-cell{margin:8px 0 2px}.galileo-cell:has(.gg-out:not(:empty))+.tex{display:none}
+.walk{display:grid;gap:18px;margin:18px 0}
+.wstep{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wstep>.step{border-bottom:1px solid var(--line);padding:10px 18px;font:500 20px/1.3 Newsreader,Georgia,serif}
+.wstep>.step b{font:600 11.5px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-right:10px}
+.wbody{padding:6px 18px 14px}.wbody>p{margin:12px 0}.wbody p code{font-size:.92em;background:var(--bg);padding:1px 5px;border-radius:4px}
+.walk .galileo-cell{margin:10px 0 2px}.galileo-cell:has(.gg-out:not(:empty))+.static{display:none}
+.static.plot svg{display:block;max-width:100%;height:auto;margin:6px auto}
 .row pre{margin:8px 0 2px;padding:9px 11px;border-radius:8px;background:var(--bg);font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row>.ours{border-left:0;border-top:1px solid var(--line)}}
 footer{margin-top:40px;color:var(--dim);font-size:14px}`;
@@ -251,24 +282,53 @@ ${row.title ? `<div class="step"><b>Step ${k + 1} of ${p.beside.length}</b>${row
 ${row.scan ? `<figure class="scan"><a href="scan/${row.page ? `page-${row.page}.jpg` : esc(row.scan)}"><img src="scan/${esc(row.scan)}" alt="${esc(`The passage as printed${row.page ? ` on page ${row.page}` : ''}: ${row.where}`)}" loading="lazy"></a><figcaption>As printed${row.page ? ` on page ${row.page}` : ''}. Select it to see the whole page.</figcaption></figure>${row.hand ? `<figure class="scan"><a href="scan/${esc(row.hand.page)}"><img src="scan/${esc(row.hand.scan)}" alt="${esc(row.hand.alt)}" loading="lazy"></a><figcaption>${row.hand.caption} Select it to see the whole page.</figcaption></figure>` : ''}<div class="english">In English</div>` : ''}
 ${row.says ? `<p>${row.says}</p>` : ''}${(row.tex || []).map(t => tex(t)).join('')}</div>
 <div class="ours"><div class="kick">In Galileo</div>
-${(row.code || []).map(code => typeof code !== 'string' ? `<p>${code.say}</p>` : `<pre class="galileo">${esc(code)}</pre>` + (p.outs[code].tex ? tex(p.outs[code].tex, p.outs[code].text) : (p.outs[code].text != null && !/^(metric|tensor)\(/.test(p.outs[code].text) ? `<div class="tex plain">${esc(p.outs[code].text)}</div>` : ''))).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
+${(row.code || []).map(code => typeof code !== 'string' ? `<p>${code.say}</p>` : block(p, code)).join('\n')}${row.ours ? `<p>${row.ours}</p>` : ''}</div>
 ${row.match ? `<div class="match">${row.match}</div>` : ''}</div>`).join('\n');
   // the blocks are live (site/embed/galileo.js): a hidden block defines everything the answer
   // names, so any block runs on its own; the results worked out here show until a block is run
   // (only what the page itself defines above: check() refuses a name used before its block)
-  const defs = ['explain = "off"', ...p.beside.flatMap(row => (row.code || []).filter(c => typeof c === 'string' && /^\w+\s*=[^=]/.test(c)))];
   return `<h2>The paper beside the calculation</h2>
 <p class="hint">${p.besideNote || ''}</p>
 ${scans ? `<div class="pages">${scans.pages.map(n => `<a href="scan/page-${n}.jpg"><img src="scan/thumb-${n}.jpg" alt="Page ${n} of the original paper" loading="lazy">p. ${n}</a>`).join('')}</div>
 <p class="hint">${scans.credit}</p>` : ''}
 <div class="rows">
-<pre class="galileo" data-hidden>${esc(defs.join('\n'))}</pre>
+${hiddenDefs(p.beside.flatMap(row => row.code || []))}
 ${rows}
 </div>
-<script src="../../embed/galileo.js" defer></script>
+${LIVE}`;
+}
+// An entry of the answer as a live block (site/embed/galileo.js), with the result worked out at
+// build time under it until the block is run: typeset math, plain text or the plot itself.
+function block(p, code) {
+  const o = p.outs[code];
+  const shown = /^\w+\s*\([^)]*\)\s*:=/.test(code) ? ''   // a function definition only echoes itself
+    : o.svg ? `<div class="static plot">${o.svg}</div>`
+    : o.tex ? tex(o.tex, o.text)
+    : o.text != null && !/^(metric|tensor)\(/.test(o.text) ? `<div class="tex plain">${esc(o.text)}</div>` : '';
+  return `<pre class="galileo">${esc(code)}</pre>${shown}`;
+}
+// a hidden block defines everything the blocks name, so any block runs on its own
+const hiddenDefs = codes => `<pre class="galileo" data-hidden>${esc(['explain = "off"', ...codes.filter(c => typeof c === 'string' && definedBy(c).length)].join('\n'))}</pre>`;
+const LIVE = `<script src="../../embed/galileo.js" defer></script>
 <link rel="stylesheet" href="../../playground/vendor/katex/katex.min.css">
 <script src="../../playground/vendor/katex/katex.min.js"></script>
-<script>for (const e of document.querySelectorAll('.tex[data-tex]')) try { katex.render(e.dataset.tex, e, { displayMode: true, throwOnError: false }); } catch (x) {}</script>`;
+<script>for (const e of document.querySelectorAll('.tex[data-tex], .itex[data-tex]')) try { katex.render(e.dataset.tex, e, { displayMode: !e.classList.contains('itex'), throwOnError: false }); } catch (x) {}</script>`;
+// The calculation step by step, the way a lesson reads: prose, a short block, its result, prose.
+// steps: [{title, flow: [answer entry | {say: html} | {tex: latex}]}]; the answer's own
+// comments stay in the playground session only.
+// $...$ in a step's prose is typeset inline
+const inlineMath = html => html.replace(/\$([^$]+)\$/g, (m, t) => `<span class="itex" data-tex="${esc(t)}">${esc(t)}</span>`);
+function stepsHtml(p) {
+  if (!p.steps) return '';
+  const items = step => step.flow.map(it => typeof it === 'string' ? block(p, it) : it.tex ? `<div class="formula">${tex(it.tex)}</div>` : `<p>${inlineMath(it.say)}</p>`).join('\n');
+  return `<h2>The calculation, step by step</h2>
+${p.stepsNote ? `<p class="hint">${p.stepsNote}</p>` : ''}
+<div class="walk">
+${hiddenDefs(p.steps.flatMap(s => s.flow))}
+${p.steps.map((step, k) => `<section class="wstep" id="step-${k + 1}"><div class="step"><b>Step ${k + 1} of ${p.steps.length}</b>${step.title}</div>
+<div class="wbody">${items(step)}</div></section>`).join('\n')}
+</div>
+${LIVE}`;
 }
 function paperPage(p, prev) {
   const img = pageUrl(p) + 'card.png';
@@ -285,8 +345,8 @@ function paperPage(p, prev) {
 ${p.about.map(t => `<p>${t}</p>`).join('\n')}
 <p class="hint">The paper: <a href="${esc(p.source)}">${cite(p)}</a>.</p>
 <p><a class="go" href="${esc(p.link)}">Redo it in Galileo</a><a class="go quiet" href="../../playground/">Open an empty playground</a></p>
-<p>The calculation opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
-${beside(p)}
+<p>${p.steps ? 'Every block below runs right here: change a number and run it again. The button opens the whole calculation in the playground.' : 'The calculation opens in the playground and runs step by step, with notes on each step. Change any line and run it again.'}</p>
+${beside(p)}${stepsHtml(p)}
 ${prev ? `<p><a href="../${slug(prev.date)}/">← The paper before: ${esc(prev.authors)}, ${esc(prev.year)}, ${esc(prev.title)}</a></p>` : ''}
 <footer>A classic paper every Saturday. ${follow} · <a href="../">All papers</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
