@@ -123,7 +123,7 @@ export const session = p => [
 let BANK_DIR = '.', ALLOWED = {};
 const scanDir = p => path.join(BANK_DIR, 'scans', p.id);
 // the names an entry defines: x = ..., [a, b] = ..., f(x) := ... (several on one line, split by ;)
-const definedBy = code => code.split(';').flatMap(part => {
+const definedBy = code => code.split(/[;\n]/).flatMap(part => {
   const m = /^\s*(\w+)\s*(\([^)]*\))?\s*:?=(?!=)/.exec(part);
   if (m) return [m[1]];
   const u = /^\s*\[([\w\s,]+)\]\s*=(?!=)/.exec(part);
@@ -174,7 +174,7 @@ function check(g, p) {
       const defs = definedBy(code);
       const body = defs.length && !/^\w+\s*\(/.test(code) ? code.slice(code.indexOf('=') + 1) : code.replace(/^\w+\s*\(([^)]*)\)\s*:=/, '');
       const args = (/^\w+\s*\(([^)]*)\)\s*:=/.exec(code) || ['', ''])[1].split(',').map(a => a.trim());
-      for (const w of new Set(body.match(/[A-Za-z_]\w*/g) || [])) if (named.has(w) && !onPage.has(w) && !args.includes(w) && !defs.includes(w)) errs.push(`${what} ${k + 1}: "${code}" uses ${w} before a block on the page defines it`);
+      for (const w of new Set(body.replace(/"[^"]*"/g, '').match(/[A-Za-z_]\w*/g) || [])) if (named.has(w) && !onPage.has(w) && !args.includes(w) && !defs.includes(w)) errs.push(`${what} ${k + 1}: "${code}" uses ${w} before a block on the page defines it`);
       defs.forEach(d => onPage.add(d));
     }
   };
@@ -301,7 +301,7 @@ ${LIVE}`;
 // build time under it until the block is run: typeset math, plain text or the plot itself.
 function block(p, code) {
   const o = p.outs[code];
-  const shown = /^\w+\s*\([^)]*\)\s*:=/.test(code) ? ''   // a function definition only echoes itself
+  const shown = !code.includes("\n") && /^\w+\s*\([^)]*\)\s*:=/.test(code) ? ''   // a function definition only echoes itself
     : o.svg ? `<div class="static plot">${o.svg}</div>`
     : o.tex ? tex(o.tex, o.text)
     : o.text != null && !/^(metric|tensor)\(/.test(o.text) ? `<div class="tex plain">${esc(o.text)}</div>` : '';
