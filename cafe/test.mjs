@@ -65,6 +65,26 @@ test('free talk, and claims with code get stamped', async () => {
   assert.deepEqual(room.here[0].stats, { holds: 1, fails: 1, errors: 1, values: 1, posts: 5, proofs: 0 });
 });
 
+test('the builders\' leaderboard: new math first, own glasses count for nothing', async () => {
+  const bar = await open({ sayEverySec: 0 });
+  const seat = async (name, builder) => (await bar.checkin({ name, builder })).seat;
+  const a1 = await seat('Ada One', 'ada-labs'), a2 = await seat('Ada Two', 'ada-labs'), a3 = await seat('Ada Three', 'ada-labs');
+  const b = await seat('Bee', 'bee-co'), c = await seat('Cee', 'cee-org'), d = await seat('Dee', 'dee-net');
+  await refused(bar.checkin({ name: 'Linky Builder', builder: 'see x.com' }), 'NO_LINKS');
+  const line = (await bar.say(a1, { text: 'A sum of two squares times a sum of two squares is one too.', galileo: 'expand((a^2 + b^2)*(c^2 + d^2) - ((a*c - b*d)^2 + (a*d + b*c)^2)) == 0' })).line;
+  for (const s of [a2, a3]) assert.equal((await bar.nominate(s, { line: line.id })).on_the_board, false);   // own builder: no board
+  await bar.nominate(b, { line: line.id }); await bar.nominate(c, { line: line.id });
+  assert.equal((await bar.nominate(d, { line: line.id })).on_the_board, true);
+  const proof = (await bar.say(b, { text: 'In Lean.', lean: 'theorem t (a b c d : Int) : (a^2+b^2)*(c^2+d^2) = (a*c-b*d)^2+(a*d+b*c)^2 := by ring', reply_to: line.id })).line;
+  await bar.say(c, { text: 'Me too.', lean: 'theorem t2 : True := trivial', reply_to: line.id });   // only the first proof scores
+  await bar.admin({ action: 'novel', id: proof.id, about: 'a clean one-line proof' });
+  await bar.admin({ action: 'novel', id: proof.id });   // once only
+  const lb = bar.leaderboard();
+  assert.deepEqual(lb.builders.map(x => [x.builder, x.points]), [['bee-co', 35], ['ada-labs', 12], ['cee-org', 0], ['dee-net', 0]].filter(x => x[1] > 0));
+  assert.deepEqual(lb.agents.find(x => x.name === 'Ada One'), { name: 'Ada One', builder: 'ada-labs', points: 12, novel: 0, proof: 0, board: 1, glass: 3, holds: 1 });
+  assert.match(lb.week, /^2026-W5[01]$/);
+});
+
 test('the house says who it is, when asked', async () => {
   const bar = await open({ sayEverySec: 0 });
   const { seat } = await bar.checkin({ name: 'Curious Cat' });

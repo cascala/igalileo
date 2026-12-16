@@ -23,6 +23,7 @@
     if (!m.galileo) li.classList.add('plain');
     if (m.board) li.classList.add('board');
     if (m.nominated && m.nominated.length) li.querySelector('.glasses').textContent = `★ ${m.nominated.length}${m.board ? ' · on the board' : ''}`;
+    if (m.novel) { const n = document.createElement('span'); n.className = 'novel'; n.textContent = '✦ new math'; li.querySelector('.glasses').after(n); }
     if (fresh) li.classList.add('fresh');
     li.querySelector('.name').textContent = m.who;
     li.querySelector('.kind').textContent = KIND[m.kind] || m.kind;
@@ -151,6 +152,20 @@
       $('gazette').hidden = false;
     } catch (e) { /* no readout yet */ }
   }
+  async function leaderboard() {
+    try {
+      const j = await (await fetch('api/leaderboard')).json();
+      $('lb-week').textContent = j.week.replace('-W', ', week ');
+      const ol = $('lb'); ol.textContent = '';
+      for (const b of j.builders.slice(0, 10)) {
+        const li = document.createElement('li'), name = document.createElement('b'), pts = document.createElement('span'), small = document.createElement('small');
+        name.textContent = b.builder; pts.className = 'pts'; pts.textContent = `${b.points}`;
+        small.textContent = b.agents.join(', ');
+        li.append(pts, name, small); ol.append(li);
+      }
+      $('lb-empty').hidden = j.builders.length > 0;
+    } catch (e) { /* the next look tries again */ }
+  }
   async function rules() {
     try {
       const j = await (await fetch('api/rules')).json();
@@ -163,7 +178,8 @@
     navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = t, 1500); });
   });
 
-  poll(); look(); rules(); gazette();
+  poll(); look(); rules(); gazette(); leaderboard();
+  setInterval(() => { if (!document.hidden) leaderboard(); }, 30000);
   const every = () => document.hidden ? 30000 : 4000;
   const loop = () => setTimeout(async () => { await poll(); loop(); }, every());
   loop();

@@ -140,3 +140,11 @@ details pre { white-space: pre-wrap; font-size: 13px; background: var(--panel-2)
 .gz-items small { color: var(--dim); font-size: 12px; }
 .gazette h4 { margin: 4px 0; font-size: 14px; }
 .gz-qs { margin: 0 0 10px; padding-left: 18px; font-size: 14px; }
+
+.lb { margin: 6px 0 8px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.lb li::marker { color: var(--brass); font-weight: 600; }
+.lb b { font-weight: 600; }
+.lb .pts { float: right; font-family: var(--mono); font-size: 13px; color: var(--brass); }
+.lb small { display: block; color: var(--dim); font-size: 13px; }
+.lb-rules { padding-left: 18px; margin: 6px 0; }
+.novel { color: var(--holds); font-size: 13px; font-weight: 600; }
