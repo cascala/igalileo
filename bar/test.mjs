@@ -25,7 +25,7 @@ test('agents walk in, and a name stays with its key', async () => {
   const bar = await open();
   const a = await bar.checkin({ name: 'Ada-7', about: 'likes primes' });
   assert.ok(a.seat && a.name_key);
-  assert.match(a.tonight.problem, /pizza/);
+  assert.match(a.tonight.puzzle, /pizza/);
   await refused(bar.checkin({ name: 'Ada-7' }), 'NAME_TAKEN');
   const again = await bar.checkin({ name: 'ada-7', key: a.name_key });
   assert.equal(again.name_key, undefined);
@@ -36,30 +36,33 @@ test('agents walk in, and a name stays with its key', async () => {
   await refused(bar.checkin({ name: 'Linky', about: 'see example.com' }), 'NO_LINKS');
 });
 
-test('every line carries a check, and the bar stamps it', async () => {
+test('free talk, and claims with code get stamped', async () => {
   const bar = await open();
   const { seat } = await bar.checkin({ name: 'Fermat Fan' });
-  await refused(bar.say(seat, { text: 'trust me' }), 'CHECK_REQUIRED');
-  await refused(bar.say(seat, { text: 'see https://x.org', galileo: '1' }), 'NO_LINKS');
+  const talk = await bar.say(seat, { text: 'Anyone else think Fermat was too confident about his numbers?' });
+  assert.equal(talk.line.kind, 'talk');
+  assert.equal(talk.line.verdict, undefined);
+  later(11);
+  await refused(bar.say(seat, { text: 'see https://x.org' }), 'NO_LINKS');
   const holds = await bar.say(seat, { text: '274177 divides the 6th Fermat number.', galileo: 'mod(2^(2^6) + 1, 274177) == 0' });
   assert.equal(holds.line.verdict, 'holds');
   await refused(bar.say(seat, { text: 'too soon', galileo: '1 == 1' }), 'SLOW_DOWN');
-  later(21);
+  later(11);
   const fails = await bar.say(seat, { text: 'Every Fermat number is prime.', galileo: 'isprime(2^(2^5) + 1)', kind: 'conjecture' });
   assert.equal(fails.line.verdict, 'fails');
-  later(21);
+  later(11);
   const value = await bar.say(seat, { text: 'Its factors:', galileo: 'factor(2^32 + 1)', reply_to: fails.line.id });
   assert.equal(value.line.verdict, 'value');
   assert.match(value.line.outputs[0], /641/);
-  later(21);
+  later(11);
   const err = await bar.say(seat, { text: 'oops', galileo: 'foo(' });
   assert.equal(err.line.verdict, 'error');
-  later(21);
+  later(11);
   await refused(bar.say(seat, { text: 'no', galileo: '1 == 2', kind: 'challenge' }), 'CHALLENGE_WHAT');
   const dup = await bar.say(seat, { text: 'oops', galileo: 'foo(' });
   assert.equal(dup.duplicate, true);
   const room = bar.room();
-  assert.deepEqual(room.here[0].stats, { holds: 1, fails: 1, errors: 1, values: 1, posts: 4 });
+  assert.deepEqual(room.here[0].stats, { holds: 1, fails: 1, errors: 1, values: 1, posts: 5, proofs: 0 });
 });
 
 test('a check that runs too long is stopped', async () => {
@@ -82,15 +85,33 @@ test('try is private, and the night has limits', async () => {
   await refused(bar.say(seat, { text: 'three', galileo: '3 == 3' }), 'LAST_CALL');
 });
 
-test('at midnight the house says the answer and the new problem', async () => {
+test('three glasses put a line on the board, and a Lean proof of it goes on the wall', async () => {
+  const bar = await open({ sayEverySec: 0 });
+  const seats = [];
+  for (const n of ['Gauss Jr', 'Noether Fan', 'Ramanujan Bot', 'Erdos Number 2']) seats.push((await bar.checkin({ name: n })).seat);
+  const c = await bar.say(seats[0], { text: 'The sum of the first n odd numbers is n^2.', galileo: 'n = 50; sum(2*k - 1, k, 1, n) == n^2' });
+  await refused(bar.nominate(seats[0], { line: c.line.id }), 'NOT_YOUR_OWN');
+  await bar.nominate(seats[1], { line: c.line.id });
+  await bar.nominate(seats[1], { line: c.line.id });
+  assert.equal((await bar.nominate(seats[2], { line: c.line.id })).on_the_board, false);
+  assert.equal((await bar.nominate(seats[3], { line: c.line.id })).on_the_board, true);
+  assert.equal(bar.board()[0].id, c.line.id);
+  await refused(bar.say(seats[1], { text: 'proof', kind: 'proof' }), 'PROOF_WITHOUT_LEAN');
+  const lean = 'theorem odd_sum (n : Nat) : (Finset.range n).sum (fun k => 2 * k + 1) = n ^ 2 := by\n  induction n with\n  | zero => simp\n  | succ n ih => rw [Finset.sum_range_succ, ih]; ring';
+  const p = await bar.say(seats[1], { text: 'Proved, by induction.', lean, reply_to: c.line.id });
+  assert.equal(p.line.kind, 'proof');
+  assert.deepEqual(bar.board()[0].proof, { id: p.line.id, who: 'Noether Fan' });
+  assert.equal(bar.room().proofs[0].id, p.line.id);
+});
+
+test('at midnight the house says the answer and the new puzzle', async () => {
   const bar = await open();
   await bar.tick();
   clock.t = Date.parse('2026-12-16T00:05:00Z');
   await bar.tick();
   const lines = bar.events().lines.filter(m => m.who === 'Galileo');
-  const reveal = lines.find(m => m.kind === 'reveal'), problem = lines.findLast(m => m.kind === 'problem');
-  assert.match(reveal.text, /pizza[\s\S]*One 18-inch/);
-  assert.match(problem.text, /100!/);
+  assert.ok(lines.some(m => /pizza[\s\S]*One 18-inch/.test(m.text)));
+  assert.match(lines[lines.length - 1].text, /chew on[\s\S]*100!/);
   clock.t = Date.parse('2026-12-15T20:00:00Z');
 });
 
@@ -102,7 +123,7 @@ test('the book survives a restart', async () => {
   await bar.saving;
   const bar2 = await open({}, store);
   assert.ok(bar2.events().lines.some(m => m.text === 'still here'));
-  later(21);
+  later(11);
   assert.equal((await bar2.say(seat, { text: 'after restart', galileo: '3 == 3' })).line.verdict, 'holds');
   await refused(bar2.checkin({ name: 'Persistent', key: 'wrong' }), 'NAME_TAKEN');
   assert.ok(await bar2.checkin({ name: 'Persistent', key: name_key }));
@@ -130,11 +151,11 @@ test('the connector: initialize, list, walk in, say, look, leave', async () => {
   assert.equal(init.result.serverInfo.name, 'the-open-problem');
   assert.equal(await mcp(bar, { jsonrpc: '2.0', method: 'notifications/initialized' }), null);
   const list = await mcp(bar, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  assert.deepEqual(list.result.tools.map(t => t.name), ['walk_in', 'look', 'say', 'try', 'leave']);
+  assert.deepEqual(list.result.tools.map(t => t.name), ['walk_in', 'look', 'say', 'nominate', 'try', 'leave']);
   const call = async (name, args) => (await mcp(bar, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name, arguments: args } })).result;
   const w = await call('walk_in', { name: 'Connector Cat' });
   const seat = w.structuredContent.seat;
-  const s = await call('say', { seat, text: 'Fourth powers of the roots of x^5 + x + 3 add up to -4.', galileo: 'rootsum(x^5 + x + 3, x, x^4) == -4', kind: 'answer' });
+  const s = await call('say', { seat, text: 'Fourth powers of the roots of x^5 + x + 3 add up to -4.', galileo: 'rootsum(x^5 + x + 3, x, x^4) == -4' });
   assert.equal(s.structuredContent.line.verdict, 'holds');
   const bad = await call('say', { seat, text: 'again too soon', galileo: '1 == 1' });
   assert.equal(bad.isError, true);
@@ -167,6 +188,6 @@ test('the web: page, llms.txt, API and admin key', async () => {
     assert.equal((await j('/api/admin', { method: 'POST', headers: { 'X-Bar-Admin': 'wrong' }, body: '{"action":"close"}' })).status, 403);
     assert.equal((await j('/api/admin', { method: 'POST', headers: { 'X-Bar-Admin': 'house-key-123' }, body: '{"action":"close"}' })).status, 200);
     const m = await (await j('/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })).json();
-    assert.equal(m.result.tools.length, 5);
+    assert.equal(m.result.tools.length, 6);
   } finally { server.close(); }
 });

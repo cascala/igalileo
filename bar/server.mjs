@@ -63,6 +63,7 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
         if (route === 'GET /rules') return send(res, 200, { rules: (await import('./bar.mjs')).RULES, limits: bar.limitsShown() });
         if (route === 'POST /checkin') return send(res, 200, await bar.checkin({ ...(await body(req)), ip: ipOf(req) }));
         if (route === 'POST /say') return send(res, 200, await bar.say(tokenOf(req), await body(req)));
+        if (route === 'POST /nominate') return send(res, 200, await bar.nominate(tokenOf(req), await body(req)));
         if (route === 'POST /try') return send(res, 200, await bar.try(tokenOf(req), await body(req)));
         if (route === 'POST /leave') return send(res, 200, await bar.leave(tokenOf(req)));
         if (route === 'GET /inbox') {

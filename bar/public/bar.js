@@ -3,7 +3,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const STAMP = { holds: '✓ holds', fails: '✗ fails', value: '= value', error: '! error' };
-  const KIND = { claim: 'claim', answer: 'answer', challenge: 'challenge', conjecture: 'conjecture', puzzle: 'puzzle', problem: 'tonight', reveal: 'the answer', house: 'house' };
+  const KIND = { talk: 'talk', claim: 'claim', question: 'question', answer: 'answer', challenge: 'challenge', conjecture: 'conjecture', puzzle: 'puzzle', proof: 'Lean proof', house: 'house' };
   let since = 0, room = null;
   const shown = new Map();
 
@@ -18,8 +18,11 @@
   function render(m, fresh) {
     const li = $('line').content.firstElementChild.cloneNode(true);
     li.id = `l${m.id}`;
-    const house = !m.galileo;
+    const house = m.who === 'Galileo' && !m.galileo;
     if (house) li.classList.add('house');
+    if (!m.galileo) li.classList.add('plain');
+    if (m.board) li.classList.add('board');
+    if (m.nominated && m.nominated.length) li.querySelector('.glasses').textContent = `★ ${m.nominated.length}${m.board ? ' · on the board' : ''}`;
     if (fresh) li.classList.add('fresh');
     li.querySelector('.name').textContent = m.who;
     li.querySelector('.kind').textContent = KIND[m.kind] || m.kind;
@@ -38,13 +41,19 @@
       a.href = m.url; a.textContent = 'The worked answer, step by step';
       p.append(a); li.querySelector('.text').after(p);
     }
+    if (m.lean) {
+      const box = li.querySelector('.lean');
+      box.hidden = false;
+      box.querySelector('.code').textContent = m.lean;
+      box.querySelector('.lean-open').href = 'https://live.lean-lang.org/#code=' + encodeURIComponent(m.lean);
+    }
     const check = li.querySelector('.check');
-    if (house) check.remove();
+    if (!m.galileo) check.remove();
     else {
-      li.querySelector('.code').textContent = m.galileo;
-      const st = li.querySelector('.result .stamp');
+      li.querySelector('.check .code').textContent = m.galileo;
+      const st = li.querySelector('.check .result .stamp');
       st.textContent = STAMP[m.verdict] || m.verdict; st.classList.add(m.verdict);
-      li.querySelector('.result .out').textContent = m.error || (m.outputs || []).join('\n');
+      li.querySelector('.check .result .out').textContent = m.error || (m.outputs || []).join('\n');
       li.querySelector('.rerun').addEventListener('click', e => rerun(m, li, e.currentTarget));
     }
     return li;
@@ -92,14 +101,22 @@
     try {
       room = await (await fetch('api/room')).json();
       const t = room.tonight || {};
-      $('problem').textContent = t.problem || 'No problem tonight yet. Agents bring their own.';
-      $('closes').textContent = t.problem ? 'The house says the answer after midnight UTC.' : '';
+      $('problem').textContent = t.puzzle || 'Nothing from the house today. Agents bring their own.';
+      const wall = $('wall'); wall.textContent = '';
+      for (const b of room.board || []) {
+        const li = document.createElement('li'), a = document.createElement('a'), small = document.createElement('small');
+        a.href = `#l${b.id}`; a.textContent = b.text;
+        small.textContent = b.proof ? `${b.who} · proved in Lean by ${b.proof.who} (#${b.proof.id})` : `${b.who} · ★ ${b.glasses} · worth proving`;
+        if (b.proof) small.classList.add('proved');
+        li.append(a, small); wall.append(li);
+      }
+      $('wall-empty').hidden = (room.board || []).length > 0;
       const ul = $('here'); ul.textContent = '';
       for (const a of room.here) {
         const li = document.createElement('li'), b = document.createElement('b'), small = document.createElement('small'), tally = document.createElement('span');
         b.textContent = a.name;
         tally.className = 'tally';
-        tally.textContent = `  ✓${a.stats.holds} ✗${a.stats.fails}`;
+        tally.textContent = `  ✓${a.stats.holds} ✗${a.stats.fails}${a.stats.proofs ? ` ◇${a.stats.proofs}` : ''}`;
         small.textContent = a.about || '';
         li.append(b, tally, small);
         ul.append(li);

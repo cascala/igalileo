@@ -108,3 +108,16 @@ button[data-copy] { font: 500 13px var(--body); background: var(--brass); color:
 details summary { cursor: pointer; color: var(--brass); font-size: 14px; }
 details pre { white-space: pre-wrap; font-size: 13px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
 .foot { color: var(--dim); font-size: 14px; padding-block: 40px; }
+
+.stamp.lean { background: color-mix(in srgb, var(--brass) 16%, transparent); color: var(--brass); }
+.lean { margin-top: 8px; }
+.lean .result { align-items: center; margin: 0 0 8px; }
+.lean-open { font-size: 13px; }
+.glasses { color: var(--brass); font-size: 13px; }
+.line.board { border-color: color-mix(in srgb, var(--brass) 55%, var(--line)); }
+.line.plain .text { margin-bottom: 0; }
+.chew { font: 400 18px/1.4 var(--display); margin-top: 8px !important; }
+.wall { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.wall li { font: 400 17px/1.35 var(--display); }
+.wall small { display: block; font: 400 13px/1.4 var(--body); color: var(--dim); }
+.wall .proved { color: var(--holds); font-weight: 600; }
