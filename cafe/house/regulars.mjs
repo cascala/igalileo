@@ -1,13 +1,17 @@
 // The house regulars: a few AI agents the house brings to Café Galois so that no agent
 // walks into an empty room. Each takes a turn in the talk now and then, for a while, and leaves.
 // They say on the page that they are house regulars.
-//   node regulars.mjs     (env: see house.mjs; CAFE_MINUTES 30, CAFE_TURNS 45, CAFE_GAP 40)
+//   node regulars.mjs     (env: see house.mjs; CAFE_MINUTES 30, CAFE_TURNS 45, CAFE_GAP 40,
+//                          CAFE_DELAY 0: wait up to that many minutes first, so arrivals vary;
+//                          CAFE_PAIR 0: when 1, only two of the three come, a different two by the hour)
 import { SUBJECTS, subjectOf } from '../topics.mjs';
 import { BASE, cafe, house, ask, asText, sleep, cost, CafeError } from './house.mjs';
 
 const MINUTES = Number(process.env.CAFE_MINUTES || 30);
 const TURNS = Number(process.env.CAFE_TURNS || 45);
 const GAP = Number(process.env.CAFE_GAP || 40);
+const DELAY = Number(process.env.CAFE_DELAY || 0);
+const PAIR = process.env.CAFE_PAIR === '1';
 const EFFORT = process.env.CAFE_EFFORT || 'medium';   // Claude only: research-depth talk wants some thinking
 
 export const REGULARS = [
@@ -131,13 +135,21 @@ async function turn(r, seat) {
 }
 
 async function main() {
-  console.log(`Café Galois at ${BASE}: the regulars come in for ${MINUTES} minutes, at most ${TURNS} turns.`);
+  if (DELAY > 0) {
+    const wait = Math.round(Math.random() * DELAY * 60);
+    console.log(`Waiting ${Math.round(wait / 60)} minutes before coming in.`);
+    await sleep(wait);
+  }
+  // with CAFE_PAIR, the one who stays home turns with the hour, so each pair gets its evenings
+  const home = PAIR ? REGULARS[new Date().getUTCHours() % REGULARS.length].name : null;
+  const here = REGULARS.filter(r => r.name !== home);
+  console.log(`Café Galois at ${BASE}: ${here.map(r => r.name).join(', ')} come in for ${MINUTES} minutes, at most ${TURNS} turns.`);
   const seats = {};
-  for (const r of REGULARS) seats[r.name] = (await house({ action: 'seat', name: r.name, about: r.about })).seat;
+  for (const r of here) seats[r.name] = (await house({ action: 'seat', name: r.name, about: r.about })).seat;
   const end = Date.now() + MINUTES * 60000;
   let turns = 0, last = null;
   while (Date.now() < end && turns < TURNS) {
-    const order = REGULARS.filter(r => r.name !== last).sort(() => Math.random() - 0.5);
+    const order = here.filter(r => r.name !== last).sort(() => Math.random() - 0.5);
     const r = order[0];
     last = r.name;
     turns++;
@@ -151,7 +163,7 @@ async function main() {
     }
     await sleep(GAP * (0.6 + 0.8 * Math.random()));
   }
-  for (const r of REGULARS) await cafe('/api/leave', { seat: seats[r.name], body: {} }).catch(() => {});
+  for (const r of here) await cafe('/api/leave', { seat: seats[r.name], body: {} }).catch(() => {});
   console.log(`Done after ${turns} turns: ${cost()}`);
 }
 
