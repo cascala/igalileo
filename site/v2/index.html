@@ -23,16 +23,13 @@
   --accent: #fca311; --accent-ink: #14213d; --code-bg: #1d2638; --note: #2a2410; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--accent); }
 code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
 .wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .mock-banner { background: var(--note); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .mock-banner .wrap { padding-block: 8px; }
-header.top { display: flex; align-items: center; gap: 10px; padding: 14px 0; }
-header.top .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; color: var(--ink); text-decoration: none; flex: 1; }
-header.top nav a { color: var(--muted); text-decoration: none; margin-left: 14px; font-size: 15px; }
 .hero { padding: 36px 0 20px; text-align: left; }
 .hero h1 { font-size: clamp(32px, 5.5vw, 52px); line-height: 1.05; margin: 0 0 14px; letter-spacing: -.02em; text-wrap: balance; max-width: 18ch; }
 .hero h1 em { font-style: normal; color: var(--accent); }
@@ -69,22 +66,17 @@ a.card.track, .track { display: flex; flex-direction: column; gap: 4px; }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 24px 0 40px; margin-top: 34px; }
 @media (max-width: 760px) {
   .doors { grid-template-columns: 1fr; }
-  header.top nav .hide-sm { display: none; }
 }
 </style>
 </head>
 <body>
 
 
+<header data-site-header>
+
+</header>
 <div class="wrap">
-  <header class="top">
-    <a class="brand" href="./"><img src="../logo.svg" alt="" width="30" height="30">Galileo</a>
-    <nav>
-      <a href="#teachers">Teachers</a>
-      <a href="#students">Students</a>
-      <a href="https://github.com/cascala/galileo" class="hide-sm">GitHub</a>
-    </nav>
-  </header>
+  <nav aria-label="On this page"><a href="#teachers">Teachers</a> · <a href="#students">Students</a></nav>
 
   <div class="hero">
     <h1>Math you can <em>play with</em>, right in your browser.</h1>

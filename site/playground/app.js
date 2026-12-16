@@ -979,7 +979,10 @@
     const h = location.hash.slice(1);
     const show = v => {
       for (const id of ['repl', 'lessons', 'lesson']) $(id).hidden = id !== v;
-      document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === v || (v === 'lesson' && a.dataset.nav === 'lessons')));
+      document.querySelectorAll('[data-nav]').forEach(a => {
+        if (a.dataset.nav === (v === 'lesson' ? 'lessons' : v)) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
     };
     if (h.startsWith('lesson/')) { show('lesson'); openLesson(decodeURIComponent(h.slice(7))); }
     else if (h === 'lessons') { show('lessons'); document.title = 'Lessons · Galileo'; lessonsReady.then(renderIndex); window.scrollTo(0, 0); }

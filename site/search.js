@@ -83,6 +83,7 @@
     const style = el('style');
     style.textContent = `
 .gs-back{position:fixed;inset:0;z-index:1000;background:rgba(10,16,34,.45);display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,90px) 12px 12px}
+.gs-back[hidden]{display:none}
 .gs{width:min(640px,100%);max-height:calc(100vh - min(12vh,90px) - 24px);display:flex;flex-direction:column;background:var(--panel,#fff);color:var(--ink,#121a30);border:1px solid var(--line,#d6dce9);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .gs-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line,#d6dce9)}
 .gs-head input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:17px;padding:6px 4px}

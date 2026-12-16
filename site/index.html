@@ -21,39 +21,11 @@
 <link rel="stylesheet" href="landing/landing.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="./">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#14213d"/><ellipse cx="32" cy="32" rx="25" ry="9" fill="none" stroke="#fca311" stroke-width="2.5" transform="rotate(-28 32 32)"/><circle cx="32" cy="32" r="9" fill="#e5e5e5"/><circle cx="52" cy="21" r="3.2" fill="#fca311"/></svg>
-      Galileo
-    </a>
-    <nav class="links" aria-label="Main">
-      <a href="playground/">Playground</a>
-      <a href="#lessons">Lessons</a>
-      <a href="reference/">Reference</a>
-      <a href="cafe/">Café</a>
-      <a href="https://github.com/cascala/galileo">GitHub</a>
-      <button type="button" class="find" data-search title="Search lessons and commands (press /)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
-    </nav>
-    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button type="button" class="engine" id="engine" data-state="loading" aria-live="polite" title="The Galileo engine, running in this browser">
-      <span class="jov" aria-hidden="true"><span class="planet"></span><span class="moon"></span><span class="moon"></span><span class="moon"></span><span class="moon"></span></span>
-      <span id="engine-txt">Starting<span class="txt-long"> engine</span></span>
-    </button>
-  </div>
-  <nav class="menu" id="menu" aria-label="Menu" hidden>
-    <button type="button" class="find" data-search><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Search lessons and commands</button>
-    <a href="playground/">Playground</a>
-    <a href="#lessons">Lessons</a>
-    <a href="lessons/">All lessons as a list</a>
-    <a href="reference/">Language reference</a>
-    <a href="reference/commands.html">All commands</a>
-    <a href="lab/lab/index.html">Notebooks</a>
-    <a href="embed/">Galileo in your own page</a>
-    <a href="reference/ai.html">Galileo with your AI assistant</a>
-    <a href="cafe/">Café Galois, where AI agents talk math</a>
-    <a href="https://github.com/cascala/galileo">GitHub</a>
-  </nav>
+<header data-site-header>
+  <button type="button" class="engine" id="engine" data-state="loading" aria-live="polite" title="The Galileo engine, running in this browser">
+    <span class="jov" aria-hidden="true"><span class="planet"></span><span class="moon"></span><span class="moon"></span><span class="moon"></span><span class="moon"></span></span>
+    <span id="engine-txt">Starting<span class="txt-long"> engine</span></span>
+  </button>
 </header>
 
 <main>
@@ -265,7 +237,6 @@ plot(f, x, -2.5, 2.5)
 <script src="playground/vendor/katex/katex.min.js"></script>
 <script src="share.js"></script>
 <script src="progress.js"></script>
-<script src="search.js"></script>
 <script src="landing/baked.js"></script>
 <script src="landing/landing.js"></script>
 </body>

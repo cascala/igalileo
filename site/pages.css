@@ -38,25 +38,6 @@ a { color: var(--brass); }
 :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 6px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
 
-/* header, as on the landing page */
-header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-header.top .wrap { display: flex; align-items: center; gap: 18px; padding-block: 12px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 500 22px/1 var(--display); }
-.brand svg { width: 30px; height: 30px; flex: none; }
-nav.links { display: flex; align-items: center; gap: 20px; margin-left: auto; font-size: 15px; }
-nav.links a { color: var(--dim); text-decoration: none; }
-nav.links a:hover, nav.links a.here { color: var(--ink); }
-nav.links a.here { font-weight: 500; }
-.find { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 10px; cursor: pointer; }
-.find:hover { color: var(--ink); border-color: var(--dim); }
-.menu-btn { display: none; align-items: center; justify-content: center; margin-left: auto; width: 38px; height: 34px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; flex: none; }
-nav.menu { display: flex; flex-direction: column; padding: 6px 16px 14px; border-top: 1px solid var(--line); background: var(--bg); }
-nav.menu[hidden] { display: none; }
-nav.menu a { color: var(--ink); text-decoration: none; padding: 11px 4px; font-size: 17px; border-bottom: 1px solid var(--line); }
-nav.menu a:last-child { border-bottom: 0; }
-nav.menu .find { align-self: stretch; justify-content: flex-start; font-size: 16px; padding: 10px 14px; margin: 6px 0 4px; border-radius: 12px; }
-@media (max-width: 860px) { nav.links { display: none; } .menu-btn { display: inline-flex; } }
-@media (min-width: 861px) { nav.menu { display: none !important; } }
 
 /* the page: text on the left, "on this page" on the right */
 .doc { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 56px; align-items: start; }

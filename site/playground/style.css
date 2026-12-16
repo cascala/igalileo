@@ -61,16 +61,6 @@ code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; font
 kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; font-size: .85em; }
 .muted { color: var(--muted); }
 
-.bar {
-  position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; gap: 16px;
-  padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
-  background: var(--panel); border-bottom: 1px solid var(--line);
-}
-.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 18px; }
-.bar nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
-.bar nav a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
-.bar nav a:hover, .bar nav a.active { color: var(--ink); background: var(--code-bg); }
 .status { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .status.ready::before { content: "●"; color: #2e9d5b; margin-right: 6px; }
 .status.busy::before { content: "●"; color: var(--accent); margin-right: 6px; }
@@ -224,8 +214,6 @@ article .md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 
 }
 @media (max-width: 600px) {
   .hide-sm { display: none; }
-  .bar { gap: 8px; }
-  .brand span { display: none; }
   .prompt-actions { width: 100%; justify-content: flex-end; }
   .out { margin-left: 0; }
 }
@@ -275,5 +263,3 @@ button.link:hover { background: var(--code-bg); text-decoration: underline; }
 /* results saved with a lesson, shown until the cell runs */
 .cell .out .saved { opacity: .92; }
 .cell .out .saved .plot svg { max-width: 100%; height: auto; }
-header.bar .find { display: inline-flex; align-items: center; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer; }
-header.bar .find:hover { color: var(--ink); border-color: var(--accent); }

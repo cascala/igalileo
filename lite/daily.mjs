@@ -1,3 +1,4 @@
+import { navigation, navigationAssets } from './navigation.mjs';
 // The daily series: the puzzle (daily/puzzles.json) and the classic paper (daily/papers.json).
 // Checks every entry in a bank with the WebAssembly engine, draws its picture, and builds the
 // pages and the social media post of each published day.
@@ -220,8 +221,8 @@ const STYLE = `
 @font-face{font-family:"IBM Plex Sans";src:url(FONTS/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif}
 main{max-width:860px;margin:0 auto;padding:20px 16px 64px}
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;margin-bottom:24px}
-a{color:var(--brass)}nav a{color:var(--ink);text-decoration:none}nav b{font-family:Newsreader,serif;font-size:22px;font-weight:600}
+main nav{display:flex;flex-wrap:wrap;gap:12px;font-size:15px;margin-bottom:24px}
+a{color:var(--brass)}main nav a{color:var(--ink);text-decoration:none}
 .kick{color:var(--brass);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 h1{font:500 clamp(26px,5vw,38px)/1.18 Newsreader,Georgia,serif;margin:8px 0 18px}
 .card{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
@@ -268,8 +269,8 @@ const head = (title, desc, fonts, extra = '') => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${extra}
 <link rel="icon" href="${fonts.replace('fonts', 'logo.svg')}" type="image/svg+xml">
-<style>${STYLE.replace(/FONTS/g, fonts)}</style></head>`;
-const nav = up => `<nav><a href="${up}"><b>Galileo</b></a><span><a href="${up}${HUB}/">Puzzles and papers</a> · <a href="${up}daily/">Daily puzzles</a> · <a href="${up}papers/">Classic papers</a> · <a href="${up}playground/">Playground</a></span></nav>`;
+<style>${STYLE.replace(/FONTS/g, fonts)}</style>${navigationAssets(fonts.replace(/fonts$/, ''))}</head>`;
+const nav = up => `<nav aria-label="Puzzles and papers"><span><a href="${up}${HUB}/">Puzzles and papers</a> · <a href="${up}daily/">Daily puzzles</a> · <a href="${up}papers/">Classic papers</a></span></nav>`;
 const follow = '<a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a>';
 
 // ---- classic paper pages ----
@@ -346,7 +347,7 @@ function paperPage(p, prev) {
 <meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">
 <meta property="og:image:alt" content="${esc(p.alt)}"><meta name="twitter:card" content="summary_large_image">`;
   return `${head(`${p.title} (${p.year}) · Galileo`, p.summary, '../../fonts', meta)}
-<body><main${p.beside ? ' class="wide"' : ''}>${nav('../../')}
+<body>${navigation('../../')}<main${p.beside ? ' class="wide"' : ''}>${nav('../../')}
 <div class="kick">${esc(label(p))} · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
 <h1>${esc(p.headline)}</h1>
 <img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
@@ -364,7 +365,7 @@ function paperArchive(days) {
   const items = days.slice().reverse().map(p => `<li><a href="${slug(p.date)}/"><img src="${slug(p.date)}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(p.authors)}, ${esc(p.year)}</small><span>${esc(p.headline)}</span></a></li>`).join('\n');
   return `${head('Classic papers · Galileo', 'A landmark paper every week, its calculation redone step by step in Galileo.', '../fonts',
     `<meta property="og:title" content="Classic papers · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
-<body><main>${nav('../')}
+<body>${navigation('../')}<main>${nav('../')}
 <div class="kick">Classic papers</div>
 <h1>A landmark paper every week, its calculation redone step by step.</h1>
 ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first paper is coming soon.</p>'}
@@ -381,7 +382,7 @@ function dayPage(p, prev) {
 <meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">
 <meta property="og:image:alt" content="${esc(p.alt)}"><meta name="twitter:card" content="summary_large_image">`;
   return `${head('Daily puzzle · ' + p.topic + ' · Galileo', p.question, '../../fonts', meta)}
-<body><main>${nav('../../')}
+<body>${navigation('../../')}<main>${nav('../../')}
 <div class="kick">Daily puzzle · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
 <h1>${esc(p.question)}</h1>
 <img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
@@ -398,7 +399,7 @@ function archivePage(days) {
   const items = days.slice().reverse().map(p => `<li><a href="${slug(p.date)}/"><img src="${slug(p.date)}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(longDate(p.date))} · ${esc(p.topic)}</small><span>${esc(p.question)}</span></a></li>`).join('\n');
   return `${head('Daily puzzles · Galileo', 'A short math puzzle every day, with the answer worked out step by step in Galileo.', '../fonts',
     `<meta property="og:title" content="Daily puzzles · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
-<body><main>${nav('../')}
+<body>${navigation('../')}<main>${nav('../')}
 <div class="kick">Daily puzzles</div>
 <h1>A short math puzzle every day, with the answer worked out step by step.</h1>
 ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first puzzle is coming soon.</p>'}
@@ -418,7 +419,7 @@ function hubPage(puzzles, papers) {
   const list = items => `<ol>\n${items.map(i => `<li><a href="../${esc(i.href)}"><img src="../${esc(i.href)}card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(i.small)}</small><span>${esc(i.text)}</span></a></li>`).join('\n')}\n</ol>`;
   return `${head('Puzzles and papers · Galileo', 'A short math puzzle every day and a landmark paper every week, worked out step by step in Galileo.', '../fonts',
     `<meta property="og:title" content="Puzzles and papers · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
-<body><main>${nav('../')}
+<body>${navigation('../')}<main>${nav('../')}
 <div class="kick">Puzzles and papers</div>
 <h1>A short math puzzle every day and a landmark paper every week, worked out step by step.</h1>
 <h2>Daily puzzles</h2>
