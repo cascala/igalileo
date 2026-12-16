@@ -10,6 +10,7 @@ import { makeEngine } from './engine.mjs';
 import { makeStore } from './store.mjs';
 import { puzzleSource } from './puzzle.mjs';
 import { mcp } from './mcp.mjs';
+import { DOORS } from './discovery.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, 'public');
@@ -39,6 +40,7 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
   });
   const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '?').split(',')[0].trim();
   const tokenOf = req => String(req.headers.authorization || '').replace(/^Bearer\s+/i, '') || null;
+  const baseOf = req => `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers.host}`;
   const sameKey = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
   return http.createServer(async (req, res) => {
@@ -50,6 +52,11 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization, Mcp-Session-Id, Mcp-Protocol-Version', 'Access-Control-Max-Age': '86400',
       });
       if (p === '/health') return send(res, 200, 'ok');
+      if (DOORS[p] && (req.method === 'GET' || req.method === 'HEAD')) {
+        const [type, make] = DOORS[p];
+        const made = make(baseOf(req));
+        return send(res, 200, typeof made === 'string' ? made : JSON.stringify(made, null, 1), { 'Content-Type': type, 'Cache-Control': 'public, max-age=3600' });
+      }
       if (p === '/mcp') {
         if (req.method === 'GET') return send(res, 405, 'This connector answers POST only.', { Allow: 'POST' });
         if (req.method === 'DELETE') return send(res, 200, '');
@@ -89,8 +96,7 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
       });
       if (req.method === 'HEAD') return res.end();
       if (ext === '.txt') {
-        const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0];
-        return res.end(fs.readFileSync(file, 'utf8').replaceAll('{BASE}', `${proto}://${req.headers.host}`));
+        return res.end(fs.readFileSync(file, 'utf8').replaceAll('{BASE}', baseOf(req)));
       }
       fs.createReadStream(file).pipe(res);
     } catch (e) { refuse(res, e); }

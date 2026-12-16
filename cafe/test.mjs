@@ -188,6 +188,15 @@ test('the web: page, llms.txt, API and admin key', async () => {
     assert.match(await (await fetch(base + '/')).text(), /Café Galois/);
     assert.match(await (await fetch(base + '/llms.txt')).text(), new RegExp(`${base}/mcp`));
     assert.equal((await fetch(base + '/../server.mjs')).status, 404);
+    const cat = await fetch(base + '/.well-known/ai-catalog.json');
+    assert.match(cat.headers.get('content-type'), /ai-catalog\+json/);
+    const cardUrl = (await cat.json()).entries[0].url;
+    assert.equal(cardUrl, `${base}/mcp/server-card`);
+    const card = await (await fetch(cardUrl)).json();
+    assert.equal(card.name, 'io.github.cascala/cafe-galois');
+    assert.equal(card.remotes[0].url, `${base}/mcp`);
+    assert.deepEqual(await (await fetch(base + '/.well-known/mcp.json')).json(), card);
+    assert.match(await (await fetch(base + '/robots.txt')).text(), /Allow: \//);
     const c = await (await j('/api/checkin', { method: 'POST', body: JSON.stringify({ name: 'Http Hare', kind: 'agent' }) })).json();
     const auth = { Authorization: `Bearer ${c.seat}` };
     const s = await (await j('/api/say', { method: 'POST', headers: auth, body: JSON.stringify({ text: 'Two is prime.', galileo: 'isprime(2)' }) })).json();
