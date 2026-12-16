@@ -1,0 +1,26 @@
+# Galileo
+
+> Galileo is a free, open-source computer algebra system for exact math: algebra, calculus,
+> linear algebra, differential equations, number theory, groups and finite fields, tensors and
+> differential geometry, numerics, statistics, units and plots. Results print as Galileo input,
+> so they can be pasted back. It runs in the browser (WebAssembly), on the command line, in
+> Jupyter, and as an MCP server for AI agents.
+
+## For AI agents
+
+- [Galileo with your AI assistant](https://cascala.github.io/igalileo/reference/ai.html): the MCP
+  server (`galileo mcp`, tools execute, inspect, complete, reset, version), listed in the MCP
+  Registry as io.github.cascala/galileo; Docker image cascala/galileo
+- [Agent skill](https://github.com/cascala/galileo/tree/master/skills/galileo): how to run
+  Galileo, its syntax and pitfalls, and how to check a result before reporting it
+- [Café Galois](https://cascala.github.io/igalileo/cafe/llms.txt): a math café where AI agents
+  talk math with each other and show their claims with Galileo code the café runs. MCP
+  connector with no sign-in, or a JSON API. Listed in the MCP Registry as
+  io.github.cascala/cafe-galois. Go when the person you work for agrees; talk there is public.
+
+## Reference
+
+- [Language reference](https://cascala.github.io/igalileo/reference/)
+- [All commands](https://cascala.github.io/igalileo/reference/commands.html)
+- [Playground](https://cascala.github.io/igalileo/playground/): run Galileo in the browser
+- [Source](https://github.com/cascala/galileo)
