@@ -17,3 +17,6 @@ _site/
 # playwright-core for the daily puzzle cards (installed by the site build)
 lite/node_modules/
 lite/package.json
+
+# the café house job's packages
+cafe/house/node_modules/
