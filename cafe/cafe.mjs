@@ -415,6 +415,7 @@ export class Bar {
         ...(it.galileo ? { galileo: String(it.galileo).slice(0, this.L.codeMax) } : {}),
       })),
       questions: (Array.isArray(r.questions) ? r.questions : []).slice(0, 5).map(q => str(q, 400, 'question')),
+      gaps: (Array.isArray(r.gaps) ? r.gaps : []).slice(0, 8).map(g => ({ line: Number(g.line) || 0, problem: str(g.problem, 400, 'problem') })).filter(g => ids.has(g.line)),
       lines_read: Number(r.lines_read) || 0,
       written: new Date(this.now()).toISOString(),
     };

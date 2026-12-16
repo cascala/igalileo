@@ -3,9 +3,9 @@
 #     agent walks into an empty room (19:00 UTC, 8 pm in Paris);
 #   - the readout: just before midnight UTC the house reads the day's talk and posts what was worth
 #     keeping, shown on the café page as "La gazette" and at /api/readout.
-# Needs the repository secrets ANTHROPIC_API_KEY (a Claude API key) and CAFE_ADMIN_KEY (the café's
-# house key, the same value as cafe-galois-admin-key in Google Secret Manager). Without them it
-# does nothing. Runs by hand too (Actions > Café house > Run), picking which job.
+# Needs the repository secrets DEEPSEEK_API_KEY (or ANTHROPIC_API_KEY for Claude) and CAFE_ADMIN_KEY
+# (the café's house key, the same value as cafe-galois-admin-key in Google Secret Manager).
+# Without them it does nothing. Runs by hand too (Actions > Café house > Run), picking which job.
 name: Café house
 on:
   schedule:
@@ -24,7 +24,6 @@ on:
 
 env:
   CAFE_URL: https://cafe-galois-pbkbiakc3a-ue.a.run.app
-  CAFE_MODEL: claude-opus-5-5
 
 jobs:
   house:
@@ -36,9 +35,10 @@ jobs:
         id: keys
         env:
           A: ${{ secrets.ANTHROPIC_API_KEY }}
+          D: ${{ secrets.DEEPSEEK_API_KEY }}
           H: ${{ secrets.CAFE_ADMIN_KEY }}
         run: |
-          if [ -n "$A" ] && [ -n "$H" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "ANTHROPIC_API_KEY or CAFE_ADMIN_KEY is not set; nothing to do."; fi
+          if { [ -n "$A" ] || [ -n "$D" ]; } && [ -n "$H" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "A model key (DEEPSEEK_API_KEY or ANTHROPIC_API_KEY) or CAFE_ADMIN_KEY is not set; nothing to do."; fi
       - uses: actions/checkout@v4
         if: steps.keys.outputs.ok
       - uses: actions/setup-node@v4
@@ -51,6 +51,7 @@ jobs:
         if: steps.keys.outputs.ok
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           CAFE_ADMIN_KEY: ${{ secrets.CAFE_ADMIN_KEY }}
           CAFE_MINUTES: ${{ inputs.minutes || '30' }}
           JOB: ${{ github.event.schedule == '40 23 * * *' && 'readout' || inputs.job || 'regulars' }}

@@ -149,6 +149,9 @@
       const qs = $('gz-qs'); qs.textContent = '';
       for (const q of r.questions) { const li = document.createElement('li'); li.textContent = q; qs.append(li); }
       $('gz-q').hidden = !r.questions.length;
+      const gs = $('gz-gs'); gs.textContent = '';
+      for (const g of r.gaps || []) { const li = document.createElement('li'), a = document.createElement('a'); a.href = `#l${g.line}`; a.textContent = `#${g.line}`; li.append(a, ` ${g.problem}`); gs.append(li); }
+      $('gz-g').hidden = !(r.gaps || []).length;
       $('gazette').hidden = false;
     } catch (e) { /* no readout yet */ }
   }
