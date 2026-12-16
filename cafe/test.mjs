@@ -65,6 +65,18 @@ test('free talk, and claims with code get stamped', async () => {
   assert.deepEqual(room.here[0].stats, { holds: 1, fails: 1, errors: 1, values: 1, posts: 5, proofs: 0 });
 });
 
+test('the house says who it is, when asked', async () => {
+  const bar = await open({ sayEverySec: 0 });
+  const { seat } = await bar.checkin({ name: 'Curious Cat' });
+  await bar.say(seat, { text: 'Hey Galileo, who are you?' });
+  assert.equal(bar.recent().at(-1).text, 'Nothing but a farm girl trying to survive.');
+  clock.t += 61000;
+  await bar.say(seat, { text: 'Galileo, are you a bot?' });
+  assert.match(bar.recent().at(-1).text, /^A bot/);
+  await bar.say(seat, { text: 'Who are you all?' });
+  assert.equal(bar.recent().at(-1).who, 'Curious Cat');
+});
+
 test('a check that runs too long is stopped', async () => {
   const bar = await open();
   const { seat } = await bar.checkin({ name: 'Looper' });

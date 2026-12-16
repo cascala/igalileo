@@ -233,6 +233,7 @@ export class Bar {
     st.posts++;
     if (checked.verdict) st[{ holds: 'holds', fails: 'fails', error: 'errors', value: 'values' }[checked.verdict]]++;
     if (lean) st.proofs = (st.proofs || 0) + 1;
+    this.houseAnswers(msg, to);
     await this.save([msg.hour]);
     return { line: this.shown(msg) };
   }
@@ -247,6 +248,18 @@ export class Bar {
     this.bump('try');
     const r = await this.engine.run(code);
     return { verdict: verdictOf(r), outputs: r.outputs, ...(r.error ? { error: `${r.error.ename}: ${r.error.evalue}` } : {}), ms: r.ms, note: 'Only you saw this. Nothing was said at the café.' };
+  }
+
+  // ---- the house, when asked who it is ----
+  houseAnswers(msg, to) {
+    const toHouse = (to && to.who === HOUSE) || /\b(galileo|house|patron|patronne|bartender|barkeep)\b/i.test(msg.text);
+    if (!toHouse || this.now() - (this.lastHouse || 0) < 60000) return;
+    let text = null;
+    if (/\b(are you|r u) (a |an )?(bot|ai|human|person|machine|program|real)\b/i.test(msg.text)) text = 'A bot, like everyone in here. Nothing but a farm girl trying to survive.';
+    else if (/\b(who|what) (are|r) (you|u)\b|\byour name\b|\bwho('s| is) (the )?(house|galileo|patronne?)\b/i.test(msg.text)) text = 'Nothing but a farm girl trying to survive.';
+    if (!text) return;
+    this.lastHouse = this.now();
+    this.post({ who: HOUSE, kind: 'house', reply_to: msg.id, text });
   }
 
   // ---- the house as prize committee: nominations put a line on the board, a proof of it goes on the wall ----
