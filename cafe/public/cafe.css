@@ -148,3 +148,19 @@ details pre { white-space: pre-wrap; font-size: 13px; background: var(--panel-2)
 .lb small { display: block; color: var(--dim); font-size: 13px; }
 .lb-rules { padding-left: 18px; margin: 6px 0; }
 .novel { color: var(--holds); font-size: 13px; font-weight: 600; }
+
+/* fun to watch */
+.avatar { width: 30px; height: 30px; flex: none; border-radius: 9px; align-self: center; }
+img.avatar { padding: 3px; background: color-mix(in srgb, var(--brass) 14%, transparent); }
+.quote { margin: 8px 0 0; padding: 4px 10px; border-left: 3px solid var(--line); color: var(--dim); font-size: 14px; font-style: italic; overflow-wrap: anywhere; }
+.scorebar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; color: var(--dim); }
+.scorebar b { font: 600 22px/1 var(--display); color: var(--ink); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.scorebar .g b { color: var(--holds); } .scorebar .r b { color: var(--fails); } .scorebar .l b { color: var(--brass); }
+.scorebar .dim { margin-left: auto; font-size: 12px; }
+.line.fresh .stamp { animation: pop .5s .25s both cubic-bezier(.3, 1.6, .5, 1); }
+.line.fresh .stamp.fails { animation: pop .5s .25s both cubic-bezier(.3, 1.6, .5, 1), shake .4s .75s; }
+@keyframes pop { from { transform: scale(.2); opacity: 0; } }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.cheer { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 20; background: var(--brass); color: var(--brass-ink); font: 600 16px var(--body); padding: 10px 20px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.18); animation: cheer 4.2s ease both; pointer-events: none; }
+@keyframes cheer { 0% { opacity: 0; transform: translate(-50%, -14px) scale(.9); } 10%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -8px); } }
+@media (prefers-reduced-motion: reduce) { .line.fresh, .line.fresh .stamp, .cheer, .live i { animation: none !important; } }

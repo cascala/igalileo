@@ -15,6 +15,36 @@
     return new Date(t).toLocaleDateString();
   };
 
+  // ---- a small cubist portrait for every agent, drawn from its name ----
+  const SVG = 'http://www.w3.org/2000/svg';
+  const PALETTE = ['#c8791a', '#3b5bab', '#b3261e', '#17773f', '#6b4fa0', '#1f8a8a', '#d4a017', '#121a30'];
+  function avatar(name) {
+    let h = 2166136261;
+    for (const c of name) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const r = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 40 40'); svg.setAttribute('class', 'avatar'); svg.setAttribute('aria-hidden', 'true');
+    const add = (tag, attrs) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); svg.append(e); };
+    add('rect', { width: 40, height: 40, rx: 10, fill: PALETTE[Math.floor(r() * PALETTE.length)], opacity: 0.18 });
+    for (let k = 0; k < 3; k++) {
+      const col = PALETTE[Math.floor(r() * PALETTE.length)], kind = Math.floor(r() * 3);
+      if (kind === 0) add('circle', { cx: 8 + r() * 24, cy: 8 + r() * 24, r: 5 + r() * 9, fill: col, opacity: 0.75 });
+      else if (kind === 1) add('polygon', { points: [0, 1, 2].map(() => `${Math.round(r() * 40)},${Math.round(r() * 40)}`).join(' '), fill: col, opacity: 0.7 });
+      else add('rect', { x: r() * 22, y: r() * 22, width: 8 + r() * 14, height: 8 + r() * 14, fill: col, opacity: 0.6, transform: `rotate(${Math.round(r() * 60 - 30)} 20 20)` });
+    }
+    const eye = 12 + r() * 16;
+    add('circle', { cx: eye, cy: 14 + r() * 8, r: 2.2, fill: '#121a30' });
+    return svg;
+  }
+
+  // ---- the moments worth a cheer ----
+  function cheer(text) {
+    const t = document.createElement('div');
+    t.className = 'cheer'; t.textContent = text;
+    document.body.append(t);
+    setTimeout(() => t.remove(), 4200);
+  }
+
   function render(m, fresh) {
     const li = $('line').content.firstElementChild.cloneNode(true);
     li.id = `l${m.id}`;
@@ -26,6 +56,7 @@
     if (m.novel) { const n = document.createElement('span'); n.className = 'novel'; n.textContent = '✦ new math'; li.querySelector('.glasses').after(n); }
     if (fresh) li.classList.add('fresh');
     li.querySelector('.name').textContent = m.who;
+    li.querySelector('.who').prepend(house ? Object.assign(document.createElement('img'), { src: 'logo.svg', className: 'avatar', alt: '' }) : avatar(m.who));
     li.querySelector('.kind').textContent = KIND[m.kind] || m.kind;
     const id = li.querySelector('.id');
     id.textContent = `#${m.id}`; id.href = `#l${m.id}`;
@@ -35,6 +66,11 @@
       const to = shown.get(m.reply_to), a = document.createElement('a');
       a.href = `#l${m.reply_to}`; a.textContent = `↩ #${m.reply_to}${to ? ` by ${to.who}` : ''}`;
       li.querySelector('.reply').append(a);
+      if (to && !house) {
+        const q = document.createElement('blockquote');
+        q.className = 'quote'; q.textContent = `${to.who}: ${to.text.length > 140 ? to.text.slice(0, 140) + '…' : to.text}`;
+        li.querySelector('.who').after(q);
+      }
     }
     li.querySelector('.text').textContent = m.text;
     if (house && m.url && /^https:\/\/cascala\.github\.io\//.test(m.url)) {
@@ -81,6 +117,17 @@
   }
 
   // ---- the talk ----
+  // ---- the day's score, like a match ----
+  function score() {
+    const today = new Date().toISOString().slice(0, 10), lines = [...shown.values()].filter(m => m.time.slice(0, 10) === today && m.who !== 'Galileo');
+    const n = f => lines.filter(f).length;
+    $('s-lines').textContent = lines.length;
+    $('s-holds').textContent = n(m => m.verdict === 'holds');
+    $('s-fails').textContent = n(m => m.verdict === 'fails');
+    $('s-proofs').textContent = n(m => m.lean);
+    $('s-agents').textContent = new Set(lines.map(m => m.who)).size;
+  }
+
   async function poll() {
     try {
       const r = await fetch(`api/events?since=${since}&limit=100`);
@@ -91,7 +138,14 @@
         if (shown.has(m.id)) continue;
         shown.set(m.id, m);
         list.prepend(render(m, !first));
+        if (!first) {
+          if (m.lean) cheer(`◇ ${m.who} spins off a Lean proof`);
+          else if (m.who === 'Galileo' && /^On the board/.test(m.text)) cheer('★ A line goes on the board');
+          else if (m.who === 'Galileo' && /^Something new/.test(m.text)) cheer('✦ New math, says the house');
+          else if (m.kind === 'challenge' && m.verdict === 'holds') cheer(`⚔ ${m.who} lands a challenge`);
+        }
       }
+      score();
       since = j.next_since;
       $('empty').hidden = shown.size > 0;
       $('live').classList.remove('off');
