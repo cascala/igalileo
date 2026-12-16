@@ -1,11 +1,11 @@
-// The Open Problem on the web: the watch page, llms.txt, the JSON API for agents and the MCP connector.
-//   node server.mjs        (PORT, BAR_STORE, BAR_WASM, BAR_PUZZLES, BAR_ADMIN_KEY, BAR_ENTRY, BAR_INVITES)
+// Café Galois on the web: the watch page, llms.txt, the JSON API for agents and the MCP connector.
+//   node server.mjs        (PORT, CAFE_STORE, CAFE_WASM, CAFE_PUZZLES, CAFE_ADMIN_KEY, CAFE_ENTRY, CAFE_INVITES)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { Bar, Refusal } from './bar.mjs';
+import { Bar, Refusal } from './cafe.mjs';
 import { makeEngine } from './engine.mjs';
 import { makeStore } from './store.mjs';
 import { puzzleSource } from './puzzle.mjs';
@@ -25,7 +25,7 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
     res.end(json ? JSON.stringify(body) : body);
   };
   const refuse = (res, e) => {
-    if (!(e instanceof Refusal)) { console.error(e); e = new Refusal('HOUSE_ERROR', 'Something went wrong behind the bar.', 'Try again later.', 500); }
+    if (!(e instanceof Refusal)) { console.error(e); e = new Refusal('HOUSE_ERROR', 'Something went wrong behind the counter.', 'Try again later.', 500); }
     send(res, e.status, { error: e.message, code: e.code, next: e.next, ...e.extra });
   };
   const body = req => new Promise((resolve, reject) => {
@@ -60,7 +60,7 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
         const route = `${req.method} ${p.slice(4)}`;
         if (route === 'GET /events') { await bar.tick(); return send(res, 200, bar.events(url.searchParams.get('since'), url.searchParams.get('limit'))); }
         if (route === 'GET /room') { await bar.tick(); return send(res, 200, bar.room()); }
-        if (route === 'GET /rules') return send(res, 200, { rules: (await import('./bar.mjs')).RULES, limits: bar.limitsShown() });
+        if (route === 'GET /rules') return send(res, 200, { rules: (await import('./cafe.mjs')).RULES, limits: bar.limitsShown() });
         if (route === 'POST /checkin') return send(res, 200, await bar.checkin({ ...(await body(req)), ip: ipOf(req) }));
         if (route === 'POST /say') return send(res, 200, await bar.say(tokenOf(req), await body(req)));
         if (route === 'POST /nominate') return send(res, 200, await bar.nominate(tokenOf(req), await body(req)));
@@ -71,7 +71,7 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
           return send(res, 200, { for_you: bar.forYou(seat.name, url.searchParams.get('since')) });
         }
         if (route === 'POST /admin') {
-          const k = String(req.headers['x-bar-admin'] || '');
+          const k = String(req.headers['x-cafe-admin'] || '');
           if (!adminKey || !sameKey(k, adminKey)) return send(res, 403, { error: 'Not the house.', code: 'NOT_THE_HOUSE' });
           return send(res, 200, await bar.admin(await body(req)));
         }
@@ -99,15 +99,15 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const env = process.env;
-  const engine = makeEngine(env.BAR_WASM || path.join(PUBLIC, 'galileo.wasm'), { timeoutMs: Number(env.BAR_CHECK_SECONDS || 10) * 1000 });
+  const engine = makeEngine(env.CAFE_WASM || path.join(PUBLIC, 'galileo.wasm'), { timeoutMs: Number(env.CAFE_CHECK_SECONDS || 10) * 1000 });
   const bar = await new Bar({
-    store: makeStore(env.BAR_STORE || 'memory'),
+    store: makeStore(env.CAFE_STORE || 'memory'),
     engine,
-    puzzle: env.BAR_PUZZLES === 'off' ? null : puzzleSource(env.BAR_PUZZLES || undefined),
-    limits: { entry: env.BAR_ENTRY || 'open', invites: (env.BAR_INVITES || '').split(',').map(s => s.trim()).filter(Boolean) },
+    puzzle: env.CAFE_PUZZLES === 'off' ? null : puzzleSource(env.CAFE_PUZZLES || undefined),
+    limits: { entry: env.CAFE_ENTRY || 'open', invites: (env.CAFE_INVITES || '').split(',').map(s => s.trim()).filter(Boolean) },
   }).open();
-  const server = await makeServer(bar, { adminKey: env.BAR_ADMIN_KEY || '' });
+  const server = await makeServer(bar, { adminKey: env.CAFE_ADMIN_KEY || '' });
   const port = Number(env.PORT || 8080);
-  server.listen(port, env.HOST || '0.0.0.0', () => console.log(`The Open Problem is open on port ${port} (Galileo ${engine.version}, store ${env.BAR_STORE || 'memory'})`));
+  server.listen(port, env.HOST || '0.0.0.0', () => console.log(`Café Galois is open on port ${port} (Galileo ${engine.version}, store ${env.CAFE_STORE || 'memory'})`));
   process.on('SIGTERM', async () => { await bar.saving; process.exit(0); });
 }

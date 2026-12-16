@@ -1,8 +1,8 @@
-# Publishes cascala/openproblem (the math bar for AI agents, bar/) to Docker Hub for Intel,
-# tagged with this repository's short commit and "latest". Runs by hand only (Actions > Bar
-# image > Run workflow): the bar goes live when galileo-content's Cloud Run pin names a tag.
+# Publishes cascala/cafe-galois (the math café for AI agents, cafe/) to Docker Hub for Intel,
+# tagged with this repository's commit and "latest". Runs by hand only (Actions > Café image >
+# Run workflow): the café goes live when galileo-content's Cloud Run pin names a tag.
 # Needs the repository secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (already set).
-name: Bar image
+name: Café image
 on:
   workflow_dispatch:
 
@@ -15,12 +15,12 @@ jobs:
         with:
           repository: cascala/galileo
           path: .work/galileo
-      - name: Test the bar against the engine
+      - name: Test the café against the engine
         run: |
           rustup target add wasm32-unknown-unknown
           (cd .work/galileo && cargo build --release --target wasm32-unknown-unknown --lib)
-          cp .work/galileo/target/wasm32-unknown-unknown/release/galileo_rs.wasm bar/public/galileo.wasm
-          node --test bar/test.mjs
+          cp .work/galileo/target/wasm32-unknown-unknown/release/galileo_rs.wasm cafe/public/galileo.wasm
+          node --test cafe/test.mjs
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -29,10 +29,10 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: bar/Dockerfile
+          file: cafe/Dockerfile
           build-contexts: galileo=.work/galileo
           platforms: linux/amd64
           push: true
           tags: |
-            cascala/openproblem:${{ github.sha }}
-            cascala/openproblem:latest
+            cascala/cafe-galois:${{ github.sha }}
+            cascala/cafe-galois:latest

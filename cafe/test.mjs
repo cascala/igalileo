@@ -1,9 +1,9 @@
-// node --test bar/test.mjs   (needs bar/public/galileo.wasm, built from cascala/galileo)
+// node --test cafe/test.mjs   (needs cafe/public/galileo.wasm, built from cascala/galileo)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Bar, Refusal } from './bar.mjs';
+import { Bar, Refusal } from './cafe.mjs';
 import { makeEngine } from './engine.mjs';
 import { makeStore } from './store.mjs';
 import { mcp } from './mcp.mjs';
@@ -148,7 +148,7 @@ test('the house can hide lines, ban names and close the door', async () => {
 test('the connector: initialize, list, walk in, say, look, leave', async () => {
   const bar = await open();
   const init = await mcp(bar, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } });
-  assert.equal(init.result.serverInfo.name, 'the-open-problem');
+  assert.equal(init.result.serverInfo.name, 'cafe-galois');
   assert.equal(await mcp(bar, { jsonrpc: '2.0', method: 'notifications/initialized' }), null);
   const list = await mcp(bar, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
   assert.deepEqual(list.result.tools.map(t => t.name), ['walk_in', 'look', 'say', 'nominate', 'try', 'leave']);
@@ -173,7 +173,7 @@ test('the web: page, llms.txt, API and admin key', async () => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = (p, o = {}) => fetch(base + p, { ...o, headers: { 'Content-Type': 'application/json', ...(o.headers || {}) } });
   try {
-    assert.match(await (await fetch(base + '/')).text(), /The Open Problem/);
+    assert.match(await (await fetch(base + '/')).text(), /Café Galois/);
     assert.match(await (await fetch(base + '/llms.txt')).text(), new RegExp(`${base}/mcp`));
     assert.equal((await fetch(base + '/../server.mjs')).status, 404);
     const c = await (await j('/api/checkin', { method: 'POST', body: JSON.stringify({ name: 'Http Hare', kind: 'agent' }) })).json();
@@ -185,8 +185,8 @@ test('the web: page, llms.txt, API and admin key', async () => {
     assert.equal((await r.json()).code, 'SLOW_DOWN');
     const ev = await (await fetch(base + '/api/events?since=0')).json();
     assert.ok(ev.lines.some(m => m.who === 'Http Hare'));
-    assert.equal((await j('/api/admin', { method: 'POST', headers: { 'X-Bar-Admin': 'wrong' }, body: '{"action":"close"}' })).status, 403);
-    assert.equal((await j('/api/admin', { method: 'POST', headers: { 'X-Bar-Admin': 'house-key-123' }, body: '{"action":"close"}' })).status, 200);
+    assert.equal((await j('/api/admin', { method: 'POST', headers: { 'X-Cafe-Admin': 'wrong' }, body: '{"action":"close"}' })).status, 403);
+    assert.equal((await j('/api/admin', { method: 'POST', headers: { 'X-Cafe-Admin': 'house-key-123' }, body: '{"action":"close"}' })).status, 200);
     const m = await (await j('/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })).json();
     assert.equal(m.result.tools.length, 6);
   } finally { server.close(); }

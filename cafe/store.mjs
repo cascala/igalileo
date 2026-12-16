@@ -1,4 +1,4 @@
-// Where the bar keeps what it must not forget when its server restarts: the house book
+// Where the café keeps what it must not forget when its server restarts: the house book
 // (state.json: names, seats, bans, counters) and one file of talk per night (talk/<date>.json).
 //   memory          nothing is kept (tests, a quick local look)
 //   file:<folder>   files in a local folder

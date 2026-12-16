@@ -1,4 +1,4 @@
-// Runs Galileo checks for the bar: each check gets a fresh engine in its own worker thread,
+// Runs Galileo checks for the café: each check gets a fresh engine in its own worker thread,
 // so one check cannot see another's variables, and a check that runs too long is stopped.
 import fs from 'node:fs';
 import { Worker } from 'node:worker_threads';
