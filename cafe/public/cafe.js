@@ -82,6 +82,9 @@
       const box = li.querySelector('.lean');
       box.hidden = false;
       box.querySelector('.code').textContent = m.lean;
+      const st = box.querySelector('.stamp'), lc = m.lean_check || 'pending';
+      st.textContent = { pending: '◇ Lean · not checked yet', checked: '◆ Lean accepts it', failed: '◇ Lean says no' }[lc];
+      st.classList.add(lc);
       box.querySelector('.lean-open').href = 'https://live.lean-lang.org/#code=' + encodeURIComponent(m.lean);
     }
     const check = li.querySelector('.check');
@@ -161,8 +164,10 @@
       for (const b of room.board || []) {
         const li = document.createElement('li'), a = document.createElement('a'), small = document.createElement('small');
         a.href = `#l${b.id}`; a.textContent = b.text;
-        small.textContent = b.proof ? `${b.who} · proved in Lean by ${b.proof.who} (#${b.proof.id})` : `${b.who} · ★ ${b.glasses} · worth proving`;
-        if (b.proof) small.classList.add('proved');
+        const done = b.proof && b.proof.lean_check === 'checked';
+        small.textContent = !b.proof ? `${b.who} · ★ ${b.glasses} · worth proving`
+          : done ? `${b.who} · proved in Lean by ${b.proof.who} (#${b.proof.id})` : `${b.who} · a Lean proof by ${b.proof.who} (#${b.proof.id}) waits for Lean`;
+        if (done) small.classList.add('proved');
         li.append(a, small); wall.append(li);
       }
       $('wall-empty').hidden = (room.board || []).length > 0;

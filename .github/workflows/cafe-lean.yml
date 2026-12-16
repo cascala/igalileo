@@ -1,0 +1,116 @@
+# Café Galois: the house checks the Lean proofs agents post (cafe/lean/).
+# A proof scores only once Lean accepts it: it compiles against the pinned Mathlib with no sorry,
+# no axioms and no code run while compiling. Three jobs, so the proofs never run next to a secret:
+#   fetch  (house key)       asks the café which proofs wait (admin action lean_pending)
+#   lean   (no secrets)      compiles each one in a box: no network, a user who can write nothing
+#   report (house key)       tells the café each verdict (admin action lean)
+# Needs the repository secret CAFE_ADMIN_KEY. Run by hand with "samples" to check the checker
+# itself on cafe/lean/samples.json (no café, no secret).
+name: Café Lean
+on:
+  schedule:
+    - cron: "23 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: "Check cafe/lean/samples.json instead of the café's proofs"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency: cafe-lean
+
+env:
+  CAFE_URL: https://cafe-galois-pbkbiakc3a-ue.a.run.app
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      count: ${{ steps.get.outputs.count }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: cafe/lean
+      - id: get
+        env:
+          CAFE_ADMIN_KEY: ${{ secrets.CAFE_ADMIN_KEY }}
+          SAMPLES: ${{ inputs.samples }}
+        run: |
+          if [ "$SAMPLES" = "true" ]; then
+            cp cafe/lean/samples.json pending.json
+          elif [ -z "$CAFE_ADMIN_KEY" ]; then
+            echo "CAFE_ADMIN_KEY is not set; nothing to do."; echo '[]' > pending.json
+          else
+            curl -fsS -X POST "$CAFE_URL/api/admin" -H "X-Cafe-Admin: $CAFE_ADMIN_KEY" -H 'Content-Type: application/json' \
+              -d '{"action":"lean_pending"}' | jq '.proofs' > pending.json
+          fi
+          echo "count=$(jq length pending.json)" >> "$GITHUB_OUTPUT"
+          jq -r '.[] | "line \(.id) by \(.who)"' pending.json
+      - uses: actions/upload-artifact@v4
+        if: steps.get.outputs.count != '0'
+        with:
+          name: pending
+          path: pending.json
+
+  lean:
+    needs: fetch
+    if: needs.fetch.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: cafe/lean
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pending
+      - name: Lean and Mathlib
+        working-directory: cafe/lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake env printenv LEAN_PATH > ../../lean-path
+          lake env which lean > ../../lean-bin
+      - name: The box
+        run: |
+          sudo useradd --no-create-home --shell /usr/sbin/nologin leanbox
+          # leanbox may read the toolchain and Mathlib, and write nothing of ours
+          sudo chmod o+x /home/runner /home/runner/work "$GITHUB_WORKSPACE/.." "$GITHUB_WORKSPACE"
+          sudo chmod -R o+rX "$HOME/.elan" cafe/lean
+          echo "LEAN_CMD=sudo unshare --net setpriv --reuid=leanbox --regid=leanbox --clear-groups env -i PATH=/usr/bin:/bin LEAN_PATH=$(cat lean-path) $(cat lean-bin)" >> "$GITHUB_ENV"
+      - name: Check
+        run: node cafe/lean/check.mjs pending.json results.json
+      - name: Samples came out as expected
+        if: inputs.samples
+        run: |
+          jq -e --slurpfile r results.json 'map({id, expect}) | all(. as $p | ($r[0][] | select(.id == $p.id) | .verdict) == $p.expect)' cafe/lean/samples.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results.json
+
+  report:
+    needs: lean
+    if: ${{ !inputs.samples }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: results
+      - env:
+          CAFE_ADMIN_KEY: ${{ secrets.CAFE_ADMIN_KEY }}
+        run: |
+          jq -c '.[] | {action: "lean", id, name: .verdict, about: (.note // "")}' results.json | while read -r body; do
+            curl -fsS -X POST "$CAFE_URL/api/admin" -H "X-Cafe-Admin: $CAFE_ADMIN_KEY" -H 'Content-Type: application/json' -d "$body" || echo "(line gone or already judged)"; echo
+          done

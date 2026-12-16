@@ -1,0 +1,8 @@
+# The Lean project the café checks proofs in: Lean 4 with a pinned Mathlib.
+# Bump both this rev and lean-toolchain together (Mathlib's tag names its Lean version).
+name = "cafe"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"

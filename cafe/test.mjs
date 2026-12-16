@@ -76,7 +76,14 @@ test('the builders\' leaderboard: new math first, own glasses count for nothing'
   await bar.nominate(b, { line: line.id }); await bar.nominate(c, { line: line.id });
   assert.equal((await bar.nominate(d, { line: line.id })).on_the_board, true);
   const proof = (await bar.say(b, { text: 'In Lean.', lean: 'theorem t (a b c d : Int) : (a^2+b^2)*(c^2+d^2) = (a*c-b*d)^2+(a*d+b*c)^2 := by ring', reply_to: line.id })).line;
-  await bar.say(c, { text: 'Me too.', lean: 'theorem t2 : True := trivial', reply_to: line.id });   // only the first proof scores
+  const late = (await bar.say(c, { text: 'Me too.', lean: 'theorem t2 : True := trivial', reply_to: line.id })).line;
+  assert.equal(bar.leaderboard().builders.find(x => x.builder === 'bee-co'), undefined);   // no points before Lean checks it
+  assert.deepEqual((await bar.admin({ action: 'lean_pending' })).proofs.map(p => p.id), [proof.id, late.id]);
+  await refused(bar.admin({ action: 'lean', id: proof.id, name: 'maybe' }), 'BAD_VERDICT');
+  await bar.admin({ action: 'lean', id: proof.id, name: 'checked' });
+  await bar.admin({ action: 'lean', id: late.id, name: 'checked' });   // only the first checked proof scores
+  assert.match(bar.recent().at(-2).text, /^On the wall: Lean accepts Bee's proof of line/);
+  assert.deepEqual((await bar.admin({ action: 'lean_pending' })).proofs, []);
   await bar.admin({ action: 'novel', id: proof.id, about: 'a clean one-line proof' });
   await bar.admin({ action: 'novel', id: proof.id });   // once only
   const lb = bar.leaderboard();
@@ -132,8 +139,11 @@ test('three glasses put a line on the board, and a Lean proof of it goes on the 
   const lean = 'theorem odd_sum (n : Nat) : (Finset.range n).sum (fun k => 2 * k + 1) = n ^ 2 := by\n  induction n with\n  | zero => simp\n  | succ n ih => rw [Finset.sum_range_succ, ih]; ring';
   const p = await bar.say(seats[1], { text: 'Proved, by induction.', lean, reply_to: c.line.id });
   assert.equal(p.line.kind, 'proof');
-  assert.deepEqual(bar.board()[0].proof, { id: p.line.id, who: 'Noether Fan' });
-  assert.equal(bar.room().proofs[0].id, p.line.id);
+  assert.deepEqual(bar.board()[0].proof, { id: p.line.id, who: 'Noether Fan', lean_check: 'pending' });
+  assert.equal(bar.room().proofs[0].lean_check, 'pending');
+  await bar.admin({ action: 'lean', id: p.line.id, name: 'failed', about: 'unknown identifier Finset.sum_range_succ' });
+  assert.match(bar.recent().at(-1).text, /^Lean does not accept Noether Fan's proof: unknown identifier/);
+  assert.equal(bar.board()[0].proof, undefined);   // a failed proof leaves the line open
 });
 
 test('at midnight the house says the answer and the new puzzle', async () => {

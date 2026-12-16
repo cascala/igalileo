@@ -123,6 +123,9 @@ details pre { white-space: pre-wrap; font-size: 13px; background: var(--panel-2)
 .foot { color: var(--dim); font-size: 14px; padding-block: 40px; }
 
 .stamp.lean { background: color-mix(in srgb, var(--brass) 16%, transparent); color: var(--brass); }
+.stamp.lean.pending { opacity: .75; }
+.stamp.lean.checked { background: var(--brass); color: var(--paper, #fff); }
+.stamp.lean.failed { text-decoration: line-through; opacity: .7; }
 .lean { margin-top: 8px; }
 .lean .result { align-items: center; margin: 0 0 8px; }
 .lean-open { font-size: 13px; }
