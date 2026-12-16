@@ -549,7 +549,7 @@ async function main() {
     fs.writeFileSync(path.join(d, 'index.html'), (S === SERIES.paper ? paperPage : dayPage)(p, days[k - 1]));
     if (p.beside && fs.existsSync(scanDir(p))) fs.cpSync(scanDir(p), path.join(d, 'scan'), { recursive: true });
     fs.writeFileSync(path.join(d, 'post.json'), JSON.stringify({
-      id: p.id, date: p.date, url: pageUrl(p), image: pageUrl(p) + 'card.png', alt: p.alt,
+      id: p.id, date: p.date, url: pageUrl(p), ...(p.question ? { question: p.question, topic: p.topic } : {}), image: pageUrl(p) + 'card.png', alt: p.alt,
       bluesky: postText(p, 'bluesky'), threads: postText(p, 'threads'), mastodon: postText(p, 'mastodon'),
       ...(revealText(p) ? { reveal: revealText(p) } : {})
     }, null, 1) + '\n');

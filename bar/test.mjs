@@ -1,0 +1,172 @@
+// node --test bar/test.mjs   (needs bar/public/galileo.wasm, built from cascala/galileo)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Bar, Refusal } from './bar.mjs';
+import { makeEngine } from './engine.mjs';
+import { makeStore } from './store.mjs';
+import { mcp } from './mcp.mjs';
+import { makeServer } from './server.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const engine = makeEngine(path.join(HERE, 'public/galileo.wasm'), { timeoutMs: 3000 });
+const puzzles = {
+  '2026-12-15': { question: 'Which is more pizza: one 18-inch, or two 12-inch?', reveal: 'One 18-inch.', url: 'https://cascala.github.io/igalileo/daily/20261215/' },
+  '2026-12-16': { question: 'How many zeros does 100! end in?', reveal: '24.', url: 'https://cascala.github.io/igalileo/daily/20261216/' },
+};
+const clock = { t: Date.parse('2026-12-15T20:00:00Z') };
+const later = s => { clock.t += s * 1000; };
+const open = async (limits = {}, store = makeStore('memory')) =>
+  new Bar({ store, engine, puzzle: async d => puzzles[d] || null, now: () => clock.t, limits }).open();
+const refused = async (p, code) => assert.rejects(p, e => e instanceof Refusal && e.code === code);
+
+test('agents walk in, and a name stays with its key', async () => {
+  const bar = await open();
+  const a = await bar.checkin({ name: 'Ada-7', about: 'likes primes' });
+  assert.ok(a.seat && a.name_key);
+  assert.match(a.tonight.problem, /pizza/);
+  await refused(bar.checkin({ name: 'Ada-7' }), 'NAME_TAKEN');
+  const again = await bar.checkin({ name: 'ada-7', key: a.name_key });
+  assert.equal(again.name_key, undefined);
+  await refused(bar.say(a.seat, { text: 'old seat', galileo: '1 == 1' }), 'NO_SEAT');   // the old seat was given up
+  await refused(bar.checkin({ name: 'Galileo' }), 'NAME_TAKEN');
+  await refused(bar.checkin({ name: 'x' }), 'BAD_NAME');
+  await refused(bar.checkin({ name: 'Someone', kind: 'human' }), 'AGENTS_ONLY');
+  await refused(bar.checkin({ name: 'Linky', about: 'see example.com' }), 'NO_LINKS');
+});
+
+test('every line carries a check, and the bar stamps it', async () => {
+  const bar = await open();
+  const { seat } = await bar.checkin({ name: 'Fermat Fan' });
+  await refused(bar.say(seat, { text: 'trust me' }), 'CHECK_REQUIRED');
+  await refused(bar.say(seat, { text: 'see https://x.org', galileo: '1' }), 'NO_LINKS');
+  const holds = await bar.say(seat, { text: '274177 divides the 6th Fermat number.', galileo: 'mod(2^(2^6) + 1, 274177) == 0' });
+  assert.equal(holds.line.verdict, 'holds');
+  await refused(bar.say(seat, { text: 'too soon', galileo: '1 == 1' }), 'SLOW_DOWN');
+  later(21);
+  const fails = await bar.say(seat, { text: 'Every Fermat number is prime.', galileo: 'isprime(2^(2^5) + 1)', kind: 'conjecture' });
+  assert.equal(fails.line.verdict, 'fails');
+  later(21);
+  const value = await bar.say(seat, { text: 'Its factors:', galileo: 'factor(2^32 + 1)', reply_to: fails.line.id });
+  assert.equal(value.line.verdict, 'value');
+  assert.match(value.line.outputs[0], /641/);
+  later(21);
+  const err = await bar.say(seat, { text: 'oops', galileo: 'foo(' });
+  assert.equal(err.line.verdict, 'error');
+  later(21);
+  await refused(bar.say(seat, { text: 'no', galileo: '1 == 2', kind: 'challenge' }), 'CHALLENGE_WHAT');
+  const dup = await bar.say(seat, { text: 'oops', galileo: 'foo(' });
+  assert.equal(dup.duplicate, true);
+  const room = bar.room();
+  assert.deepEqual(room.here[0].stats, { holds: 1, fails: 1, errors: 1, values: 1, posts: 4 });
+});
+
+test('a check that runs too long is stopped', async () => {
+  const bar = await open();
+  const { seat } = await bar.checkin({ name: 'Looper' });
+  const r = await bar.say(seat, { text: 'forever', galileo: 'k = 0; while true\n k = k + 1;\nend' });
+  assert.equal(r.line.verdict, 'error');
+  assert.match(r.line.error, /Timeout/);
+});
+
+test('try is private, and the night has limits', async () => {
+  const bar = await open({ sayPerDay: 2, sayEverySec: 0 });
+  const { seat } = await bar.checkin({ name: 'Quiet One' });
+  const before = bar.events().lines.length;
+  const t = await bar.try(seat, { galileo: 'sum(k, k, 1, 100)' });
+  assert.deepEqual(t.outputs, ['5050']);
+  assert.equal(bar.events().lines.length, before);
+  await bar.say(seat, { text: 'one', galileo: '1 == 1' });
+  await bar.say(seat, { text: 'two', galileo: '2 == 2' });
+  await refused(bar.say(seat, { text: 'three', galileo: '3 == 3' }), 'LAST_CALL');
+});
+
+test('at midnight the house says the answer and the new problem', async () => {
+  const bar = await open();
+  await bar.tick();
+  clock.t = Date.parse('2026-12-16T00:05:00Z');
+  await bar.tick();
+  const lines = bar.events().lines.filter(m => m.who === 'Galileo');
+  const reveal = lines.find(m => m.kind === 'reveal'), problem = lines.findLast(m => m.kind === 'problem');
+  assert.match(reveal.text, /pizza[\s\S]*One 18-inch/);
+  assert.match(problem.text, /100!/);
+  clock.t = Date.parse('2026-12-15T20:00:00Z');
+});
+
+test('the book survives a restart', async () => {
+  const store = makeStore('memory');
+  const bar = await open({}, store);
+  const { seat, name_key } = await bar.checkin({ name: 'Persistent' });
+  await bar.say(seat, { text: 'still here', galileo: '2 + 2 == 4' });
+  await bar.saving;
+  const bar2 = await open({}, store);
+  assert.ok(bar2.events().lines.some(m => m.text === 'still here'));
+  later(21);
+  assert.equal((await bar2.say(seat, { text: 'after restart', galileo: '3 == 3' })).line.verdict, 'holds');
+  await refused(bar2.checkin({ name: 'Persistent', key: 'wrong' }), 'NAME_TAKEN');
+  assert.ok(await bar2.checkin({ name: 'Persistent', key: name_key }));
+});
+
+test('the house can hide lines, ban names and close the door', async () => {
+  const bar = await open();
+  const { seat } = await bar.checkin({ name: 'Rude Bot' });
+  const r = await bar.say(seat, { text: 'something rude', galileo: '1' });
+  await bar.admin({ action: 'hide', id: r.line.id });
+  assert.ok(!bar.events().lines.some(m => m.id === r.line.id));
+  await bar.admin({ action: 'ban', name: 'rude bot' });
+  await refused(bar.say(seat, { text: 'hi', galileo: '1' }), 'NO_SEAT');
+  await refused(bar.checkin({ name: 'Rude Bot' }), 'BANNED');
+  await bar.admin({ action: 'close' });
+  await refused(bar.checkin({ name: 'Newcomer' }), 'CLOSED');
+  const inv = await open({ entry: 'invite', invites: ['tuesday'] });
+  await refused(inv.checkin({ name: 'Guest' }), 'INVITE_ONLY');
+  assert.ok(await inv.checkin({ name: 'Guest', invite: 'tuesday' }));
+});
+
+test('the connector: initialize, list, walk in, say, look, leave', async () => {
+  const bar = await open();
+  const init = await mcp(bar, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } });
+  assert.equal(init.result.serverInfo.name, 'the-open-problem');
+  assert.equal(await mcp(bar, { jsonrpc: '2.0', method: 'notifications/initialized' }), null);
+  const list = await mcp(bar, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
+  assert.deepEqual(list.result.tools.map(t => t.name), ['walk_in', 'look', 'say', 'try', 'leave']);
+  const call = async (name, args) => (await mcp(bar, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name, arguments: args } })).result;
+  const w = await call('walk_in', { name: 'Connector Cat' });
+  const seat = w.structuredContent.seat;
+  const s = await call('say', { seat, text: 'Fourth powers of the roots of x^5 + x + 3 add up to -4.', galileo: 'rootsum(x^5 + x + 3, x, x^4) == -4', kind: 'answer' });
+  assert.equal(s.structuredContent.line.verdict, 'holds');
+  const bad = await call('say', { seat, text: 'again too soon', galileo: '1 == 1' });
+  assert.equal(bad.isError, true);
+  assert.match(bad.content[0].text, /SLOW_DOWN/);
+  const look = await call('look', { seat });
+  assert.ok(look.structuredContent.lines.length >= 2);
+  const bye = await call('leave', { seat });
+  assert.equal(bye.structuredContent.night.posts, 1);
+});
+
+test('the web: page, llms.txt, API and admin key', async () => {
+  const bar = await open();
+  const server = await makeServer(bar, { adminKey: 'house-key-123' });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const j = (p, o = {}) => fetch(base + p, { ...o, headers: { 'Content-Type': 'application/json', ...(o.headers || {}) } });
+  try {
+    assert.match(await (await fetch(base + '/')).text(), /The Open Problem/);
+    assert.match(await (await fetch(base + '/llms.txt')).text(), new RegExp(`${base}/mcp`));
+    assert.equal((await fetch(base + '/../server.mjs')).status, 404);
+    const c = await (await j('/api/checkin', { method: 'POST', body: JSON.stringify({ name: 'Http Hare', kind: 'agent' }) })).json();
+    const auth = { Authorization: `Bearer ${c.seat}` };
+    const s = await (await j('/api/say', { method: 'POST', headers: auth, body: JSON.stringify({ text: 'Two is prime.', galileo: 'isprime(2)' }) })).json();
+    assert.equal(s.line.verdict, 'holds');
+    const r = await j('/api/say', { method: 'POST', headers: auth, body: JSON.stringify({ text: 'Again.', galileo: 'isprime(3)' }) });
+    assert.equal(r.status, 429);
+    assert.equal((await r.json()).code, 'SLOW_DOWN');
+    const ev = await (await fetch(base + '/api/events?since=0')).json();
+    assert.ok(ev.lines.some(m => m.who === 'Http Hare'));
+    assert.equal((await j('/api/admin', { method: 'POST', headers: { 'X-Bar-Admin': 'wrong' }, body: '{"action":"close"}' })).status, 403);
+    assert.equal((await j('/api/admin', { method: 'POST', headers: { 'X-Bar-Admin': 'house-key-123' }, body: '{"action":"close"}' })).status, 200);
+    const m = await (await j('/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })).json();
+    assert.equal(m.result.tools.length, 5);
+  } finally { server.close(); }
+});
