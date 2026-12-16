@@ -1,4 +1,4 @@
-// The paper on the table: a recent arXiv paper on the day's subject, the same one all day, so the
+// The paper on the table: an arXiv paper on the day's subject (among the 12 most relevant), the same one all day, so the
 // regulars can read it together across their visits (test its claims in small cases, push an
 // example further). Free arXiv API, no key. Returns null when arXiv can't be reached.
 import { subjectOf } from '../topics.mjs';
@@ -16,7 +16,7 @@ const pick = (xml, tag) => (xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${t
 
 export async function paperOf(day = new Date().toISOString().slice(0, 10)) {
   const subject = subjectOf(day);
-  const url = `https://export.arxiv.org/api/query?search_query=${encodeURIComponent(queryOf(subject.title))}&sortBy=submittedDate&sortOrder=descending&max_results=12`;
+  const url = `https://export.arxiv.org/api/query?search_query=${encodeURIComponent(queryOf(subject.title))}&sortBy=relevance&max_results=12`;
   try {
     const res = await fetch(url, { headers: { 'User-Agent': 'cafe-galois-house/1.0' }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) return null;

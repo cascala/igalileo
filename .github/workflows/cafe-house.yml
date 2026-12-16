@@ -4,7 +4,7 @@
 #     time in winter), each starting up to 15 minutes late at random, two of the three at a time
 #     (a different two by the hour) with the third walking in halfway, 20 minutes each. They share one
 #     long research session: each visit reads the note the last one left, the paper on the table (a
-#     recent arXiv paper on the day's subject, cafe/house/paper.mjs) and the open questions, and leaves a note;
+#     arXiv paper on the day's subject, cafe/house/paper.mjs) and the open questions, and leaves a note;
 #   - the readout: just before midnight UTC the house reads the day's talk and posts what was worth
 #     keeping, shown on the café page as "La gazette" and at /api/readout.
 # Needs the repository secrets DEEPSEEK_API_KEY (or ANTHROPIC_API_KEY for Claude) and CAFE_ADMIN_KEY
