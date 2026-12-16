@@ -15,15 +15,17 @@ export function navigation(root, section = '', tools = '') {
     ['Lessons', playground || section === 'home' ? '#lessons' : root + '#lessons', 'lessons'],
     ['Reference', root + 'reference/', 'reference'],
     ['Notebooks', root + 'lab/lab/index.html'],
-    ['Café', root + 'cafe/'],
+    ['Café', root + 'cafe/', 'cafe'],
     ['GitHub', 'https://github.com/cascala/galileo'],
   ];
   const more = [
     ['All lessons as a list', root + 'lessons/'],
     ['All commands', root + 'reference/commands.html'],
     ['Puzzles and papers', root + 'puzzles-and-papers/'],
+    ['Daily puzzles', root + 'daily/'],
+    ['Classic papers', root + 'papers/'],
     ['Galileo in your own page', root + 'embed/'],
-    ['Galileo with your AI assistant', root + 'reference/ai.html'],
+    ['AI assistants and MCP', root + 'reference/ai.html'],
   ];
   const link = ([label, href, key]) => {
     const route = playground && href.startsWith('#') ? ` data-nav="${key}"` : '';
@@ -31,22 +33,32 @@ export function navigation(root, section = '', tools = '') {
     return `<a href="${href}"${route}${current}>${label}</a>`;
   };
   const primary = links.map(link).join('\n      ');
-  const search = label => `<button type="button" class="find" data-search title="Search lessons and commands (press /)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>${label}</button>`;
+  const external = section === 'cafe' || section === 'signin';
+  const search = label => {
+    const icon = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`;
+    return external
+      ? `<a class="find" href="${root}#search">${icon}${label}</a>`
+      : `<button type="button" class="find" data-search title="Search lessons and commands (press /)">${icon}${label}</button>`;
+  };
+  const icon = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
+  const menu = `<nav class="menu" id="menu" aria-label="Menu"${section === 'signin' ? '' : ' hidden'}>
+    ${search('Search lessons and commands')}
+    ${primary}
+    ${more.map(link).join('\n    ')}
+  </nav>`;
   return `<header class="site-header">
   <div class="site-row">
-    <a class="brand" href="${root}"><img src="${root}logo.svg" alt="" width="30" height="30">Galileo</a>
+    <a class="brand" href="${root}"><img src="${section === 'cafe' ? '/' : root}logo.svg" alt="" width="30" height="30">Galileo</a>
     <nav class="links" aria-label="Main">
       ${primary}
       ${search('Search')}
     </nav>
     ${tools}
-    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    ${section === 'signin'
+      ? `<details><summary class="menu-btn" aria-label="Menu">${icon}</summary>${menu}</details>`
+      : `<button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon}</button>`}
   </div>
-  <nav class="menu" id="menu" aria-label="Menu" hidden>
-    ${search('Search lessons and commands')}
-    ${primary}
-    ${more.map(link).join('\n    ')}
-  </nav>
+  ${section === 'signin' ? '' : menu}
 </header>`;
 }
 

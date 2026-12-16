@@ -10,6 +10,8 @@ FROM node:22-bookworm-slim
 WORKDIR /bar
 COPY cafe/*.mjs ./
 COPY cafe/public ./public
+COPY lite/navigation.mjs /lite/navigation.mjs
+COPY site/navigation.css site/pages.js ./public/
 COPY site/fonts ./public/fonts
 COPY site/logo.svg ./public/logo.svg
 COPY --from=engine /galileo/target/wasm32-unknown-unknown/release/galileo_rs.wasm ./public/galileo.wasm

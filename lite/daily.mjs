@@ -12,7 +12,7 @@ import { navigation, navigationAssets } from './navigation.mjs';
 // daily/YYYYMMDD/ or papers/YYYYMMDD/ (the site build runs just after midnight UTC).
 // --site writes, for each published day, daily/<date>/index.html, card.png and post.json, and
 // the archive daily/index.html; once both series are written, puzzles-and-papers/index.html shows
-// the latest of each (a section of its own, apart from the lessons and not linked from them). Cards are drawn by a headless Chromium (playwright or
+// the latest of each (a section of its own, apart from the lessons). Cards are drawn by a headless Chromium (playwright or
 // playwright-core; CHROME=/path/to/chrome picks the browser).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -410,7 +410,7 @@ ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first puzzle is coming soon.</
 
 // ---- the section's front page: the latest of both series ----
 // Each --site run leaves its newest entries in <dir>/recent.json; the run that finds both
-// writes HUB/index.html beside them. Nothing else on the site links here.
+// writes HUB/index.html beside them.
 const HUB = 'puzzles-and-papers';
 const recentItem = p => S === SERIES.paper
   ? { href: `${S.dir}/${slug(p.date)}/`, small: `${p.authors}, ${p.year}`, text: p.headline }

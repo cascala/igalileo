@@ -151,5 +151,7 @@
     e.preventDefault();
     open();
   });
+  if (location.hash === '#search') open();
+  window.addEventListener('hashchange', () => { if (location.hash === '#search') open(); });
   window.GalileoSearch = { open, close };
 })();

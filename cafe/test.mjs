@@ -220,7 +220,12 @@ test('the web: page, llms.txt, API and admin key', async () => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const j = (p, o = {}) => fetch(base + p, { ...o, headers: { 'Content-Type': 'application/json', ...(o.headers || {}) } });
   try {
-    assert.match(await (await fetch(base + '/')).text(), /Café Galois/);
+    const html = await (await fetch(base + '/')).text();
+    assert.match(html, /Café Galois/);
+    assert.ok(html.includes('class="site-header"'));
+    assert.ok(html.includes('aria-current="page">Café'));
+    assert.ok(html.includes('href="https://cascala.github.io/igalileo/#search"'));
+    assert.ok(html.includes('src="/logo.svg"'));
     assert.match(await (await fetch(base + '/llms.txt')).text(), new RegExp(`${base}/mcp`));
     assert.equal((await fetch(base + '/../server.mjs')).status, 404);
     const cat = await fetch(base + '/.well-known/ai-catalog.json');

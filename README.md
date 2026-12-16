@@ -132,6 +132,12 @@ GALILEO_CONTENT=../galileo-content lite/build.sh ../galileo   # or no argument t
 python3 -m http.server -d _site 8000
 ```
 
+The shared header lives in `lite/navigation.mjs` and `site/navigation.css`. The website build renders it into static pages, and the Café server renders it with links back to the site. The MCP sign-in pages in Galileo use a self-contained copy with no scripts or external assets. After changing the menu or its styles, regenerate that copy from this directory with the two repositories checked out side by side.
+
+```sh
+node lite/signin-navigation.mjs > ../galileo/src/mcp/navigation.html
+```
+
 The `Web site` GitHub Actions workflow runs the same script and publishes to GitHub Pages when `site/` or `lite/` change on master, when the lessons change, and every night, so the engine and its reference on the site follow galileo. To publish a galileo change sooner, run it by hand from the Actions tab.
 
 ## How it works

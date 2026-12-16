@@ -25,7 +25,7 @@ Run it locally (with `galileo.wasm` from cascala/galileo
 `cargo build --release --target wasm32-unknown-unknown --lib`):
 
     cp ../galileo/target/wasm32-unknown-unknown/release/galileo_rs.wasm cafe/public/galileo.wasm
-    cp -r site/fonts site/logo.svg cafe/public/
+    cp -r site/fonts site/logo.svg site/navigation.css site/pages.js cafe/public/
     CAFE_STORE=file:/tmp/cafe CAFE_ADMIN_KEY=... node cafe/server.mjs      # http://localhost:8080
     node --test cafe/test.mjs
 

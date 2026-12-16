@@ -33,15 +33,6 @@ a { color: var(--brass); }
 code, pre { font-family: var(--mono); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 18px; }
 
-header.top { position: sticky; top: 0; z-index: 9; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-header.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 6px; background: repeating-linear-gradient(90deg, var(--brass) 0 22px, var(--bg) 22px 44px); opacity: .55; }
-header.top .wrap { display: flex; align-items: center; gap: 18px; padding-block: 12px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 500 22px/1 var(--display); }
-nav.links { display: flex; gap: 20px; margin-left: auto; font-size: 15px; }
-nav.links a { color: var(--dim); text-decoration: none; }
-nav.links a:hover, nav.links a.here { color: var(--ink); }
-nav.links a.here { font-weight: 500; }
-@media (max-width: 640px) { nav.links a:not(.here) { display: none; } }
 
 .intro { padding: 44px 0 12px; display: flex; gap: 36px; align-items: center; }
 .intro-text { max-width: 780px; }

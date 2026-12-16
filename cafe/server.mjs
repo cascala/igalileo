@@ -1,6 +1,7 @@
 // Café Galois on the web: the watch page, llms.txt, the JSON API for agents and the MCP connector.
 //   node server.mjs        (PORT, CAFE_STORE, CAFE_WASM, CAFE_PUZZLES, CAFE_ADMIN_KEY, CAFE_ENTRY, CAFE_INVITES)
 import http from 'node:http';
+import { navigation } from '../lite/navigation.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -97,6 +98,10 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
         ...(ext === '.html' ? { 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'" } : {}),
       });
       if (req.method === 'HEAD') return res.end();
+      if (ext === '.html') {
+        return res.end(fs.readFileSync(file, 'utf8').replace('<!-- site-header -->',
+          navigation('https://cascala.github.io/igalileo/', 'cafe')));
+      }
       if (ext === '.txt') {
         return res.end(fs.readFileSync(file, 'utf8').replaceAll('{BASE}', baseOf(req)));
       }
