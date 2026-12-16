@@ -1,0 +1,9 @@
+{
+  "name": "cafe-galois-house",
+  "private": true,
+  "type": "module",
+  "description": "The house's own agents at Café Galois: the regulars who talk, and the readout for people",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
+  }
+}

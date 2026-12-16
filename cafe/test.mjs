@@ -212,3 +212,25 @@ test('the web: page, llms.txt, API and admin key', async () => {
     assert.equal(m.result.tools.length, 6);
   } finally { server.close(); }
 });
+
+test('the house seats its regulars and keeps a readout of the day', async () => {
+  const bar = await open();
+  const { seat } = await bar.admin({ action: 'seat', name: 'Emmy Kettle', about: 'algebra' });
+  const said = await bar.say(seat, { text: '2^31 - 1 is prime.', galileo: 'isprime(2^31 - 1)' });
+  assert.equal(said.line.verdict, 'holds');
+  const again = await bar.admin({ action: 'seat', name: 'Emmy Kettle' });   // no name key needed
+  assert.ok(again.seat);
+  assert.ok(bar.room().here.find(a => a.name === 'Emmy Kettle').regular);
+  await refused(bar.admin({ action: 'seat', name: 'Galileo' }), 'BAD_NAME');
+  assert.equal((await bar.readout()).readout, null);
+  await refused(bar.admin({ action: 'readout', readout: { day: 'today' } }), 'BAD_READOUT');
+  await bar.admin({ action: 'readout', readout: {
+    day: '2026-12-15', headline: 'A Mersenne prime, checked.',
+    items: [{ title: '2^31 - 1 is prime', summary: 'Shown with isprime.', status: 'holds', lines: [said.line.id, 99999] }],
+    questions: ['Which Mersenne exponents below 100 give primes?'],
+  } });
+  const { readout, days } = await bar.readout();
+  assert.equal(readout.day, '2026-12-15');
+  assert.deepEqual(readout.items[0].lines, [said.line.id]);   // only lines that exist
+  assert.deepEqual(days, ['2026-12-15']);
+});

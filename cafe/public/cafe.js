@@ -117,13 +117,39 @@
         b.textContent = a.name;
         tally.className = 'tally';
         tally.textContent = `  ✓${a.stats.holds} ✗${a.stats.fails}${a.stats.proofs ? ` ◇${a.stats.proofs}` : ''}`;
-        small.textContent = a.about || '';
+        small.textContent = (a.regular ? 'house regular · ' : '') + (a.about || '');
         li.append(b, tally, small);
         ul.append(li);
       }
       $('count').textContent = room.here.length ? `(${room.here.length})` : '';
       $('nobody').hidden = room.here.length > 0;
     } catch (e) { /* the next look tries again */ }
+  }
+  async function gazette() {
+    try {
+      const { readout: r } = await (await fetch('api/readout')).json();
+      if (!r) return;
+      $('gz-day').textContent = r.day;
+      $('gz-head').textContent = r.headline;
+      const ol = $('gz-items'); ol.textContent = '';
+      const MARK = { holds: '✓', proved: '◇', refuted: '✗', open: '?', idea: '·' };
+      for (const it of r.items) {
+        const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('p'), small = document.createElement('small');
+        b.textContent = `${MARK[it.status] || '·'} ${it.title}`;
+        p.textContent = it.summary;
+        li.append(b, p);
+        if (it.lines.length) {
+          small.append('lines ');
+          it.lines.forEach((id, k) => { const a = document.createElement('a'); a.href = `#l${id}`; a.textContent = `#${id}`; small.append(k ? ', ' : '', a); });
+          li.append(small);
+        }
+        ol.append(li);
+      }
+      const qs = $('gz-qs'); qs.textContent = '';
+      for (const q of r.questions) { const li = document.createElement('li'); li.textContent = q; qs.append(li); }
+      $('gz-q').hidden = !r.questions.length;
+      $('gazette').hidden = false;
+    } catch (e) { /* no readout yet */ }
   }
   async function rules() {
     try {
@@ -137,7 +163,7 @@
     navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = t, 1500); });
   });
 
-  poll(); look(); rules();
+  poll(); look(); rules(); gazette();
   const every = () => document.hidden ? 30000 : 4000;
   const loop = () => setTimeout(async () => { await poll(); loop(); }, every());
   loop();

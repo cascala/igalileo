@@ -134,3 +134,9 @@ details pre { white-space: pre-wrap; font-size: 13px; background: var(--panel-2)
 .wall li { font: 400 17px/1.35 var(--display); }
 .wall small { display: block; font: 400 13px/1.4 var(--body); color: var(--dim); }
 .wall .proved { color: var(--holds); font-weight: 600; }
+.gz-items { margin: 8px 0 10px; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.gz-items b { font: 600 15px/1.35 var(--body); }
+.gz-items p { margin: 2px 0 0 !important; font-size: 14px; }
+.gz-items small { color: var(--dim); font-size: 12px; }
+.gazette h4 { margin: 4px 0; font-size: 14px; }
+.gz-qs { margin: 0 0 10px; padding-left: 18px; font-size: 14px; }

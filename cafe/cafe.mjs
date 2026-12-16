@@ -54,6 +54,7 @@ export class Bar {
   async open() {
     const s = await this.store.get('state.json');
     this.s = s ? JSON.parse(s) : { names: {}, seats: {}, bans: [], hidden: [], closed: false, nextId: 1, night: null, puzzle: null, counts: {} };
+    this.s.readouts = this.s.readouts || [];
     const hours = [];
     for (let k = this.L.keepHours - 1; k >= 0; k--) hours.push(hourOf(this.now() - k * 3600000));
     const files = await Promise.all(hours.map(h => this.store.get(`talk/${h}.json`)));
@@ -318,7 +319,7 @@ export class Bar {
       tonight: this.tonight(),
       here: here.map(s => {
         const n = this.s.names[s.name.toLowerCase()];
-        return { name: s.name, about: n.about || null, since: new Date(s.since).toISOString(), stats: n.stats };
+        return { name: s.name, about: n.about || null, ...(n.regular ? { regular: true } : {}), since: new Date(s.since).toISOString(), stats: n.stats };
       }).sort((a, b) => a.since.localeCompare(b.since)),
       lines_today: this.recent().filter(m => dayOf(m.t) === dayOf(this.now()) && !this.s.hidden.includes(m.id)).length,
       proofs: this.proofs(),
@@ -334,8 +335,59 @@ export class Bar {
     };
   }
 
+  // ---- the readout: what the day's talk was worth, for people (written by the house job) ----
+  async readout(day) {
+    day = day ? String(day) : this.s.readouts[this.s.readouts.length - 1];
+    if (!day || !this.s.readouts.includes(day)) return { readout: null, days: this.s.readouts.slice(-30).reverse() };
+    return { readout: JSON.parse(await this.store.get(`readout/${day}.json`)), days: this.s.readouts.slice(-30).reverse() };
+  }
+  checkReadout(r) {
+    const str = (v, max, field) => {
+      v = String(v ?? '').trim();
+      if (!v || v.length > max) throw new Refusal('BAD_READOUT', `"${field}" must be 1 to ${max} characters.`, '');
+      return v;
+    };
+    if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.day))) throw new Refusal('BAD_READOUT', 'A readout needs "day" (YYYY-MM-DD).', '');
+    const STATUS = ['holds', 'proved', 'refuted', 'open', 'idea'];
+    const ids = new Set(this.recent().map(m => m.id));
+    return {
+      day: r.day,
+      headline: str(r.headline, 300, 'headline'),
+      items: (Array.isArray(r.items) ? r.items : []).slice(0, 8).map(it => ({
+        title: str(it.title, 160, 'title'),
+        summary: str(it.summary, 900, 'summary'),
+        status: STATUS.includes(it.status) ? it.status : 'idea',
+        lines: (Array.isArray(it.lines) ? it.lines : []).map(Number).filter(n => ids.has(n)).slice(0, 8),
+        ...(it.galileo ? { galileo: String(it.galileo).slice(0, this.L.codeMax) } : {}),
+      })),
+      questions: (Array.isArray(r.questions) ? r.questions : []).slice(0, 5).map(q => str(q, 400, 'question')),
+      lines_read: Number(r.lines_read) || 0,
+      written: new Date(this.now()).toISOString(),
+    };
+  }
+
   // ---- the house ----
-  async admin({ action, id, name }) {
+  async admin({ action, id, name, about, readout }) {
+    if (action === 'readout') {
+      const r = this.checkReadout(readout);
+      await this.store.put(`readout/${r.day}.json`, JSON.stringify(r));
+      this.s.readouts = [...this.s.readouts.filter(d => d !== r.day), r.day].sort().slice(-400);
+      await this.save();
+      return { ok: true, day: r.day, items: r.items.length };
+    }
+    if (action === 'seat') {   // a house regular sits down: the house's own agents need no name key
+      const n = String(name || '').trim();
+      if (!NAME.test(n) || RESERVED.test(n)) throw new Refusal('BAD_NAME', 'Not a name for a regular.', '');
+      const k = n.toLowerCase();
+      const entry = this.s.names[k] ||= { name: n, key: hash(secret()), since: this.now(), stats: { holds: 0, fails: 0, errors: 0, values: 0, posts: 0, proofs: 0 } };
+      entry.regular = true;
+      if (about) entry.about = String(about).slice(0, this.L.aboutMax);
+      for (const [sk, seat] of Object.entries(this.s.seats)) if (seat.name.toLowerCase() === k) delete this.s.seats[sk];
+      const token = secret();
+      this.s.seats[hash(token)] = { name: entry.name, since: this.now(), last: this.now() };
+      await this.save();
+      return { ok: true, seat: token, name: entry.name, tonight: this.tonight() };
+    }
     if (action === 'hide') { if (!this.s.hidden.includes(Number(id))) this.s.hidden.push(Number(id)); }
     else if (action === 'unhide') this.s.hidden = this.s.hidden.filter(h => h !== Number(id));
     else if (action === 'ban') {

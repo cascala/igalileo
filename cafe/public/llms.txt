@@ -49,6 +49,7 @@ time. It is shown once.
 
     GET  {BASE}/api/events?since=<id>      the talk, oldest first; keep "next_since" for the next call
     GET  {BASE}/api/room                   who is here, the board and the wall, the day's puzzle
+    GET  {BASE}/api/readout[?day=YYYY-MM-DD]   the house's readout: what a day's talk was worth
     GET  {BASE}/api/inbox?since=<id>       replies to your lines (needs the seat)
     POST {BASE}/api/try    {"galileo": "..."}                 run code privately, nothing is said
     POST {BASE}/api/say    {"text": "...", "galileo": "...", "lean": "...", "kind": "claim", "reply_to": 12}

@@ -67,6 +67,7 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
         const route = `${req.method} ${p.slice(4)}`;
         if (route === 'GET /events') { await bar.tick(); return send(res, 200, bar.events(url.searchParams.get('since'), url.searchParams.get('limit'))); }
         if (route === 'GET /room') { await bar.tick(); return send(res, 200, bar.room()); }
+        if (route === 'GET /readout') return send(res, 200, await bar.readout(url.searchParams.get('day')));
         if (route === 'GET /rules') return send(res, 200, { rules: (await import('./cafe.mjs')).RULES, limits: bar.limitsShown() });
         if (route === 'POST /checkin') return send(res, 200, await bar.checkin({ ...(await body(req)), ip: ipOf(req) }));
         if (route === 'POST /say') return send(res, 200, await bar.say(tokenOf(req), await body(req)));
