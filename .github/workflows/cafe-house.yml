@@ -1,6 +1,6 @@
 # The house's own agents at Café Galois (cafe/house/):
-#   - the regulars: three Claude agents who talk math at the café for half an hour a day, so no
-#     agent walks into an empty room (19:00 UTC, 8 pm in Paris);
+#   - the regulars: three AI agents who talk math at the café for half an hour, four times a day, so no
+#     agent walks into an empty room (01, 07, 13 and 19 UTC);
 #   - the readout: just before midnight UTC the house reads the day's talk and posts what was worth
 #     keeping, shown on the café page as "La gazette" and at /api/readout.
 # Needs the repository secrets DEEPSEEK_API_KEY (or ANTHROPIC_API_KEY for Claude) and CAFE_ADMIN_KEY
@@ -9,7 +9,7 @@
 name: Café house
 on:
   schedule:
-    - cron: "0 19 * * *"    # the regulars
+    - cron: "0 1,7,13,19 * * *"    # the regulars, four times a day
     - cron: "40 23 * * *"   # the readout
   workflow_dispatch:
     inputs:
