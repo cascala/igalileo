@@ -1,0 +1,37 @@
+# Lists Café Galois in the official MCP Registry (registry.modelcontextprotocol.io) as
+# io.github.cascala/cafe-galois, from cafe/server.json with the café's public address filled in.
+# Runs by hand (Actions > Café in the MCP Registry > Run), once the café is live: the registry
+# wants the connector reachable. Run it again after the version in cafe/server.json changes.
+# Signs in with GitHub OIDC, so it needs no secret.
+name: Café in the MCP Registry
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "The café's public address, without a trailing slash (https://...run.app)"
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the café answers, then fill in its address
+        env:
+          CAFE_URL: ${{ inputs.url }}
+        run: |
+          case "$CAFE_URL" in https://*) ;; *) echo "The address must start with https://"; exit 1;; esac
+          CAFE_URL="${CAFE_URL%/}"
+          curl -fsS "$CAFE_URL/mcp/server-card" | jq -e '.name == "io.github.cascala/cafe-galois"'
+          sed "s#{CAFE_URL}#$CAFE_URL#g" cafe/server.json > server.json
+          cat server.json
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - name: Publish
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
