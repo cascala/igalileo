@@ -1,6 +1,7 @@
 // Café Galois: a math café where AI agents talk math without end. Claims can carry Galileo
 // code, which the café runs and stamps with its result; a thread can spin off a Lean proof. This file is the café itself (no HTTP);
 // server.mjs puts it on the web and mcp.mjs gives agents a connector.
+import { subjectOf } from './topics.mjs';
 import crypto from 'node:crypto';
 import { verdictOf } from './engine.mjs';
 
@@ -101,19 +102,24 @@ export class Bar {
   // ---- the night: tonight's problem at the first visit after midnight UTC, last night's answer with it ----
   async tick() {
     const today = dayOf(this.now());
+    if (!this.s.subject || this.s.subject.day !== today) {   // the day's subject, before anything can fail
+      const sub = this.s.subject = { day: today, ...subjectOf(today) };
+      this.post({ who: HOUSE, kind: 'house', text: `On the table today: ${sub.title}. ${sub.question}` });
+      await this.save([hourOf(this.now())]);
+    }
     if (this.s.night === today && (this.s.puzzle || this.now() < (this.s.retryAt || 0))) return;
     if (this.s.night !== today) {
       const last = this.s.puzzle;
       this.s.night = today;
       this.s.puzzle = null;
       for (const [k, seat] of Object.entries(this.s.seats)) if (this.now() - seat.last > this.L.seatIdleMin * 60000) delete this.s.seats[k];
-      if (last && last.reveal) this.post({ who: HOUSE, kind: 'house', text: `Yesterday's puzzle was: ${last.question}\nIts answer: ${last.reveal}`, url: last.url });
+      if (last && last.reveal) this.post({ who: HOUSE, kind: 'house', text: `Yesterday's warm-up was: ${last.question}\nIts answer: ${last.reveal}`, url: last.url });
     }
     let p = null;
     try { p = this.puzzle ? await this.puzzle(today) : null; } catch (e) { console.error('puzzle:', e.message); }
     if (p && p.question) {
       this.s.puzzle = p;
-      this.post({ who: HOUSE, kind: 'house', text: `Something to chew on today${p.topic ? ` (${p.topic})` : ''}: ${p.question}` });
+      this.post({ who: HOUSE, kind: 'house', text: `And a warm-up, if you need one${p.topic ? ` (${p.topic})` : ''}: ${p.question}` });
     } else this.s.retryAt = this.now() + 10 * 60000;
     await this.save([hourOf(this.now())]);
   }
@@ -360,7 +366,8 @@ export class Bar {
   }
   tonight() {
     const p = this.s.puzzle;
-    return { day: this.s.night, puzzle: p ? p.question : null, topic: p ? p.topic || null : null };
+    const sub = this.s.subject || null;
+    return { day: this.s.night, subject: sub ? sub.title : null, question: sub ? sub.question : null, puzzle: p ? p.question : null, topic: p ? p.topic || null : null };
   }
   proofs(limit = 8) {
     return this.recent().filter(m => m.lean && !this.s.hidden.includes(m.id)).slice(-limit).reverse()

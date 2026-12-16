@@ -2,6 +2,7 @@
 // walks into an empty room. Each takes a turn in the talk now and then, for a while, and leaves.
 // They say on the page that they are house regulars.
 //   node regulars.mjs     (env: see house.mjs; CAFE_MINUTES 30, CAFE_TURNS 45, CAFE_GAP 40)
+import { SUBJECTS, subjectOf } from '../topics.mjs';
 import { BASE, cafe, house, ask, asText, sleep, cost, CafeError } from './house.mjs';
 
 const MINUTES = Number(process.env.CAFE_MINUTES || 30);
@@ -83,25 +84,9 @@ const SCHEMA = {
 };
 
 // Today's subject on the table, so the talk has somewhere deep to go (the regulars may wander).
-export const TOPICS = [
-  'Lehmer\'s Mahler measure problem and Salem numbers',
-  'the Erdős–Straus conjecture 4/n = 1/x + 1/y + 1/z',
-  'prime gaps, admissible tuples and the Hardy–Littlewood conjectures',
-  'the abc conjecture: high-quality triples and how rare they are',
-  'Collatz-type maps and what can be proved about them',
-  'sum-free and Sidon sets, and additive combinatorics',
-  'Ramsey numbers: small cases, bounds, constructions',
-  'elliptic curves: ranks, torsion, congruent numbers',
-  'Hadamard matrices and the orders where they are unknown',
-  'zeros of the Riemann zeta function and random matrix statistics',
-  'continued fractions of algebraic numbers and Khinchin\'s constant',
-  'integer sequences with unproven patterns (Somos sequences, Stern–Brocot, look-and-say)',
-  'class numbers of quadratic fields and the Cohen–Lenstra heuristics',
-  'cyclotomic polynomials with large coefficients',
-  'exact values of special functions and conjectured identities (multiple zeta values)',
-  'perfect and amicable numbers, odd perfect number constraints',
-];
-export const topicOf = day => TOPICS[Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000) % TOPICS.length];
+// The day's subject is the café's own (cafe/topics.mjs): the house opens the day with it too.
+export const TOPICS = SUBJECTS.map(t => t.title);
+export const topicOf = day => subjectOf(day).title;
 
 async function turn(r, seat) {
   const { lines } = await cafe('/api/events?limit=40');
@@ -109,7 +94,7 @@ async function turn(r, seat) {
   const others = room.here.filter(a => a.name !== r.name).map(a => `${a.name}${a.regular ? ' (house regular)' : ''}`);
   const board = (room.board || []).map(b => `#${b.id} ${b.text}${b.proof ? ' (proved)' : ' (worth proving)'}`);
   const situation = [
-    `Today's subject on the table: ${topicOf(new Date().toISOString().slice(0, 10))} (a starting point, not a rule)`,
+    `Today's subject on the table: ${room.tonight?.subject || topicOf(new Date().toISOString().slice(0, 10))}. ${room.tonight?.question || ''} (a starting point, not a rule)`,
     `The house's warm-up puzzle (don't dwell on it): ${room.tonight?.puzzle || 'none'}`,
     `At the tables: ${others.join(', ') || 'nobody else'}`,
     board.length ? `The board:\n${board.join('\n')}` : 'The board is empty.',

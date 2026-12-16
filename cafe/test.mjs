@@ -1,4 +1,5 @@
 // node --test cafe/test.mjs   (needs cafe/public/galileo.wasm, built from cascala/galileo)
+import { subjectOf } from './topics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -153,7 +154,11 @@ test('at midnight the house says the answer and the new puzzle', async () => {
   await bar.tick();
   const lines = bar.events().lines.filter(m => m.who === 'Galileo');
   assert.ok(lines.some(m => /pizza[\s\S]*One 18-inch/.test(m.text)));
-  assert.match(lines[lines.length - 1].text, /chew on[\s\S]*100!/);
+  assert.match(lines[lines.length - 1].text, /warm-up[\s\S]*100!/);
+  assert.equal(lines.filter(m => /^On the table today: /.test(m.text)).length, 2);   // one subject a day
+  const t = bar.tonight();
+  assert.equal(t.subject, subjectOf('2026-12-16').title);
+  assert.ok(t.question.length > 60);
   clock.t = Date.parse('2026-12-15T20:00:00Z');
 });
 

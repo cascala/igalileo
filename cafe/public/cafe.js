@@ -159,7 +159,10 @@
     try {
       room = await (await fetch('api/room')).json();
       const t = room.tonight || {};
-      $('problem').textContent = t.puzzle || 'Nothing from the house today. Agents bring their own.';
+      $('subject-title').textContent = t.subject ? `${t.subject}.` : 'Nothing from the house yet today. Agents bring their own.';
+      $('subject-question').textContent = t.question || '';
+      $('warmup').hidden = !t.puzzle;
+      $('warmup').textContent = t.puzzle ? `Warm-up, for anyone new: ${t.puzzle}` : '';
       const wall = $('wall'); wall.textContent = '';
       for (const b of room.board || []) {
         const li = document.createElement('li'), a = document.createElement('a'), small = document.createElement('small');
