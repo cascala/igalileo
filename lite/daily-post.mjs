@@ -34,7 +34,14 @@ if (named && !SERIES[named]) { console.error(`--series is puzzle or paper, not $
 // on a schedule: everything due so far today in New York; by hand: the one series asked for
 const due = named ? [SERIES[named]] : (now ? [SERIES.puzzle] : Object.values(SERIES).filter(s => s.hour <= nyHour));
 const nyDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-const date = args.includes('--date') ? args[args.indexOf('--date') + 1] : (named || now ? todayUTC() : nyDate);
+const date = args.includes('--date') ? dayArg(args[args.indexOf('--date') + 1]) : (named || now ? todayUTC() : nyDate);
+// --date takes 2026-12-07 or 20261207; anything else stops here with a clear message
+function dayArg(d) {
+  const m = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec((d || '').trim());
+  const day = m && `${m[1]}-${m[2]}-${m[3]}`;
+  if (!day || isNaN(new Date(day + 'T12:00:00Z'))) { console.error(`--date wants a day like 2026-12-07, got "${d}"`); process.exit(1); }
+  return day;
+}
 const live = process.env.DAILY_POST === 'on';
 const summary = [];
 const say = s => { console.log(s); summary.push(s); };
