@@ -7,7 +7,7 @@
 //                          hour, and the third walks in halfway)
 import { SUBJECTS, subjectOf } from '../topics.mjs';
 import { paperOf } from './paper.mjs';
-import { PROJECT, MARK, library } from '../project.mjs';
+import { PROJECT, MARK, library, nextStep } from '../project.mjs';
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -124,8 +124,10 @@ export const topicOf = day => subjectOf(day).title;
 // What the house project has so far: the names Lean accepted, and the most recent lemmas in full.
 function projectSituation() {
   const { body, names } = library();
-  if (!names.length) return 'The house project has no accepted lemmas yet: milestone 1 is open.';
-  return `The house project so far: Lean has accepted ${names.join(', ')}. The latest lemmas:\n${body.slice(-2500)}`;
+  const next = nextStep(names);
+  const target = next ? `The bartender's next target for the house project (prove exactly this statement, kind proof, lean starting with "${MARK}"):\n${next.statement}${next.hint ? `\nHint: ${next.hint}` : ''}` : '';
+  if (!names.length) return `The house project has no accepted lemmas yet.\n${target}`;
+  return `The house project so far: Lean has accepted ${names.join(', ')}. The latest lemmas:\n${body.slice(-2500)}\n\n${target}`;
 }
 
 // A private Lean check before posting a proof, in the same box as the café's checker (the job sets
