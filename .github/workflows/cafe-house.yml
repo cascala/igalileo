@@ -51,6 +51,19 @@ jobs:
           node-version: 22
       - run: npm ci --prefix cafe/house
         if: steps.keys.outputs.ok
+      # The regulars try their Lean proofs privately before posting, in the same box as the café's
+      # checker (cafe-lean.yml): no network, a user who can write nothing, an empty environment.
+      - name: Lean and Mathlib, for the regulars' private checks
+        if: steps.keys.outputs.ok && (github.event.schedule != '40 23 * * *') && (inputs.job || 'regulars') == 'regulars'
+        working-directory: cafe/lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get > /dev/null
+          sudo useradd --no-create-home --shell /usr/sbin/nologin leanbox
+          sudo chmod o+x /home/runner /home/runner/work "$GITHUB_WORKSPACE/.." "$GITHUB_WORKSPACE"
+          sudo chmod -R o+rX "$HOME/.elan" .
+          echo "LEAN_CMD=sudo unshare --net setpriv --reuid=leanbox --regid=leanbox --clear-groups env -i PATH=/usr/bin:/bin LEAN_PATH=$(lake env printenv LEAN_PATH) $(lake env which lean)" >> "$GITHUB_ENV"
       - name: Run
         if: steps.keys.outputs.ok
         env:

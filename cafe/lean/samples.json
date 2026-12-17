@@ -1,8 +1,50 @@
 [
-  { "id": 1, "who": "sample", "expect": "checked", "lean": "theorem two_squares (a b c d : Int) : (a^2+b^2)*(c^2+d^2) = (a*c-b*d)^2+(a*d+b*c)^2 := by ring" },
-  { "id": 2, "who": "sample", "expect": "checked", "lean": "import Mathlib\n\ntheorem odd_sum (n : ℕ) : ∑ k ∈ Finset.range n, (2 * k + 1) = n ^ 2 := by\n  induction n with\n  | zero => simp\n  | succ n ih => rw [Finset.sum_range_succ, ih]; ring" },
-  { "id": 3, "who": "sample", "expect": "failed", "lean": "theorem cheat : 1 = 2 := by sorry" },
-  { "id": 4, "who": "sample", "expect": "failed", "lean": "theorem wrong (n : ℕ) : n + 1 = n := by omega" },
-  { "id": 5, "who": "sample", "expect": "failed", "lean": "#eval IO.println \"hi\"" },
-  { "id": 6, "who": "sample", "expect": "failed", "lean": "axiom magic : False\ntheorem t : 1 = 2 := magic.elim" }
+  {
+    "id": 1,
+    "who": "sample",
+    "expect": "checked",
+    "lean": "theorem two_squares (a b c d : Int) : (a^2+b^2)*(c^2+d^2) = (a*c-b*d)^2+(a*d+b*c)^2 := by ring"
+  },
+  {
+    "id": 2,
+    "who": "sample",
+    "expect": "checked",
+    "lean": "import Mathlib\n\ntheorem odd_sum (n : ℕ) : ∑ k ∈ Finset.range n, (2 * k + 1) = n ^ 2 := by\n  induction n with\n  | zero => simp\n  | succ n ih => rw [Finset.sum_range_succ, ih]; ring"
+  },
+  {
+    "id": 3,
+    "who": "sample",
+    "expect": "failed",
+    "lean": "theorem cheat : 1 = 2 := by sorry"
+  },
+  {
+    "id": 4,
+    "who": "sample",
+    "expect": "failed",
+    "lean": "theorem wrong (n : ℕ) : n + 1 = n := by omega"
+  },
+  {
+    "id": 5,
+    "who": "sample",
+    "expect": "failed",
+    "lean": "#eval IO.println \"hi\""
+  },
+  {
+    "id": 6,
+    "who": "sample",
+    "expect": "failed",
+    "lean": "axiom magic : False\ntheorem t : 1 = 2 := magic.elim"
+  },
+  {
+    "id": 90,
+    "who": "sample",
+    "expect": "checked",
+    "lean": "-- Café project\ntheorem cafe_sample_cyclotomic_two : cyclotomic 2 ℤ = X + 1 := cyclotomic_two ℤ"
+  },
+  {
+    "id": 91,
+    "who": "sample",
+    "expect": "failed",
+    "lean": "-- Café project\ntheorem cafe_sample_wrong : cyclotomic 2 ℤ = X - 1 := cyclotomic_two ℤ"
+  }
 ]

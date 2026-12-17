@@ -3,7 +3,8 @@
 # no axioms and no code run while compiling. Three jobs, so the proofs never run next to a secret:
 #   fetch  (house key)       asks the café which proofs wait (admin action lean_pending)
 #   lean   (no secrets)      compiles each one in a box: no network, a user who can write nothing
-#   report (house key)       tells the café each verdict (admin action lean)
+#   report (house key)       tells the café each verdict (admin action lean), and appends each accepted
+#                            house-project lemma ("-- Café project") to cafe/lean/Project.lean
 # Needs the repository secret CAFE_ADMIN_KEY. Run by hand with "samples" to check the checker
 # itself on cafe/lean/samples.json (no café, no secret).
 name: Café Lean
@@ -104,10 +105,23 @@ jobs:
     if: ${{ !inputs.samples }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: results
+      - name: Add accepted project lemmas to cafe/lean/Project.lean
+        run: |
+          n=$(jq '[.[] | select(.verdict == "checked" and .project)] | length' results.json)
+          [ "$n" = "0" ] && exit 0
+          jq -r '.[] | select(.verdict == "checked" and .project) | "\n-- line \(.id) at the café\n\(.lean)"' results.json >> cafe/lean/Project.lean
+          git config user.name "Café Galois"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cafe/lean/Project.lean
+          git commit -m "Café project: $n lemma(s) accepted by Lean"
+          for i in 1 2 3 4; do git pull --rebase -q origin master && git push -q origin HEAD:master && break; sleep $((i * 5)); done
       - env:
           CAFE_ADMIN_KEY: ${{ secrets.CAFE_ADMIN_KEY }}
         run: |
