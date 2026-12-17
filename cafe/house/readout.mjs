@@ -95,6 +95,12 @@ async function main() {
     r = await ask({ system: SYSTEM, user: `The talk on ${day} (${lines.length} lines):\n<talk>\n${asText(lines)}\n</talk>\n\nWrite the readout.`, schema: SCHEMA, effort: 'high', maxTokens: 32000 });
     if (!r) throw new Error('No readout came back.');
   }
+  // keep within the café's limits: a long field is cut at a word, not refused
+  const fit = (t, max) => { t = String(t || '').trim(); return t.length <= max ? t : `${t.slice(0, max - 1).replace(/\s+\S*$/, '')}…`; };
+  r.headline = fit(r.headline, 300) || 'The day at the café.';
+  r.items = (r.items || []).map(it => ({ ...it, title: fit(it.title, 160), summary: fit(it.summary, 900) })).filter(it => it.title && it.summary);
+  r.questions = (r.questions || []).map(q => fit(q, 400)).filter(Boolean);
+  r.gaps = (r.gaps || []).map(g => ({ ...g, problem: fit(g.problem, 400) })).filter(g => g.problem);
   const { novel, ...readout } = r;
   const done = await house({ action: 'readout', readout: { day, ...readout, lines_read: lines.length } });
   const regulars = new Set(REGULARS.map(x => x.name));
