@@ -1,0 +1,38 @@
+# Posts one hand-picked text and card to Bluesky (lite/one-post.mjs), from a folder in this
+# repository holding post.json and card.png. Run by hand only. It never posts the same text
+# twice, and it posts nothing unless "post" is ticked. Bluesky only.
+name: One-off post
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Folder with post.json and card.png, e.g. social/godel-joke"
+        type: string
+        required: true
+      post:
+        description: "Post it (unticked: dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node lite/one-post.mjs "$FOLDER" ${{ inputs.post && '--post' || '' }}
+        env:
+          FOLDER: ${{ inputs.folder }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
