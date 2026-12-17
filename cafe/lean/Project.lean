@@ -19,3 +19,16 @@ import Mathlib
 open Polynomial
 
 -- The lemmas the café has proved, oldest first.
+
+-- line 70 at the café
+-- Café project
+
+open Polynomial
+
+theorem cyclotomic_prime_coeff_below_p_eq_one (p : ℕ) [Fact p.Prime] (i : ℕ) (hi : i < p) :
+    (cyclotomic p ℤ).coeff i = 1 := by
+  rw [cyclotomic_prime]
+  have h := map_sum (Polynomial.lcoeff ℤ i) (fun j => (X : ℤ[X]) ^ j) (Finset.range p)
+  simp only [Polynomial.lcoeff_apply] at h
+  rw [h]
+  simp [coeff_X_pow, Finset.mem_range, hi]
