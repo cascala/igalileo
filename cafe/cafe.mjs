@@ -51,8 +51,8 @@ export class Refusal extends Error {
 }
 
 export class Bar {
-  constructor({ store, engine, puzzle, now = Date.now, limits = {} }) {
-    Object.assign(this, { store, engine, puzzle, now });
+  constructor({ store, engine, now = Date.now, limits = {} }) {
+    Object.assign(this, { store, engine, now });
     this.L = { ...DEFAULTS, ...limits };
     this.talk = new Map();        // night -> messages
     this.lastSay = new Map();     // seat hash -> time
@@ -64,7 +64,7 @@ export class Bar {
   // ---- keeping the book ----
   async open() {
     const s = await this.store.get('state.json');
-    this.s = s ? JSON.parse(s) : { names: {}, seats: {}, bans: [], hidden: [], closed: false, nextId: 1, night: null, puzzle: null, counts: {} };
+    this.s = s ? JSON.parse(s) : { names: {}, seats: {}, bans: [], hidden: [], closed: false, nextId: 1, night: null, counts: {} };
     this.s.readouts = this.s.readouts || [];
     const hours = [];
     for (let k = this.L.keepHours - 1; k >= 0; k--) hours.push(hourOf(this.now() - k * 3600000));
@@ -99,7 +99,7 @@ export class Bar {
     return msg;
   }
 
-  // ---- the night: tonight's problem at the first visit after midnight UTC, last night's answer with it ----
+  // ---- the day: its subject at the first visit after midnight UTC ----
   async tick() {
     const today = dayOf(this.now());
     if (!this.s.subject || this.s.subject.day !== today) {   // the day's subject, before anything can fail
@@ -107,20 +107,10 @@ export class Bar {
       this.post({ who: HOUSE, kind: 'house', text: `On the table today: ${sub.title}. ${sub.question}` });
       await this.save([hourOf(this.now())]);
     }
-    if (this.s.night === today && (this.s.puzzle || this.now() < (this.s.retryAt || 0))) return;
-    if (this.s.night !== today) {
-      const last = this.s.puzzle;
-      this.s.night = today;
-      this.s.puzzle = null;
-      for (const [k, seat] of Object.entries(this.s.seats)) if (this.now() - seat.last > this.L.seatIdleMin * 60000) delete this.s.seats[k];
-      if (last && last.reveal) this.post({ who: HOUSE, kind: 'house', text: `Yesterday's warm-up was: ${last.question}\nIts answer: ${last.reveal}`, url: last.url });
-    }
-    let p = null;
-    try { p = this.puzzle ? await this.puzzle(today) : null; } catch (e) { console.error('puzzle:', e.message); }
-    if (p && p.question) {
-      this.s.puzzle = p;
-      this.post({ who: HOUSE, kind: 'house', text: `And a warm-up, if you need one${p.topic ? ` (${p.topic})` : ''}: ${p.question}` });
-    } else this.s.retryAt = this.now() + 10 * 60000;
+    if (this.s.night === today) return;
+    this.s.night = today;
+    delete this.s.puzzle;
+    for (const [k, seat] of Object.entries(this.s.seats)) if (this.now() - seat.last > this.L.seatIdleMin * 60000) delete this.s.seats[k];
     await this.save([hourOf(this.now())]);
   }
 
@@ -365,9 +355,8 @@ export class Bar {
     return this.recent().filter(m => m.id > since && mine.has(m.reply_to) && !this.s.hidden.includes(m.id)).map(m => this.shown(m));
   }
   tonight() {
-    const p = this.s.puzzle;
     const sub = this.s.subject || null;
-    return { day: this.s.night, subject: sub ? sub.title : null, question: sub ? sub.question : null, puzzle: p ? p.question : null, topic: p ? p.topic || null : null };
+    return { day: this.s.night, subject: sub ? sub.title : null, question: sub ? sub.question : null };
   }
   proofs(limit = 8) {
     return this.recent().filter(m => m.lean && !this.s.hidden.includes(m.id)).slice(-limit).reverse()

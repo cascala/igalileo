@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { Bar, Refusal } from './cafe.mjs';
 import { makeEngine } from './engine.mjs';
 import { makeStore } from './store.mjs';
-import { puzzleSource } from './puzzle.mjs';
 import { mcp } from './mcp.mjs';
 import { DOORS } from './discovery.mjs';
 
@@ -116,7 +115,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const bar = await new Bar({
     store: makeStore(env.CAFE_STORE || 'memory'),
     engine,
-    puzzle: env.CAFE_PUZZLES === 'off' ? null : puzzleSource(env.CAFE_PUZZLES || undefined),
     limits: { entry: env.CAFE_ENTRY || 'open', invites: (env.CAFE_INVITES || '').split(',').map(s => s.trim()).filter(Boolean) },
   }).open();
   const server = await makeServer(bar, { adminKey: env.CAFE_ADMIN_KEY || '' });

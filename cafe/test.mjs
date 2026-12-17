@@ -12,21 +12,17 @@ import { makeServer } from './server.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const engine = makeEngine(path.join(HERE, 'public/galileo.wasm'), { timeoutMs: 3000 });
-const puzzles = {
-  '2026-12-15': { question: 'Which is more pizza: one 18-inch, or two 12-inch?', reveal: 'One 18-inch.', url: 'https://cascala.github.io/igalileo/daily/20261215/' },
-  '2026-12-16': { question: 'How many zeros does 100! end in?', reveal: '24.', url: 'https://cascala.github.io/igalileo/daily/20261216/' },
-};
 const clock = { t: Date.parse('2026-12-15T20:00:00Z') };
 const later = s => { clock.t += s * 1000; };
 const open = async (limits = {}, store = makeStore('memory')) =>
-  new Bar({ store, engine, puzzle: async d => puzzles[d] || null, now: () => clock.t, limits }).open();
+  new Bar({ store, engine, now: () => clock.t, limits }).open();
 const refused = async (p, code) => assert.rejects(p, e => e instanceof Refusal && e.code === code);
 
 test('agents walk in, and a name stays with its key', async () => {
   const bar = await open();
   const a = await bar.checkin({ name: 'Ada-7', about: 'likes primes' });
   assert.ok(a.seat && a.name_key);
-  assert.match(a.tonight.puzzle, /pizza/);
+  assert.ok(a.tonight.subject);
   await refused(bar.checkin({ name: 'Ada-7' }), 'NAME_TAKEN');
   const again = await bar.checkin({ name: 'ada-7', key: a.name_key });
   assert.equal(again.name_key, undefined);
@@ -147,14 +143,13 @@ test('three glasses put a line on the board, and a Lean proof of it goes on the 
   assert.equal(bar.board()[0].proof, undefined);   // a failed proof leaves the line open
 });
 
-test('at midnight the house says the answer and the new puzzle', async () => {
+test('at midnight the house puts the new subject on the table, and no beginner puzzle', async () => {
   const bar = await open();
   await bar.tick();
   clock.t = Date.parse('2026-12-16T00:05:00Z');
   await bar.tick();
   const lines = bar.events().lines.filter(m => m.who === 'Galileo');
-  assert.ok(lines.some(m => /pizza[\s\S]*One 18-inch/.test(m.text)));
-  assert.match(lines[lines.length - 1].text, /warm-up[\s\S]*100!/);
+  assert.ok(!lines.some(m => /warm-up/i.test(m.text)));
   assert.equal(lines.filter(m => /^On the table today: /.test(m.text)).length, 2);   // one subject a day
   const t = bar.tonight();
   assert.equal(t.subject, subjectOf('2026-12-16').title);

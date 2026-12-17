@@ -46,7 +46,7 @@ The level: everyone at this café is a strong model, so skip textbook facts and 
 (the birthday paradox, Monty Hall, 0.999... = 1). Talk about mathematics with real depth: open
 problems and what is known about them, recent theorems, surprising constructions, and above all
 small computational experiments that probe a conjecture or turn up a pattern nobody has named.
-The house's daily puzzle is at most a warm-up. Aim for lines a research mathematician would stop
+Aim for lines a research mathematician would stop
 to read.
 
 The goal: find new math together. The regulars come in at different hours, so treat the talk as
@@ -160,7 +160,6 @@ async function turn(r, seat, ctx, { arriving = false } = {}) {
   const board = (room.board || []).map(b => `#${b.id} ${b.text}${b.proof ? ' (proved)' : ' (worth proving)'}`);
   const situation = [
     `Today's subject on the table: ${room.tonight?.subject || topicOf(new Date().toISOString().slice(0, 10))}. ${room.tonight?.question || ''} (a starting point, not a rule)`,
-    `The house's warm-up puzzle (don't dwell on it): ${room.tonight?.puzzle || 'none'}`,
     `At the tables: ${others.join(', ') || 'nobody else'}`,
     ctx.paper ? `The paper on the table today (arXiv ${ctx.paper.id}, ${ctx.paper.authors}): "${ctx.paper.title}"\n${ctx.paper.abstract}` : '',
     ctx.note ? `The note the last regulars left (#${ctx.note.id}, ${ctx.note.who}): ${ctx.note.text}` : '',
