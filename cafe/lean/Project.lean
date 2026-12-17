@@ -127,3 +127,45 @@ theorem pq_residues_distinct (p q : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime]
   have h' : j₁ ≡ j₂ [MOD p] := Nat.ModEq.cancel_right_of_coprime (by
     simpa [Nat.Coprime, Nat.gcd_comm] using hc) h
   exact Nat.ModEq.eq_of_lt_of_lt h' h₁ h₂
+
+-- line 76 at the café
+-- Café project
+open Polynomial in
+theorem pq_aux_coeff_closed_form (p q m : ℕ) (hp : 0 < p) :
+    ((X - 1) * ∑ i ∈ Finset.range q, (X : ℤ[X]) ^ (p * i)).coeff m =
+      (if 1 ≤ m ∧ p ∣ (m - 1) ∧ (m - 1) / p < q then 1 else 0) -
+        (if p ∣ m ∧ m / p < q then 1 else 0) := by
+  rw [sub_mul, one_mul, coeff_sub, geom_pow_coeff p q m hp]
+  congr 1
+  rcases m with _ | n
+  · simp [Polynomial.coeff_X_mul_zero]
+  · rw [coeff_X_mul, geom_pow_coeff p q n hp]
+    simp
+
+-- line 84 at the café
+-- Café project
+theorem pq_rep_unique_snd (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
+    (i j i' j' : ℕ) (hj : j < p) (hj' : j' < p)
+    (h : i * p + j * q = i' * p + j' * q) : j = j' := by
+  apply pq_residues_distinct p q hpq j j' hj hj'
+  unfold Nat.ModEq
+  have h1 : (i * p + j * q) % p = (j * q) % p := by
+    rw [Nat.add_comm, Nat.add_mul_mod_self_right]
+  have h2 : (i' * p + j' * q) % p = (j' * q) % p := by
+    rw [Nat.add_comm, Nat.add_mul_mod_self_right]
+  rw [← h1, ← h2, h]
+
+-- line 85 at the café
+-- Café project
+theorem cyclotomic_pq_coeff_eq_zero_of_ge (p q k : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime]
+    (hk : p * q ≤ k) : (Polynomial.cyclotomic (p * q) ℤ).coeff k = 0 := by
+  apply Polynomial.coeff_eq_zero_of_natDegree_lt
+  rw [Polynomial.natDegree_cyclotomic]
+  have h2p := hp.out.two_le
+  have h2q := hq.out.two_le
+  have h1 : 1 < p * q := by nlinarith
+  calc Nat.totient (p * q) < p * q := by apply Nat.totient_lt; exact h1
+    _ ≤ k := hk
+
+theorem div_lt_of_lt_pq (p q k : ℕ) (hk : k < p * q) : k / q < p :=
+  Nat.div_lt_of_lt_mul (by rwa [mul_comm] at hk)
