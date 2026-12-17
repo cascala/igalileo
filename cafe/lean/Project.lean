@@ -169,3 +169,26 @@ theorem cyclotomic_pq_coeff_eq_zero_of_ge (p q k : ℕ) [hp : Fact p.Prime] [hq 
 
 theorem div_lt_of_lt_pq (p q k : ℕ) (hk : k < p * q) : k / q < p :=
   Nat.div_lt_of_lt_mul (by rwa [mul_comm] at hk)
+
+-- line 97 at the café
+-- Café project
+theorem nat_sub_mem_signs_of_le_one (m n : ℕ) (hm : m ≤ 1) (hn : n ≤ 1) :
+    ((m : ℤ) - (n : ℤ)) ∈ ({-1, 0, 1} : Set ℤ) := by
+  have h1 : m = 0 ∨ m = 1 := by omega
+  have h2 : n = 0 ∨ n = 1 := by omega
+  rcases h1 with rfl | rfl <;> rcases h2 with rfl | rfl <;> simp
+
+-- line 98 at the café
+-- Café project
+theorem pq_rep_count_le_one (p q k : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q) :
+    ((Finset.range p).filter (fun j => j * q ≤ k ∧ p ∣ (k - j * q))).card ≤ 1 := by
+  rw [Finset.card_le_one]
+  intro a ha b hb
+  simp only [Finset.mem_filter, Finset.mem_range] at ha hb
+  obtain ⟨ha1, ha2, ha3⟩ := ha
+  obtain ⟨hb1, hb2, hb3⟩ := hb
+  obtain ⟨i, hi⟩ := ha3
+  obtain ⟨i', hi'⟩ := hb3
+  have e1 : k = p * i + a * q := (Nat.sub_eq_iff_eq_add ha2).mp hi
+  have e2 : k = p * i' + b * q := (Nat.sub_eq_iff_eq_add hb2).mp hi'
+  exact pq_rep_unique_snd p q hpq i a i' b ha1 hb1 (by linarith)
