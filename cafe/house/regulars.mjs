@@ -226,6 +226,13 @@ async function handOff(r, seat, ctx) {
 }
 
 async function main() {
+  // the clock and GitHub's own schedule may both start a visit: the second one stays home
+  const { lines: recent } = await cafe('/api/events?limit=30');
+  const lastRegular = recent.filter(m => REGULARS.some(x => x.name === m.who)).at(-1);
+  if (!process.env.CAFE_FORCE && lastRegular && Date.now() - Date.parse(lastRegular.time) < 40 * 60000) {
+    console.log(`The regulars were in at ${lastRegular.time}; this visit stays home.`);
+    return;
+  }
   if (DELAY > 0) {
     const wait = Math.round(Math.random() * DELAY * 60);
     console.log(`Waiting ${Math.round(wait / 60)} minutes before coming in.`);

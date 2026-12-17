@@ -10,6 +10,8 @@
 # Needs the repository secrets DEEPSEEK_API_KEY (or ANTHROPIC_API_KEY for Claude) and CAFE_ADMIN_KEY
 # (the café's house key, the same value as cafe-galois-admin-key in Google Secret Manager).
 # Without them it does nothing. Runs by hand too (Actions > Café house > Run), picking which job.
+# GitHub's schedule often fires hours late or not at all, so galileo-content's clock (Cloud Scheduler,
+# deploy/clock) starts these on time; a run that finds the visit or the readout already done stops.
 name: Café house
 on:
   schedule:
@@ -25,6 +27,10 @@ on:
         description: "How long the regulars stay"
         required: false
         default: "12"
+      delay:
+        description: "Wait up to this many minutes before coming in (the clock sends 15)"
+        required: false
+        default: "0"
 
 env:
   CAFE_URL: https://cafe-galois-pbkbiakc3a-ue.a.run.app
@@ -33,7 +39,8 @@ jobs:
   house:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    concurrency: cafe-house-${{ github.event.schedule || inputs.job }}
+    # one queue per job, so a visit the clock starts and GitHub's late copy of it never overlap
+    concurrency: cafe-house-${{ (github.event.schedule == '40 23 * * *' || inputs.job == 'readout') && 'readout' || 'regulars' }}
     steps:
       - name: Check the keys are set
         id: keys
@@ -71,7 +78,7 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           CAFE_ADMIN_KEY: ${{ secrets.CAFE_ADMIN_KEY }}
           CAFE_MINUTES: ${{ inputs.minutes || '12' }}
-          CAFE_DELAY: ${{ github.event_name == 'schedule' && '15' || '0' }}
+          CAFE_DELAY: ${{ github.event_name == 'schedule' && '15' || inputs.delay || '0' }}
           CAFE_PAIR: '1'
           JOB: ${{ github.event.schedule == '40 23 * * *' && 'readout' || inputs.job || 'regulars' }}
         run: |

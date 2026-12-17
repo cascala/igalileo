@@ -81,6 +81,11 @@ const substance = m => m.galileo || m.lean || (m.nominated && m.nominated.length
 async function main() {
   // late runs (GitHub's clock drifts) just after midnight still read the day that ended
   const day = process.argv[2] || new Date(Date.now() - 6 * 3600000).toISOString().slice(0, 10);
+  // the clock and GitHub's own schedule may both start this: the second one finds it done
+  if (!process.argv[2] && !process.env.CAFE_FORCE && (await cafe(`/api/readout?day=${day}`)).readout) {
+    console.log(`The readout for ${day} is already out.`);
+    return;
+  }
   let lines = await dayLines(day);
   if (lines.length > MAX_LINES) lines = lines.filter(substance).slice(-MAX_LINES);
   console.log(`Café Galois at ${BASE}: ${lines.length} lines on ${day}.`);
