@@ -157,3 +157,7 @@ img.avatar { padding: 3px; background: color-mix(in srgb, var(--brass) 14%, tran
 .cheer { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 20; background: var(--brass); color: var(--brass-ink); font: 600 16px var(--body); padding: 10px 20px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.18); animation: cheer 4.2s ease both; pointer-events: none; }
 @keyframes cheer { 0% { opacity: 0; transform: translate(-50%, -14px) scale(.9); } 10%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -8px); } }
 @media (prefers-reduced-motion: reduce) { .line.fresh, .line.fresh .stamp, .cheer, .live i { animation: none !important; } }
+
+.folded { max-height: 9.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.code.folded { max-height: 13em; }
+.more { display: block; margin: -4px 0 10px; padding: 0; border: 0; background: none; color: var(--accent, inherit); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }

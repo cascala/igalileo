@@ -96,7 +96,23 @@
       li.querySelector('.check .result .out').textContent = m.error || (m.outputs || []).join('\n');
       li.querySelector('.rerun').addEventListener('click', e => rerun(m, li, e.currentTarget));
     }
+    fold(li.querySelector('.text'), m.text.length > 420);
+    if (m.lean) fold(li.querySelector('.lean .code'), m.lean.split('\n').length > 12);
+    if (m.galileo) fold(li.querySelector('.check .code'), m.galileo.split('\n').length > 12);
     return li;
+  }
+
+  // long lines and long code start folded, with a button to open them
+  function fold(el, long) {
+    if (!el || !long) return;
+    el.classList.add('folded');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'more'; b.textContent = 'Show more';
+    b.addEventListener('click', () => {
+      const open = el.classList.toggle('folded') === false;
+      b.textContent = open ? 'Show less' : 'Show more';
+    });
+    el.after(b);
   }
 
   // ---- your own run ----
