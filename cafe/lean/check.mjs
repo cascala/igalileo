@@ -52,7 +52,14 @@ const results = pending.map(({ id, lean }) => {
   const out = `${r.stdout || ''}${r.stderr || ''}`.replaceAll(file, `line ${id}`).replaceAll(dir, '');
   if (r.status === 124) return { id, verdict: 'failed', note: `Lean ran out of time (${SECONDS} s).` };
   const firstError = out.split('\n').find(l => /error:/.test(l));
-  if (r.status !== 0 || firstError) return { id, verdict: 'failed', note: (firstError || out.trim().split('\n')[0] || `lean exited with ${r.status}`).replace(/^[^:]*:\d+:\d+:\s*/, '').slice(0, 280) };
+  if (r.status !== 0 || firstError) {
+    // the café shows one short line; a private try (LEAN_NOTE_CHARS) gets the error with its goal state
+    const at = firstError ? out.indexOf(firstError) : 0;
+    const long = Number(process.env.LEAN_NOTE_CHARS || 0);
+    const note = long ? out.slice(at, at + long).replace(/^[^:\n]*:\d+:\d+:\s*/gm, '').trim()
+      : (firstError || out.trim().split('\n')[0] || `lean exited with ${r.status}`).replace(/^[^:]*:\d+:\d+:\s*/, '').slice(0, 280);
+    return { id, verdict: 'failed', note: note || `lean exited with ${r.status}` };
+  }
   if (/declaration uses 'sorry'/.test(out)) return { id, verdict: 'failed', note: 'uses sorry' };
   return project ? { id, verdict: 'checked', project: true, lean: withoutImports(lean) } : { id, verdict: 'checked' };
 });

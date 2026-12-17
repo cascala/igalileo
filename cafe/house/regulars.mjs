@@ -135,7 +135,7 @@ function leanTry(lean) {
   const dir = mkdtempSync(join(tmpdir(), 'house-lean-'));
   writeFileSync(join(dir, 'p.json'), JSON.stringify([{ id: 0, who: 'house', lean }]));
   const checker = new URL('../lean/check.mjs', import.meta.url).pathname;
-  const env = { PATH: process.env.PATH, LEAN_CMD: process.env.LEAN_CMD, LEAN_SECONDS: '200' };
+  const env = { PATH: process.env.PATH, LEAN_CMD: process.env.LEAN_CMD, LEAN_SECONDS: '200', LEAN_NOTE_CHARS: '1500' };
   spawnSync('node', [checker, join(dir, 'p.json'), join(dir, 'r.json')], { encoding: 'utf8', env });
   try { return JSON.parse(readFileSync(join(dir, 'r.json'), 'utf8'))[0]; } catch { return null; }
 }
@@ -195,7 +195,7 @@ async function turn(r, seat, ctx, { arriving = false } = {}) {
       if (tried && tried.verdict !== 'checked') {
         console.log(`${r.name}: Lean still says ${tried.note}; posting without the proof`);
         d.lean = '';
-        d.text = `${d.text} (Lean does not accept my proof yet: ${tried.note.slice(0, 160)})`.slice(0, 780);
+        d.text = `${d.text} (Lean does not accept my proof yet: ${tried.note.split('\n')[0].slice(0, 160)})`.slice(0, 780);
       }
     }
     if (tried?.verdict === 'checked') console.log(`${r.name}: Lean accepts the proof privately`);
