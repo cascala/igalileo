@@ -192,3 +192,119 @@ theorem pq_rep_count_le_one (p q k : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p
   have e1 : k = p * i + a * q := (Nat.sub_eq_iff_eq_add ha2).mp hi
   have e2 : k = p * i' + b * q := (Nat.sub_eq_iff_eq_add hb2).mp hi'
   exact pq_rep_unique_snd p q hpq i a i' b ha1 hb1 (by linarith)
+
+-- The house: Migotti assembled from the café's lemmas (lines 70, 76, 84, 85, 97, 98)
+open Polynomial
+
+theorem migotti_shift (p q k j : ℕ) (hqk : q ≤ k) :
+    ((j + 1) * q ≤ k ∧ p ∣ k - (j + 1) * q) ↔ (j * q ≤ k - q ∧ p ∣ k - q - j * q) := by
+  have e : (j + 1) * q = j * q + q := by ring
+  rw [e]
+  generalize j * q = t
+  have e2 : k - (t + q) = k - q - t := by omega
+  rw [e2]
+  constructor
+  · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+  · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+
+theorem migotti_sum_small (p q k : ℕ) (hp0 : 0 < p) (hk : k < q) :
+    (∑ j ∈ Finset.range p, if j * q ≤ k ∧ p ∣ k - j * q then (1 : ℤ) else 0) =
+      if p ∣ k then 1 else 0 := by
+  rw [Finset.sum_eq_single 0]
+  · simp
+  · intro j _ hj
+    rw [if_neg]
+    rintro ⟨h1, -⟩
+    have : q ≤ j * q := by nlinarith [Nat.pos_of_ne_zero hj]
+    omega
+  · intro h
+    exact absurd (Finset.mem_range.mpr hp0) h
+
+theorem migotti_sum_shift (p q k : ℕ) (hp0 : 0 < p) (hqk : q ≤ k) (hk : k < p * q) :
+    (∑ j ∈ Finset.range p, if j * q ≤ k ∧ p ∣ k - j * q then (1 : ℤ) else 0) =
+      (if p ∣ k then 1 else 0) +
+        ∑ j ∈ Finset.range p, if j * q ≤ k - q ∧ p ∣ k - q - j * q then (1 : ℤ) else 0 := by
+  obtain ⟨p', hp'⟩ : ∃ p', p = p' + 1 := ⟨p - 1, by omega⟩
+  have e1 := Finset.sum_range_succ' (fun j => if j * q ≤ k ∧ p ∣ k - j * q then (1 : ℤ) else 0) p'
+  have e2 := Finset.sum_range_succ (fun j => if j * q ≤ k - q ∧ p ∣ k - q - j * q then (1 : ℤ) else 0) p'
+  rw [← hp'] at e1 e2
+  have h0 : (if 0 * q ≤ k ∧ p ∣ k - 0 * q then (1 : ℤ) else 0) = if p ∣ k then 1 else 0 := by simp
+  have hl : (if p' * q ≤ k - q ∧ p ∣ k - q - p' * q then (1 : ℤ) else 0) = 0 := by
+    rw [if_neg]
+    rintro ⟨h1, -⟩
+    have : p * q = p' * q + q := by rw [hp']; ring
+    omega
+  have hs : (∑ j ∈ Finset.range p', if (j + 1) * q ≤ k ∧ p ∣ k - (j + 1) * q then (1 : ℤ) else 0) =
+      ∑ j ∈ Finset.range p', if j * q ≤ k - q ∧ p ∣ k - q - j * q then (1 : ℤ) else 0 :=
+    Finset.sum_congr rfl (fun j _ => if_congr (migotti_shift p q k j hqk) rfl rfl)
+  rw [h0] at e1
+  rw [hl] at e2
+  rw [e1, e2, hs]
+  ring
+
+theorem migotti_count (p q : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] (hpq : p ≠ q) :
+    ∀ k, k < p * q → (cyclotomic (p * q) ℤ).coeff k =
+      (∑ j ∈ Finset.range p, if j * q ≤ k ∧ p ∣ k - j * q then (1 : ℤ) else 0) -
+        (if 1 ≤ k then
+          ∑ j ∈ Finset.range p, if j * q ≤ k - 1 ∧ p ∣ k - 1 - j * q then (1 : ℤ) else 0
+        else 0) := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+  intro hk
+  have hp0 : 0 < p := hp.out.pos
+  have hq2 : 2 ≤ q := hq.out.two_le
+  rw [cyclotomic_pq_coeff_rec p q hpq k, pq_aux_coeff_closed_form p q k hp0]
+  have hB : (if p ∣ k ∧ k / p < q then (1 : ℤ) else 0) = if p ∣ k then 1 else 0 := by
+    have : k / p < q := Nat.div_lt_of_lt_mul hk
+    simp [this]
+  have hB' : (if 1 ≤ k ∧ p ∣ (k - 1) ∧ (k - 1) / p < q then (1 : ℤ) else 0) =
+      if 1 ≤ k then (if p ∣ k - 1 then 1 else 0) else 0 := by
+    have : (k - 1) / p < q := Nat.div_lt_of_lt_mul (by omega)
+    by_cases h1 : 1 ≤ k <;> simp [h1, this]
+  rw [hB, hB']
+  by_cases hqk : q ≤ k
+  · rw [if_pos hqk, ih (k - q) (by omega) (by omega), migotti_sum_shift p q k hp0 hqk hk]
+    simp only [show 1 ≤ k by omega, ↓reduceIte]
+    have key : (∑ j ∈ Finset.range p, if j * q ≤ k - 1 ∧ p ∣ k - 1 - j * q then (1 : ℤ) else 0) =
+        (if p ∣ k - 1 then 1 else 0) +
+          (if 1 ≤ k - q then
+            ∑ j ∈ Finset.range p, if j * q ≤ k - q - 1 ∧ p ∣ k - q - 1 - j * q then (1 : ℤ) else 0
+          else 0) := by
+      by_cases hkq : k = q
+      · rw [if_neg (by omega : ¬ 1 ≤ k - q), add_zero]
+        exact migotti_sum_small p q (k - 1) hp0 (by omega)
+      · rw [if_pos (by omega : 1 ≤ k - q), migotti_sum_shift p q (k - 1) hp0 (by omega) (by omega)]
+        have e : k - 1 - q = k - q - 1 := by omega
+        rw [e]
+    rw [key]
+    ring
+  · rw [if_neg hqk, migotti_sum_small p q k hp0 (by omega)]
+    by_cases h1 : 1 ≤ k
+    · simp only [h1, ↓reduceIte]
+      rw [migotti_sum_small p q (k - 1) hp0 (by omega)]
+      ring
+    · simp only [h1, ↓reduceIte]
+      ring
+
+theorem migotti (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q) (k : ℕ) :
+    (cyclotomic (p * q) ℤ).coeff k ∈ ({-1, 0, 1} : Set ℤ) := by
+  by_cases hk : k < p * q
+  · rw [migotti_count p q hpq k hk]
+    have hN : ∀ m, (∑ j ∈ Finset.range p, if j * q ≤ m ∧ p ∣ m - j * q then (1 : ℤ) else 0) =
+        (((Finset.range p).filter (fun j => j * q ≤ m ∧ p ∣ (m - j * q))).card : ℤ) := by
+      intro m
+      rw [Finset.card_filter, Nat.cast_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      split_ifs <;> simp
+    rw [hN k]
+    by_cases h1 : 1 ≤ k
+    · rw [if_pos h1, hN (k - 1)]
+      exact nat_sub_mem_signs_of_le_one _ _ (pq_rep_count_le_one p q k hpq)
+        (pq_rep_count_le_one p q (k - 1) hpq)
+    · rw [if_neg h1, sub_zero]
+      have h := nat_sub_mem_signs_of_le_one _ 0 (pq_rep_count_le_one p q k hpq) (Nat.zero_le 1)
+      simpa using h
+  · rw [cyclotomic_pq_coeff_eq_zero_of_ge p q k (by omega)]
+    simp

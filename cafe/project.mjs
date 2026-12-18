@@ -32,6 +32,12 @@ export const STEPS = [
     hint: 'Unroll cyclotomic_pq_coeff_rec: c_k is minus the sum over j ≤ k/q of a_(k-jq), where a = coeff of (X - 1) * G and G = sum of X^(p i) (geom_pow_coeff): a_m = [p ∣ m-1] - [p ∣ m] within range. For k < pq the j that reach k - jq ≡ 0 (or ≡ 1) mod p are at most one each (pq_residues_distinct), so c_k is in {-1, 0, 1}; above the degree c_k = 0.' },
   { name: 'cyclotomic_two_mul_odd', statement: 'theorem cyclotomic_two_mul_odd (n : ℕ) (hn : Odd n) (h1 : 1 < n) : cyclotomic (2 * n) ℤ = (cyclotomic n ℤ).comp (-X)',
     hint: 'cyclotomic_expand_eq_cyclotomic_mul with p = 2 gives expand 2 Φ_n = Φ_2n * Φ_n; substituting -X into it gives Φ_2n(-X) * Φ_n(-X) too. Compare roots or degrees, or use that Φ_n(-X) is monic of degree φ(n) with -ζ as roots.' },
+  { name: 'cyclotomic_pqr_mul', statement: 'theorem cyclotomic_pqr_mul (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpr : p ≠ r) (hqr : q ≠ r) : cyclotomic (p * q * r) ℤ * cyclotomic (p * q) ℤ = expand ℤ r (cyclotomic (p * q) ℤ)',
+    hint: 'Mathlib: cyclotomic_expand_eq_cyclotomic_mul (hp : r.Prime) (hdiv : ¬ r ∣ n) gives expand r (Φ_n) = Φ_(n*r) * Φ_n; take n = p*q and show r does not divide p*q (Nat.Prime.dvd_mul, primes distinct). Reorder p*q*r = p*q * r.' },
+  { name: 'cyclotomic_pqr_kaplan', statement: 'theorem cyclotomic_pqr_kaplan (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) : cyclotomic (p * q * r) ℤ * (X ^ p - 1) * (X ^ q - 1) = expand ℤ r (cyclotomic (p * q) ℤ) * (X ^ (p * q) - 1) * (X - 1)',
+    hint: 'Multiply cyclotomic_pqr_mul by (X^p - 1)(X^q - 1) and use cyclotomic_prime_mul_prime_identity: Φ_pq (X^p - 1)(X^q - 1) = (X^(pq) - 1)(X - 1). This is the identity behind Kaplan\'s lemma: each coefficient of Φ_pqr is a short signed sum of coefficients of Φ_pq.' },
+  { name: 'bang', statement: 'theorem bang (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p < q) (hqr : q < r) (k : ℕ) : |(cyclotomic (p * q * r) ℤ).coeff k| ≤ (p : ℤ) - 1',
+    hint: 'Bang (1895). From cyclotomic_pqr_kaplan, divide by X^(pq) - 1 as a power series: a coefficient of Φ_pqr is a sum over i < p of terms ±(coefficient of Φ_pq), arranged so that consecutive terms cancel in pairs (Kaplan 2007, Lemma 1). Split it into small lemmas: the power series identity, the window of indices, then the counting.' },
 ];
 
 // the first step the library lacks
