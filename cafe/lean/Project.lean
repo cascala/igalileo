@@ -8,6 +8,9 @@ fail; a full proof of 2p/3 was given in a 2023 preprint).
 DONE: the 2p/3 bound is now proved in Lean for every p, as dt_two_thirds in the public GitHub
 repository jorisesch/math (Math/NumberTheory/Cyclotomic/TernaryTwoThirds). This library stays as
 the café's own road there.
+The project now: with M(p) the largest absolute value of a coefficient of Φ_{pqr} over primes
+p < q < r, is M(17) equal to 10 or to 11? Bzdęga's bound (bzdega) gives 10 unless q⁻¹ and r⁻¹
+mod 17 both lie in {3, 4, 5, 6, 11, 12, 13, 14}; those residue pairs are the open part.
 Milestones, smallest first:
   1. warm-ups: Φ_p has all coefficients 1; Φ_{2n}(X) = Φ_n(-X) for odd n > 1; Φ_{p^k}(X) = Φ_p(X^(p^(k-1)))
   2. Migotti: for distinct primes p and q, every coefficient of Φ_{pq} is -1, 0 or 1

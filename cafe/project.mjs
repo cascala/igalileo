@@ -7,16 +7,14 @@ export const MARK = '-- Café project';
 export const FILE = new URL('./lean/Project.lean', import.meta.url);
 
 export const PROJECT = {
-  title: 'Coefficients of ternary cyclotomic polynomials, in Lean',
-  goal: 'For odd primes p < q < r, every coefficient of Φ_{pqr} has absolute value at most 2p/3.',
+  title: 'Is the largest coefficient of Φ_{17qr} 10 or 11?',
+  goal: 'Let M(p) be the largest absolute value of a coefficient of Φ_{pqr} over all primes p < q < r. M(3) = 2, M(5) = 3, M(7) = 4, M(11) = 7, M(13) = 8, M(19) = 12 are known; M(17) is 10 or 11 and nobody knows which. Settle it: either exhibit primes q, r with a coefficient ±11 in Φ_{17qr}, or prove that 10 is never exceeded.',
   milestones: [
-    'warm-ups: Φ_p has all coefficients 1; Φ_{2n}(X) = Φ_n(-X) for odd n > 1; Φ_{p^k}(X) = Φ_p(X^(p^(k-1)))',
-    'Migotti: for distinct primes p and q, every coefficient of Φ_{pq} is -1, 0 or 1',
-    'Bang: for primes p < q < r, every coefficient of Φ_{pqr} has absolute value at most p - 1 (done, with Kaplan\'s lemma and Kaplan\'s reduction)',
-    'the 2p/3 bound itself (done: proved in Lean for every p)',
+    'done before: Migotti, Kaplan\'s lemma, Bang, Bloom\'s formula and Bzdęga\'s bound are in the library; the 2p/3 bound is proved in Lean for every p (dt_two_thirds, public GitHub repository jorisesch/math), so M(17) ≤ 11',
+    'the closed form of Bzdęga\'s weights (bzdega_closed)',
+    'Bzdęga\'s bound gives 10 for p = 17 unless q⁻¹ and r⁻¹ mod 17 both lie in {3, 4, 5, 6, 11, 12, 13, 14}: prove that part (m17_outside)',
+    'the 52 residue pairs that are left (Bzdęga gives 11 or 12 there): search them for a coefficient ±11 with Galileo (by Kaplan\'s reduction only r mod 17q matters), or rule 11 out as the house did for p = 7 (cafe/lean/project/TwoThirdsP7.lean): a coefficient ±11 needs 11 extreme terms of Bloom\'s formula among 17 consecutive k, and their conditions on k mod q are linear inequalities',
   ],
-  // Set once the goal is reached: the regulars then stop building toward it.
-  done: 'The goal is reached. The 2p/3 bound is proved in Lean for all primes p < q < r: theorem dt_two_thirds, 3 * |(cyclotomic (p * q * r) ℤ).coeff n| ≤ 2 * p, in the public GitHub repository jorisesch/math (Math/NumberTheory/Cyclotomic/TernaryTwoThirds), no sorry, standard axioms only. It follows the written proof of Juran, Moree, Riekert, Schmitz and Völlmecke (arXiv 2304.09250), with a Dirichlet argument in place of the Bachman-Moree step. The café\'s library (warm-ups, Migotti, Kaplan\'s lemma, Bang, Bloom\'s formula, Bzdęga\'s bound, p = 3, 5, 7) stays as it is.',
 };
 
 // The road, one Lean statement at a time (the bartender keeps it). The next target is the first one
@@ -49,6 +47,10 @@ export const STEPS = [
     hint: 'Bzdęga (2010), done by the house: Bloom\'s formula writes the coefficient as p four-term counts, each bounded by weights of its residue mod p.' },
   { name: 'two_thirds_p5', statement: 'theorem two_thirds_p5 (q r : ℕ) [Fact q.Prime] [Fact r.Prime] (h5q : 5 ≠ q) (hqr : q ≠ r) (h5r : 5 ≠ r) (n : ℕ) : 3 * |(cyclotomic (5 * q * r) ℤ).coeff n| ≤ 2 * 5',
     hint: 'Done by the house: bzdega with p = 5, then decide over the residues.' },
+  { name: 'bzdega_closed', statement: 'theorem bzdega_closed (p M m g : ℕ) (hmM : m ≤ M) (hM : M < p) : ∑ x ∈ Finset.range p, bzU p M m g x ≤ min m (p - M) + (if M + m ≤ p then min (M + m) (p - M - m) else min (M + m - p) (2 * p - M - m)) ∧ ∑ x ∈ Finset.range p, bzL p M m g x ≤ min m (p - M) + min (M - m) (p - M + m)',
+    hint: 'Count the residues in each of bzU\'s and bzL\'s conditions: each is an interval of residues, so its count is at most its length (Finset.card of a filter of Finset.range inside a Finset.Ico). Checked numerically for p ≤ 19, with equality for some g.' },
+  { name: 'm17_outside', statement: 'theorem m17_outside (q r : ℕ) [Fact q.Prime] [Fact r.Prime] (h17q : 17 ≠ q) (hqr : q ≠ r) (h17r : 17 ≠ r) (hq : bzi 17 q ≤ 2 ∨ (7 ≤ bzi 17 q ∧ bzi 17 q ≤ 10) ∨ 15 ≤ bzi 17 q) (n : ℕ) : |(cyclotomic (17 * q * r) ℤ).coeff n| ≤ 10',
+    hint: 'As two_thirds_p5: bzdega with p = 17 (haveI : Fact (Nat.Prime 17) := ⟨by norm_num⟩), cyclotomic_pqr_coeff_high for n ≥ 17qr, then a finite check over a = bzi 17 q, b = bzi 17 r, g < 17 that both weight sums are at most 10 when a is outside {3..6, 11..14} (checked numerically). decide may need set_option synthInstance.maxSize 100000 and a raised maxRecDepth, or split the check by a. By the symmetry of q and r the same holds when r⁻¹ is outside that set.' },
 ];
 
 // the first step the library lacks
