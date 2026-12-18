@@ -290,8 +290,7 @@ theorem bloom (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r
         X ^ (p * q * r) * ((X ^ p - 1) * (X ^ q - 1) * (X ^ r - 1)) -
           (bzP p q r * ((X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) + 1) *
             ((X ^ p - 1) * (X ^ q - 1) * (X ^ r - 1)) := by
-      rw [sub_mul, hid, ← hWm]
-      ring
+      linear_combination hid - bzP p q r * ((X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) * hWm
     rw [e]
     exact dvd_sub (dvd_mul_right _ _) (dvd_mul_of_dvd_left hdiv1 _)
   have hq0 : q * r ≠ 0 := Nat.mul_ne_zero hq.out.ne_zero hr.out.ne_zero
