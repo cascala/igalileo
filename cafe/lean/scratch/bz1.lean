@@ -209,3 +209,110 @@ theorem bzs_alt (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact
     by_cases ha : bzr p q r n = 0 <;> by_cases hb : bzr q r p n = 0 <;>
       by_cases hc : bzr r p q n = 0 <;>
       simp only [ha, hb, hc, eq_self_iff_true, ↓reduceIte, add_zero] <;> split_ifs <;> omega
+
+/-! Bloom's formula (1968): each coefficient of Φ_pqr below pqr is a sum of p four-term counts. -/
+
+theorem cyclotomic_pqr_bloom_identity (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) :
+    cyclotomic (p * q * r) ℤ * ((X - 1) * (X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) =
+      (X ^ (p * q * r) - 1) * (X ^ p - 1) * (X ^ q - 1) * (X ^ r - 1) := by
+  have h1 := cyclotomic_pqr_mul p q r hpr hqr
+  have h2 := cyclotomic_prime_mul_prime_identity p q hpq
+  have h3 := congrArg (expand ℤ r) h2
+  simp only [map_mul, map_sub, map_one, map_pow, expand_X] at h3
+  rw [← h1] at h3
+  have e1 : ((X : ℤ[X]) ^ r) ^ p = X ^ (r * p) := by rw [← pow_mul]
+  have e2 : ((X : ℤ[X]) ^ r) ^ q = X ^ (q * r) := by rw [← pow_mul, mul_comm r q]
+  have e3 : ((X : ℤ[X]) ^ r) ^ (p * q) = X ^ (p * q * r) := by rw [← pow_mul, mul_comm r (p * q)]
+  rw [e1, e2, e3] at h3
+  linear_combination (X ^ p - 1) * (X ^ q - 1) * h3 -
+    (cyclotomic (p * q * r) ℤ * (X ^ (q * r) - 1) * (X ^ (r * p) - 1)) * h2
+
+noncomputable def bzP (p q r : ℕ) : ℤ[X] :=
+  ∑ k ∈ Finset.range (p * q * r), C (bzs p q r k) * X ^ k
+
+theorem bzP_coeff (p q r n : ℕ) :
+    (bzP p q r).coeff n = if n < p * q * r then bzs p q r n else 0 := by
+  unfold bzP
+  rw [tern_coeff_sum]
+  simp [coeff_C_mul_X_pow, Finset.mem_range]
+
+theorem bzP_shift_coeff (p q r e n : ℕ) (hn : n < p * q * r) :
+    (bzP p q r * X ^ e).coeff n = bzs p q r ((n : ℤ) - e) := by
+  rw [coeff_mul_X_pow']
+  split_ifs with h
+  · rw [bzP_coeff, if_pos (by omega), Nat.cast_sub h]
+  · rw [bzs_neg _ _ _ _ (by omega)]
+
+theorem bzP_inv (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) :
+    (X : ℤ[X]) ^ (p * q * r) ∣
+      bzP p q r * ((X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) + 1 := by
+  rw [X_pow_dvd_iff]
+  intro d hd
+  have e : bzP p q r * ((X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) + 1 =
+      bzP p q r * X ^ (q * r + r * p + p * q) - bzP p q r * X ^ (q * r + r * p) -
+        bzP p q r * X ^ (q * r + p * q) - bzP p q r * X ^ (r * p + p * q) +
+        bzP p q r * X ^ (q * r) + bzP p q r * X ^ (r * p) + bzP p q r * X ^ (p * q) -
+        bzP p q r * X ^ 0 + 1 := by ring
+  rw [e]
+  simp only [coeff_add, coeff_sub, bzP_shift_coeff p q r _ d hd, coeff_one]
+  have alt := bzs_alt p q r hpq hqr hpr d (by positivity) (by exact_mod_cast hd)
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_zero, sub_add_eq_sub_sub, sub_zero]
+  split_ifs at alt ⊢ <;> omega
+
+theorem bloom (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (n : ℕ) (hn : n < p * q * r) :
+    (cyclotomic (p * q * r) ℤ).coeff n = ∑ i ∈ Finset.range p,
+      (bzs p q r ((n : ℤ) - i) - bzs p q r ((n : ℤ) - i - q) - bzs p q r ((n : ℤ) - i - r) +
+        bzs p q r ((n : ℤ) - i - q - r)) := by
+  have hWm : (∑ i ∈ Finset.range p,
+      ((X : ℤ[X]) ^ i - X ^ (i + q) - X ^ (i + r) + X ^ (i + q + r))) * (X - 1) =
+      (X ^ p - 1) * (X ^ q - 1) * (X ^ r - 1) := by
+    have g := geom_sum_mul (X : ℤ[X]) p
+    have hW : (∑ i ∈ Finset.range p, ((X : ℤ[X]) ^ i - X ^ (i + q) - X ^ (i + r) + X ^ (i + q + r))) =
+        (∑ i ∈ Finset.range p, (X : ℤ[X]) ^ i) * ((X ^ q - 1) * (X ^ r - 1)) := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i _
+      ring
+    rw [hW, ← g]
+    ring
+  have hdiv1 := bzP_inv p q r hpq hqr hpr
+  have hid := cyclotomic_pqr_bloom_identity p q r hpq hqr hpr
+  have hdiv : (X : ℤ[X]) ^ (p * q * r) ∣
+      (cyclotomic (p * q * r) ℤ - bzP p q r * ∑ i ∈ Finset.range p,
+        ((X : ℤ[X]) ^ i - X ^ (i + q) - X ^ (i + r) + X ^ (i + q + r))) *
+        ((X - 1) * (X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) := by
+    have e : (cyclotomic (p * q * r) ℤ - bzP p q r * ∑ i ∈ Finset.range p,
+        ((X : ℤ[X]) ^ i - X ^ (i + q) - X ^ (i + r) + X ^ (i + q + r))) *
+        ((X - 1) * (X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) =
+        X ^ (p * q * r) * ((X ^ p - 1) * (X ^ q - 1) * (X ^ r - 1)) -
+          (bzP p q r * ((X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) + 1) *
+            ((X ^ p - 1) * (X ^ q - 1) * (X ^ r - 1)) := by
+      rw [sub_mul, hid, ← hWm]
+      ring
+    rw [e]
+    exact dvd_sub (dvd_mul_right _ _) (dvd_mul_of_dvd_left hdiv1 _)
+  have hq0 : q * r ≠ 0 := Nat.mul_ne_zero hq.out.ne_zero hr.out.ne_zero
+  have hr0 : r * p ≠ 0 := Nat.mul_ne_zero hr.out.ne_zero hp.out.ne_zero
+  have hp0 : p * q ≠ 0 := Nat.mul_ne_zero hp.out.ne_zero hq.out.ne_zero
+  have hD0 : ((X - 1) * (X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1) : ℤ[X]).coeff 0 = 1 := by
+    rw [coeff_zero_eq_eval_zero]
+    simp [zero_pow hq0, zero_pow hr0, zero_pow hp0]
+  obtain ⟨E, hE⟩ : (X : ℤ[X]) ∣
+      ((X - 1) * (X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1) : ℤ[X]) - 1 := by
+    rw [X_dvd_iff, coeff_sub, hD0, coeff_one_zero, sub_self]
+  have hcop : IsCoprime (X : ℤ[X])
+      ((X - 1) * (X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) :=
+    ⟨-E, 1, by linear_combination hE⟩
+  have hdvd := (hcop.pow_left (m := p * q * r)).dvd_of_dvd_mul_right hdiv
+  have hc := (X_pow_dvd_iff.mp hdvd) n hn
+  rw [coeff_sub, sub_eq_zero] at hc
+  rw [hc, Finset.mul_sum, tern_coeff_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [show bzP p q r * ((X : ℤ[X]) ^ i - X ^ (i + q) - X ^ (i + r) + X ^ (i + q + r)) =
+      bzP p q r * X ^ i - bzP p q r * X ^ (i + q) - bzP p q r * X ^ (i + r) +
+        bzP p q r * X ^ (i + q + r) by ring]
+  simp only [coeff_add, coeff_sub, bzP_shift_coeff p q r _ n hn, Nat.cast_add, sub_add_eq_sub_sub]
