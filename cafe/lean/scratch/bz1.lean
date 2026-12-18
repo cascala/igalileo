@@ -316,3 +316,313 @@ theorem bloom (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r
       bzP p q r * X ^ i - bzP p q r * X ^ (i + q) - bzP p q r * X ^ (i + r) +
         bzP p q r * X ^ (i + q + r) by ring]
   simp only [coeff_add, coeff_sub, bzP_shift_coeff p q r _ n hn, Nat.cast_add, sub_add_eq_sub_sub]
+
+/-! Bzdęga's bound (2010), part 2: the counting argument. -/
+
+def bzi (p q : ℕ) : ℕ := ((q : ZMod p)⁻¹).val
+
+theorem bzi_lt (p q : ℕ) [hp : Fact p.Prime] : bzi p q < p := by
+  haveI : NeZero p := ⟨hp.out.ne_zero⟩
+  exact ZMod.val_lt _
+
+theorem bzi_spec (p q : ℕ) [hp : Fact p.Prime] (hq : ¬ p ∣ q) : ((bzi p q : ℕ) : ZMod p) * q = 1 := by
+  haveI : NeZero p := ⟨hp.out.ne_zero⟩
+  have hu : (q : ZMod p) ≠ 0 := by
+    rw [Ne, CharP.cast_eq_zero_iff (ZMod p) p]
+    exact hq
+  unfold bzi
+  rw [ZMod.natCast_zmod_val, inv_mul_cancel₀ hu]
+
+theorem bzi_pos (p q : ℕ) [Fact p.Prime] (hq : ¬ p ∣ q) : 0 < bzi p q := by
+  have h := bzi_spec p q hq
+  rcases Nat.eq_zero_or_pos (bzi p q) with h0 | h0
+  · rw [h0] at h
+    simp at h
+  · exact h0
+
+/-- r·r⁻¹ (mod p) + p·p⁻¹ (mod r) = 1 + p·r -/
+theorem bzi_pair (p r : ℕ) [hp : Fact p.Prime] [hr : Fact r.Prime] (hpr : p ≠ r) :
+    (bzi p r : ℤ) * r + (bzi r p : ℤ) * p = 1 + p * r := by
+  have h1 := bzi_spec p r (prime_ndvd p r hpr)
+  have h2 := bzi_spec r p (prime_ndvd r p hpr.symm)
+  have l1 := bzi_lt p r
+  have l2 := bzi_lt r p
+  have p1 := bzi_pos p r (prime_ndvd p r hpr)
+  have p2 := bzi_pos r p (prime_ndvd r p hpr.symm)
+  have d1 : (p : ℤ) ∣ (bzi p r : ℤ) * r + (bzi r p : ℤ) * p - 1 := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    rw [ZMod.natCast_self]
+    linear_combination h1
+  have d2 : (r : ℤ) ∣ (bzi p r : ℤ) * r + (bzi r p : ℤ) * p - 1 := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    rw [ZMod.natCast_self]
+    linear_combination h2
+  have c : IsCoprime (p : ℤ) r :=
+    Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hp.out hr.out).mpr hpr)
+  obtain ⟨t, ht⟩ := c.mul_dvd d1 d2
+  have a1 : (bzi p r : ℤ) ≤ p - 1 := by omega
+  have a2 : (bzi r p : ℤ) ≤ r - 1 := by omega
+  have b1 : (1 : ℤ) ≤ bzi p r := by omega
+  have b2 : (1 : ℤ) ≤ bzi r p := by omega
+  have hr0 : (0 : ℤ) ≤ r := by positivity
+  have hp0 : (0 : ℤ) ≤ p := by positivity
+  have u1 : (bzi p r : ℤ) * r ≤ (p - 1) * r := mul_le_mul_of_nonneg_right a1 hr0
+  have u2 : (bzi r p : ℤ) * p ≤ (r - 1) * p := mul_le_mul_of_nonneg_right a2 hp0
+  have v1 : (1 : ℤ) * r ≤ (bzi p r : ℤ) * r := mul_le_mul_of_nonneg_right b1 hr0
+  have v2 : (1 : ℤ) * p ≤ (bzi r p : ℤ) * p := mul_le_mul_of_nonneg_right b2 hp0
+  have hp2 : (2 : ℤ) ≤ p := by exact_mod_cast hp.out.two_le
+  have hr2 : (2 : ℤ) ≤ r := by exact_mod_cast hr.out.two_le
+  have hpr0 : (0 : ℤ) < p * r := by positivity
+  have t1 : 0 < t := by
+    by_contra hc
+    push_neg at hc
+    nlinarith
+  have t2 : t < 2 := by
+    by_contra hc
+    push_neg at hc
+    nlinarith
+  have : t = 1 := by omega
+  subst this
+  linarith
+
+theorem bzr_sub (p q r : ℕ) [hp : Fact p.Prime] (hq : ¬ p ∣ q) (hr : ¬ p ∣ r) (k j : ℤ) (d : ℕ)
+    (hd : d < p) (hdj : (d : ZMod p) * ((q * r : ℕ) : ZMod p) = (j : ZMod p)) :
+    bzr p q r (k - j) =
+      if bzr p q r k < d then bzr p q r k + p - d else bzr p q r k - d := by
+  have hs := bzr_spec p q r hq hr k
+  have hlt := bzr_lt p q r k
+  split_ifs with h
+  · apply bzr_eq p q r hq hr _ _ (by omega)
+    push_cast [Nat.cast_sub (show d ≤ bzr p q r k + p by omega)] at hs hdj ⊢
+    rw [ZMod.natCast_self]
+    linear_combination hs - hdj
+  · apply bzr_eq p q r hq hr _ _ (by omega)
+    push_cast [Nat.cast_sub (show d ≤ bzr p q r k by omega)] at hs hdj ⊢
+    linear_combination hs - hdj
+
+theorem bzr_sub_q (p q r : ℕ) [Fact p.Prime] (hq : ¬ p ∣ q) (hr : ¬ p ∣ r) (k : ℤ) :
+    bzr p q r (k - q) =
+      if bzr p q r k < bzi p r then bzr p q r k + p - bzi p r else bzr p q r k - bzi p r :=
+  bzr_sub p q r hq hr k q (bzi p r) (bzi_lt p r) (by
+    have h := bzi_spec p r hr
+    push_cast
+    linear_combination (q : ZMod p) * h)
+
+theorem bzr_sub_r (p q r : ℕ) [Fact p.Prime] (hq : ¬ p ∣ q) (hr : ¬ p ∣ r) (k : ℤ) :
+    bzr p q r (k - r) =
+      if bzr p q r k < bzi p q then bzr p q r k + p - bzi p q else bzr p q r k - bzi p q :=
+  bzr_sub p q r hq hr k r (bzi p q) (bzi_lt p q) (by
+    have h := bzi_spec p q hq
+    push_cast
+    linear_combination (r : ZMod p) * h)
+
+theorem bzr_swap (p q r : ℕ) (k : ℤ) : bzr p r q k = bzr p q r k := by
+  unfold bzr
+  rw [Nat.mul_comm r q]
+
+theorem bzT_swap (p q r : ℕ) (k : ℤ) : bzT p r q k = bzT p q r k := by
+  unfold bzT
+  rw [bzr_swap p q r, bzr_swap r p q, bzr_swap q r p]
+  ring
+
+/-- Shifting k by q: T moves by a multiple of pqr fixed by two carries. -/
+theorem bzT_sub_q (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) :
+    bzT p q r (k - q) = bzT p q r k + (p : ℤ) * q * r *
+      ((if bzr p q r k < bzi p r then 1 else 0) + (if bzr r p q k < bzi r p then 1 else 0) - 1) := by
+  have ha := bzr_sub_q p q r (prime_ndvd p q hpq) (prime_ndvd p r hpr) k
+  have hb : bzr q r p (k - q) = bzr q r p k := by
+    have := bzr_shift_mul q r p k 1
+    rwa [mul_one] at this
+  have hc := bzr_sub_r r p q (prime_ndvd r p hpr.symm) (prime_ndvd r q hqr.symm) k
+  have pairZ := bzi_pair p r hpr
+  have l1 := bzr_lt p q r k
+  have l2 := bzr_lt r p q k
+  have i1 := bzi_lt p r
+  have i2 := bzi_lt r p
+  unfold bzT
+  rw [ha, hb, hc]
+  by_cases h1 : bzr p q r k < bzi p r <;> by_cases h2 : bzr r p q k < bzi r p <;>
+    simp only [h1, h2, ↓reduceIte]
+  · push_cast [Nat.cast_sub (show bzi p r ≤ bzr p q r k + p by omega),
+      Nat.cast_sub (show bzi r p ≤ bzr r p q k + r by omega)]
+    linear_combination (-(q : ℤ)) * pairZ
+  · push_cast [Nat.cast_sub (show bzi p r ≤ bzr p q r k + p by omega),
+      Nat.cast_sub (show bzi r p ≤ bzr r p q k by omega)]
+    linear_combination (-(q : ℤ)) * pairZ
+  · push_cast [Nat.cast_sub (show bzi p r ≤ bzr p q r k by omega),
+      Nat.cast_sub (show bzi r p ≤ bzr r p q k + r by omega)]
+    linear_combination (-(q : ℤ)) * pairZ
+  · push_cast [Nat.cast_sub (show bzi p r ≤ bzr p q r k by omega),
+      Nat.cast_sub (show bzi r p ≤ bzr r p q k by omega)]
+    linear_combination (-(q : ℤ)) * pairZ
+
+theorem bzT_sub_r (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) :
+    bzT p q r (k - r) = bzT p q r k + (p : ℤ) * q * r *
+      ((if bzr p q r k < bzi p q then 1 else 0) + (if bzr q r p k < bzi q p then 1 else 0) - 1) := by
+  have h := bzT_sub_q p r q hpr hqr.symm hpq k
+  rw [bzT_swap, bzT_swap, bzr_swap p q r, bzr_swap q r p] at h
+  linear_combination h
+
+/-- F(k) = T(k)/pqr, Bzdęga's F_k. -/
+def bzF (p q r : ℕ) (k : ℤ) : ℤ := bzT p q r k / ((p : ℤ) * q * r)
+
+theorem bzF_spec (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) :
+    bzT p q r k = bzF p q r k * ((p : ℤ) * q * r) :=
+  (Int.ediv_mul_cancel (bzT_dvd p q r hpq hqr hpr k)).symm
+
+theorem bzP_ne (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime] :
+    (p : ℤ) * q * r ≠ 0 := by
+  have := hp.out.pos; have := hq.out.pos; have := hr.out.pos
+  positivity
+
+theorem bzF_sub_q (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) :
+    bzF p q r (k - q) = bzF p q r k +
+      ((if bzr p q r k < bzi p r then 1 else 0) + (if bzr r p q k < bzi r p then 1 else 0) - 1) := by
+  have h := bzT_sub_q p q r hpq hqr hpr k
+  rw [bzF_spec p q r hpq hqr hpr (k - q), bzF_spec p q r hpq hqr hpr k] at h
+  exact mul_right_cancel₀ (bzP_ne p q r) (by linear_combination h)
+
+theorem bzF_sub_r (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) :
+    bzF p q r (k - r) = bzF p q r k +
+      ((if bzr p q r k < bzi p q then 1 else 0) + (if bzr q r p k < bzi q p then 1 else 0) - 1) := by
+  have h := bzT_sub_r p q r hpq hqr hpr k
+  rw [bzF_spec p q r hpq hqr hpr (k - r), bzF_spec p q r hpq hqr hpr k] at h
+  exact mul_right_cancel₀ (bzP_ne p q r) (by linear_combination h)
+
+theorem bzs_F (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) :
+    bzs p q r k = if bzF p q r k = 0 then 1 else 0 := by
+  unfold bzs
+  rw [bzF_spec p q r hpq hqr hpr k]
+  by_cases h : bzF p q r k = 0
+  · simp [h]
+  · rw [if_neg (mul_ne_zero h (bzP_ne p q r)), if_neg h]
+
+theorem bzF_range (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) (hk : k < p * q * r)
+    (hk' : -((q : ℤ) * r + r * p + p * q) < k) : 0 ≤ bzF p q r k ∧ bzF p q r k ≤ 2 := by
+  have hT := bzF_spec p q r hpq hqr hpr k
+  have hP : (0 : ℤ) < p * q * r := by
+    have := hp.out.pos; have := hq.out.pos; have := hr.out.pos; positivity
+  have h0 := bzT_nonneg p q r hpq hqr hpr k hk
+  have la := bzr_lt p q r k
+  have lb := bzr_lt q r p k
+  have lc := bzr_lt r p q k
+  have e1 : (bzr p q r k : ℤ) * (q * r) ≤ (p - 1) * (q * r) :=
+    mul_le_mul_of_nonneg_right (by omega) (by positivity)
+  have e2 : (bzr q r p k : ℤ) * (r * p) ≤ (q - 1) * (r * p) :=
+    mul_le_mul_of_nonneg_right (by omega) (by positivity)
+  have e3 : (bzr r p q k : ℤ) * (p * q) ≤ (r - 1) * (p * q) :=
+    mul_le_mul_of_nonneg_right (by omega) (by positivity)
+  have hup : bzT p q r k < 3 * (p * q * r) := by
+    unfold bzT
+    linarith
+  rw [hT] at h0 hup
+  constructor
+  · by_contra hc
+    push_neg at hc
+    nlinarith
+  · by_contra hc
+    push_neg at hc
+    nlinarith
+
+theorem bzF_zero_le (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) (h : bzF p q r k = 0) :
+    (bzr p q r k : ℤ) * (q * r) ≤ k := by
+  have hT := bzF_spec p q r hpq hqr hpr k
+  rw [h, zero_mul] at hT
+  unfold bzT at hT
+  have : (0 : ℤ) ≤ (bzr q r p k : ℤ) * (r * p) := by positivity
+  have : (0 : ℤ) ≤ (bzr r p q k : ℤ) * (p * q) := by positivity
+  linarith
+
+theorem bzF_two_le (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) (h : bzF p q r k = 2) :
+    k + r * p + p * q ≤ (bzr p q r k : ℤ) * (q * r) := by
+  have hT := bzF_spec p q r hpq hqr hpr k
+  rw [h] at hT
+  unfold bzT at hT
+  have lb := bzr_lt q r p k
+  have lc := bzr_lt r p q k
+  have e2 : (bzr q r p k : ℤ) * (r * p) ≤ (q - 1) * (r * p) :=
+    mul_le_mul_of_nonneg_right (by omega) (by positivity)
+  have e3 : (bzr r p q k : ℤ) * (p * q) ≤ (r - 1) * (p * q) :=
+    mul_le_mul_of_nonneg_right (by omega) (by positivity)
+  linarith
+
+theorem bz_z (p q r : ℕ) [Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) (n : ℕ) (hk : k ≤ n) :
+    bzF p q r k ≠ 0 ∨ bzr p q r k ≤ n / (q * r) := by
+  by_cases h : bzF p q r k = 0
+  · right
+    have h1 := bzF_zero_le p q r hpq hqr hpr k h
+    have h0 : 0 < q * r := Nat.mul_pos hq.out.pos hr.out.pos
+    rw [Nat.le_div_iff_mul_le h0]
+    have : ((bzr p q r k * (q * r) : ℕ) : ℤ) ≤ n := by push_cast; linarith
+    exact_mod_cast this
+  · left
+    exact h
+
+theorem bz_w (p q r : ℕ) [Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (k : ℤ) (n : ℕ) (hk : (n : ℤ) < k + r * p + p * q) :
+    bzF p q r k ≠ 2 ∨ n / (q * r) < bzr p q r k := by
+  by_cases h : bzF p q r k = 2
+  · right
+    have h1 := bzF_two_le p q r hpq hqr hpr k h
+    have h0 : 0 < q * r := Nat.mul_pos hq.out.pos hr.out.pos
+    rw [Nat.div_lt_iff_lt_mul h0]
+    have : (n : ℤ) < ((bzr p q r k * (q * r) : ℕ) : ℤ) := by push_cast; linarith
+    exact_mod_cast this
+  · left
+    exact h
+
+/-- Bzdęga's weights: how much a residue a can add to (U) or take from (L) a coefficient. -/
+def bzU (p M m g a : ℕ) : ℤ :=
+  (if M + m ≤ p + a ∧ a < m then 1 else 0) +
+  (if a + p < M + m ∧ a ≤ g ∧ g + M + m < a + 2 * p then 1 else 0) +
+  (if M + m ≤ a ∧ a ≤ g + M + m ∧ g < a then 1 else 0)
+
+def bzL (p M m g a : ℕ) : ℤ :=
+  (if M ≤ a ∧ a < M + m then 1 else 0) +
+  (if m ≤ a ∧ a < M ∧ a ≤ g + m ∧ g + M < a + p then 1 else 0)
+
+theorem bzU_nonneg (p M m g a : ℕ) : 0 ≤ bzU p M m g a := by
+  unfold bzU
+  split_ifs <;> norm_num
+
+theorem bzL_nonneg (p M m g a : ℕ) : 0 ≤ bzL p M m g a := by
+  unfold bzL
+  split_ifs <;> norm_num
+
+set_option maxHeartbeats 4000000 in
+/-- The local step: one four-term count against the weights of its residue. -/
+theorem bz_local (p qi ri g a0 a1 a2 a3 : ℕ) (F0 F1 F2 F3 X Y : ℤ)
+    (hqi : 0 < qi) (hqi' : qi < p) (hri : 0 < ri) (hri' : ri < p) (ha0 : a0 < p) (hg : g < p)
+    (hX : X = 0 ∨ X = 1) (hY : Y = 0 ∨ Y = 1)
+    (ha1 : a1 = if a0 < ri then a0 + p - ri else a0 - ri)
+    (ha2 : a2 = if a0 < qi then a0 + p - qi else a0 - qi)
+    (ha3 : a3 = if a1 < qi then a1 + p - qi else a1 - qi)
+    (hF1 : F1 = F0 + ((if a0 < ri then 1 else 0) + X - 1))
+    (hF2 : F2 = F0 + ((if a0 < qi then 1 else 0) + Y - 1))
+    (hF3 : F3 = F1 + ((if a1 < qi then 1 else 0) + Y - 1))
+    (r0 : 0 ≤ F0 ∧ F0 ≤ 2) (r1 : 0 ≤ F1 ∧ F1 ≤ 2) (r2 : 0 ≤ F2 ∧ F2 ≤ 2) (r3 : 0 ≤ F3 ∧ F3 ≤ 2)
+    (z0 : F0 ≠ 0 ∨ a0 ≤ g) (z1 : F1 ≠ 0 ∨ a1 ≤ g) (z2 : F2 ≠ 0 ∨ a2 ≤ g) (z3 : F3 ≠ 0 ∨ a3 ≤ g)
+    (w0 : F0 ≠ 2 ∨ g < a0) (w1 : F1 ≠ 2 ∨ g < a1) (w2 : F2 ≠ 2 ∨ g < a2) (w3 : F3 ≠ 2 ∨ g < a3) :
+    ((if F0 = 0 then 1 else 0) - (if F1 = 0 then 1 else 0) - (if F2 = 0 then 1 else 0) +
+      (if F3 = 0 then 1 else 0) : ℤ) ≤ bzU p (max qi ri) (min qi ri) g a0 ∧
+    -((if F0 = 0 then 1 else 0) - (if F1 = 0 then 1 else 0) - (if F2 = 0 then 1 else 0) +
+      (if F3 = 0 then 1 else 0) : ℤ) ≤ bzL p (max qi ri) (min qi ri) g a0 := by
+  have hF0 : F0 = 0 ∨ F0 = 1 ∨ F0 = 2 := by omega
+  split_ifs at ha1 ha2 ha3 hF1 hF2 hF3 <;>
+    rcases hX with rfl | rfl <;> rcases hY with rfl | rfl <;>
+    rcases hF0 with rfl | rfl | rfl <;>
+    subst hF1 hF2 hF3 <;>
+    norm_num at r1 r2 r3 z0 z1 z2 z3 w0 w1 w2 w3 ⊢ <;>
+    unfold bzU bzL <;> constructor <;> split_ifs <;> omega
