@@ -651,7 +651,6 @@ theorem bz_term (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact
   have hb : bzr q r p (k - q) = bzr q r p k := by
     have := bzr_shift_mul q r p k 1
     rwa [mul_one] at this
-  have hc : bzr r p q (k - r) = bzr r p q k := bzr_shift_mul r p q k 1 |>.trans' (by rw [mul_one])
   rw [bzs_F p q r hpq hqr hpr, bzs_F p q r hpq hqr hpr, bzs_F p q r hpq hqr hpr,
     bzs_F p q r hpq hqr hpr]
   have hF3 := bzF_sub_r p q r hpq hqr hpr (k - q)
@@ -733,8 +732,8 @@ theorem cyclotomic_pqr_coeff_high (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q
   apply coeff_eq_zero_of_natDegree_lt
   rw [natDegree_cyclotomic]
   have h1 : 1 < p * q * r := by
-    have := hp.out.two_le; have := hq.out.two_le; have := hr.out.two_le
-    nlinarith
+    have := Nat.mul_le_mul (Nat.mul_le_mul hp.out.two_le hq.out.two_le) hr.out.two_le
+    omega
   exact lt_of_lt_of_le (Nat.totient_lt _ h1) hn
 
 /-- The 2p/3 bound for p = 5: every coefficient of Φ_{5qr} has absolute value at most 3. -/
