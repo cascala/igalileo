@@ -308,3 +308,92 @@ theorem migotti (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q) (k : �
       simpa using h
   · rw [cyclotomic_pq_coeff_eq_zero_of_ge p q k (by omega)]
     simp
+
+-- line 137 at the café
+-- Café project
+open Polynomial
+
+theorem cyclotomic_two_mul_odd (n : ℕ) (hn : Odd n) (h1 : 1 < n) :
+    cyclotomic (2 * n) ℤ = (cyclotomic n ℤ).comp (-X) := by
+  have hn0 : 0 < n := by omega
+  have hn2 : 2 < n := by obtain ⟨k, hk⟩ := hn; omega
+  obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, IsPrimitiveRoot ζ n :=
+    ⟨_, Complex.isPrimitiveRoot_exp n (by omega)⟩
+  have hm : IsPrimitiveRoot (-1 : ℂ) 2 := IsPrimitiveRoot.neg_one 0 (by norm_num)
+  have hcop : Nat.Coprime 2 n := Nat.coprime_two_left.mpr hn
+  have hord : orderOf (-ζ) = 2 * n := by
+    have h := (Commute.all (-1 : ℂ) ζ).orderOf_mul_eq_mul_orderOf_of_coprime
+      (by rw [← hm.eq_orderOf, ← hζ.eq_orderOf]; exact hcop)
+    rw [← hm.eq_orderOf, ← hζ.eq_orderOf, neg_one_mul] at h
+    exact h
+  have hμ : IsPrimitiveRoot (-ζ) (2 * n) := by
+    rw [← hord]; exact IsPrimitiveRoot.orderOf (-ζ)
+  have hval : aeval (-ζ) ((cyclotomic n ℤ).comp (-X)) = 0 := by
+    rw [aeval_comp]
+    simp only [map_neg, aeval_X, neg_neg]
+    rw [cyclotomic_eq_minpoly hζ hn0]
+    exact minpoly.aeval ℤ ζ
+  have hint : IsIntegral ℤ (-ζ) := hμ.isIntegral (by omega)
+  have hdvd : cyclotomic (2 * n) ℤ ∣ (cyclotomic n ℤ).comp (-X) := by
+    rw [cyclotomic_eq_minpoly hμ (by omega)]
+    exact minpoly.isIntegrallyClosed_dvd hint hval
+  have hX : (-X : ℤ[X]).natDegree = 1 := by rw [natDegree_neg, natDegree_X]
+  have hdeg : ((cyclotomic n ℤ).comp (-X)).natDegree = n.totient := by
+    rw [natDegree_comp, hX, natDegree_cyclotomic, mul_one]
+  have hmon : ((cyclotomic n ℤ).comp (-X)).Monic := by
+    have hev : Even n.totient := Nat.totient_even hn2
+    rw [Monic.def, leadingCoeff_comp (by rw [hX]; norm_num), leadingCoeff_neg, leadingCoeff_X,
+      (cyclotomic.monic n ℤ).leadingCoeff, natDegree_cyclotomic, one_mul, hev.neg_one_pow]
+  have hdeg2 : (cyclotomic (2 * n) ℤ).natDegree = n.totient := by
+    rw [natDegree_cyclotomic, Nat.totient_mul hcop, Nat.totient_two, one_mul]
+  exact (eq_of_monic_of_dvd_of_natDegree_le (cyclotomic.monic _ ℤ) hmon hdvd
+    (le_of_eq (by rw [hdeg, hdeg2]))).symm
+
+-- line 139 at the café
+-- Café project
+open Polynomial
+
+theorem cyclotomic_two_mul_odd (n : ℕ) (hn : Odd n) (h1 : 1 < n) : cyclotomic (2 * n) ℤ = (cyclotomic n ℤ).comp (-X) := by
+  have h2 : 2 < n := by obtain ⟨k, hk⟩ := hn; omega
+  have hcop : Nat.Coprime 2 n :=
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 (by obtain ⟨k, hk⟩ := hn; omega)
+  obtain ⟨μ, hμ⟩ : ∃ μ : ℂ, IsPrimitiveRoot μ (2 * n) :=
+    ⟨_, Complex.isPrimitiveRoot_exp (2 * n) (by omega)⟩
+  have hμn : μ ^ n = -1 := by
+    have hsq : μ ^ n * μ ^ n = 1 := by
+      rw [← pow_add, ← two_mul]; exact hμ.pow_eq_one
+    rcases mul_self_eq_one_iff.mp hsq with h | h
+    · exfalso
+      have hd := hμ.dvd_of_pow_eq_one n h
+      have hle := Nat.le_of_dvd (by omega) hd
+      omega
+    · exact h
+  have hneg : IsPrimitiveRoot (-μ) n := by
+    refine ⟨?_, ?_⟩
+    · rw [hn.neg_pow, hμn, neg_neg]
+    · intro l hl
+      have h2l : μ ^ (2 * l) = 1 := by
+        rw [← (even_two_mul l).neg_pow, pow_mul', hl, one_pow]
+      obtain ⟨c, hc⟩ := hμ.dvd_of_pow_eq_one _ h2l
+      exact ⟨c, Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (by rw [hc, mul_assoc])⟩
+  have hroot : aeval μ ((cyclotomic n ℤ).comp (-X)) = 0 := by
+    rw [Polynomial.aeval_comp]
+    have hx : aeval μ (-X : ℤ[X]) = -μ := by simp
+    rw [hx, Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, Polynomial.map_cyclotomic]
+    exact hneg.isRoot_cyclotomic (by omega)
+  have hdvd : cyclotomic (2 * n) ℤ ∣ (cyclotomic n ℤ).comp (-X) := by
+    rw [Polynomial.cyclotomic_eq_minpoly hμ (by omega)]
+    exact minpoly.isIntegrallyClosed_dvd (hμ.isIntegral (by omega)) hroot
+  have hmon2 : (cyclotomic (2 * n) ℤ).Monic := cyclotomic.monic _ _
+  have hmon : ((cyclotomic n ℤ).comp (-X)).Monic := by
+    unfold Polynomial.Monic
+    rw [Polynomial.leadingCoeff_comp (by rw [natDegree_neg, natDegree_X]; norm_num),
+      leadingCoeff_neg, leadingCoeff_X, (cyclotomic.monic n ℤ).leadingCoeff, one_mul,
+      natDegree_cyclotomic]
+    exact (Nat.totient_even h2).neg_one_pow
+  have hdegc : ((cyclotomic n ℤ).comp (-X)).natDegree = n.totient := by
+    rw [Polynomial.natDegree_comp, natDegree_neg, natDegree_X, mul_one, natDegree_cyclotomic]
+  have hdeg2 : (cyclotomic (2 * n) ℤ).natDegree = n.totient := by
+    rw [natDegree_cyclotomic, Nat.totient_mul hcop, Nat.totient_two, one_mul]
+  exact (Polynomial.eq_of_monic_of_dvd_of_natDegree_le hmon2 hmon hdvd
+    (le_of_eq (hdegc.trans hdeg2.symm))).symm
