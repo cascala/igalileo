@@ -12,7 +12,7 @@ export const PROJECT = {
   milestones: [
     'warm-ups: Φ_p has all coefficients 1; Φ_{2n}(X) = Φ_n(-X) for odd n > 1; Φ_{p^k}(X) = Φ_p(X^(p^(k-1)))',
     'Migotti: for distinct primes p and q, every coefficient of Φ_{pq} is -1, 0 or 1',
-    'Bang: for primes p < q < r, every coefficient of Φ_{pqr} has absolute value at most p - 1',
+    'Bang: for primes p < q < r, every coefficient of Φ_{pqr} has absolute value at most p - 1 (done, with Kaplan\'s lemma and Kaplan\'s reduction)',
     'the 2p/3 bound itself',
   ],
 };
@@ -34,10 +34,19 @@ export const STEPS = [
     hint: 'cyclotomic_expand_eq_cyclotomic_mul with p = 2 gives expand 2 Φ_n = Φ_2n * Φ_n; substituting -X into it gives Φ_2n(-X) * Φ_n(-X) too. Compare roots or degrees, or use that Φ_n(-X) is monic of degree φ(n) with -ζ as roots.' },
   { name: 'cyclotomic_pqr_mul', statement: 'theorem cyclotomic_pqr_mul (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpr : p ≠ r) (hqr : q ≠ r) : cyclotomic (p * q * r) ℤ * cyclotomic (p * q) ℤ = expand ℤ r (cyclotomic (p * q) ℤ)',
     hint: 'Mathlib: cyclotomic_expand_eq_cyclotomic_mul (hp : r.Prime) (hdiv : ¬ r ∣ n) gives expand r (Φ_n) = Φ_(n*r) * Φ_n; take n = p*q and show r does not divide p*q (Nat.Prime.dvd_mul, primes distinct). Reorder p*q*r = p*q * r.' },
-  { name: 'cyclotomic_pqr_kaplan', statement: 'theorem cyclotomic_pqr_kaplan (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) : cyclotomic (p * q * r) ℤ * (X ^ p - 1) * (X ^ q - 1) = expand ℤ r (cyclotomic (p * q) ℤ) * (X ^ (p * q) - 1) * (X - 1)',
-    hint: 'Multiply cyclotomic_pqr_mul by (X^p - 1)(X^q - 1) and use cyclotomic_prime_mul_prime_identity: Φ_pq (X^p - 1)(X^q - 1) = (X^(pq) - 1)(X - 1). This is the identity behind Kaplan\'s lemma: each coefficient of Φ_pqr is a short signed sum of coefficients of Φ_pq.' },
+  { name: 'cyclotomic_pqr_kaplan', statement: 'theorem cyclotomic_pqr_kaplan (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) : cyclotomic (p * q * r) ℤ * (X ^ (p * q) - 1) * (X - 1) = expand ℤ r (cyclotomic (p * q) ℤ) * (X ^ p - 1) * (X ^ q - 1)' },
+  { name: 'kaplan_formula', statement: 'theorem kaplan_formula (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (f : ℕ → ℕ) (hf : ∀ n, f n < p * q ∧ r * f n ≡ n [MOD p * q]) (k : ℕ) : (cyclotomic (p * q * r) ℤ).coeff k = ∑ m ∈ Finset.range p, (kaplanB p q r f k m - kaplanB p q r f k (m + q))',
+    hint: 'Kaplan\'s lemma (2007). kaplanB p q r f k t is the coefficient a_pq(f (k - t)) of Φ_pq when t ≤ k and r f(k - t) ≤ k - t, else 0 (kaplanB_alt gives Kaplan\'s own gate r f ≤ k).' },
   { name: 'bang', statement: 'theorem bang (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p < q) (hqr : q < r) (k : ℕ) : |(cyclotomic (p * q * r) ℤ).coeff k| ≤ (p : ℤ) - 1',
-    hint: 'Bang (1895). From cyclotomic_pqr_kaplan, divide by X^(pq) - 1 as a power series: a coefficient of Φ_pqr is a sum over i < p of terms ±(coefficient of Φ_pq), arranged so that consecutive terms cancel in pairs (Kaplan 2007, Lemma 1). Split it into small lemmas: the power series identity, the window of indices, then the counting.' },
+    hint: 'Bang (1895), from kaplan_formula: each of the p terms is -1, 0 or 1 (cyclotomic_pq_coeff_no_opposite\' mod q), and they cannot all be 1 (or all -1): the residues mod p of the indices would make a nonempty proper subset of ZMod p closed under a nonzero shift (zmod_shift_absurd).' },
+  { name: 'cyclotomic_pqr_coeffs_eq_of_modEq', statement: 'theorem cyclotomic_pqr_coeffs_eq_of_modEq (p q r s : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact s.Prime] (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hps : p ≠ s) (hqs : q ≠ s) (hrs : r ≡ s [MOD p * q]) (hrb : p * q ≤ r) (hsb : p * q ≤ s) : Set.range (cyclotomic (p * q * r) ℤ).coeff = Set.range (cyclotomic (p * q * s) ℤ).coeff',
+    hint: 'Kaplan\'s reduction: cyclotomic_pqr_kaplan_reduction maps index k for r to s * (k / r) + j with j the residue that keeps k mod pq.' },
+  { name: 'two_thirds_p3', statement: 'theorem two_thirds_p3 (q r : ℕ) [Fact q.Prime] [Fact r.Prime] (h3q : 3 < q) (hqr : q < r) (k : ℕ) : 3 * |(cyclotomic (3 * q * r) ℤ).coeff k| ≤ 2 * 3',
+    hint: 'The bound for p = 3 is Bang\'s: use bang with p = 3 (Fact (Nat.Prime 3) is an instance as Nat.fact_prime_three).' },
+  { name: 'ternary_neighbors', statement: 'theorem ternary_neighbors (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p < q) (hqr : q < r) (k : ℕ) : |(cyclotomic (p * q * r) ℤ).coeff (k + 1) - (cyclotomic (p * q * r) ℤ).coeff k| ≤ 1',
+    hint: 'Gallot and Moree (2009): neighbouring ternary coefficients differ by at most one. Compare kaplan_formula at k + 1 and at k: the index sets shift by one (f (n + 1) ≡ f n + r⁻¹ mod pq), so most terms cancel in pairs; split it into small lemmas first.' },
+  { name: 'two_thirds', statement: 'theorem two_thirds (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p < q) (hqr : q < r) (k : ℕ) : 3 * |(cyclotomic (p * q * r) ℤ).coeff k| ≤ 2 * p',
+    hint: 'The goal (corrected Beiter conjecture). The claimed proof (arXiv 2304.09250) works in Kaplan\'s formula with the residues q* = q⁻¹ and r* = r⁻¹ mod p and splits into cases; by Kaplan\'s reduction only r mod pq matters. Break it into lemmas the café can check one at a time.' },
 ];
 
 // the first step the library lacks
