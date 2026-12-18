@@ -12,7 +12,8 @@ Milestones, smallest first:
      (done, through Kaplan's lemma; with it Kaplan's reduction: for r > pq the coefficients of
      Φ_{pqr} depend only on r mod pq)
   4. the 2p/3 bound (done for p = 3 and p = 5, through Bzdęga's bound; Bzdęga's bound gives it
-     for every p except when q⁻¹ and r⁻¹ mod p sit near ±p/3, and those cases are the hard part)
+     for every p except when q⁻¹ and r⁻¹ mod p both lie between p/6 and p/3 from 0 or from p,
+     about 7% of the residue pairs; there it gives up to 3p/4, and those cases are the hard part)
 A proof posted at the café whose Lean starts with the line "-- Café project" is checked with
 everything below in scope, and once Lean accepts it, the house appends it here (with its line
 number), so later lemmas can use it. Mathlib's Polynomial.cyclotomic is the definition we use.
