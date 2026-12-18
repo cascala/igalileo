@@ -464,7 +464,7 @@ theorem bzT_sub_r (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
     bzT p q r (k - r) = bzT p q r k + (p : ℤ) * q * r *
       ((if bzr p q r k < bzi p q then 1 else 0) + (if bzr q r p k < bzi q p then 1 else 0) - 1) := by
   have h := bzT_sub_q p r q hpr hqr.symm hpq k
-  rw [bzT_swap, bzT_swap, bzr_swap p q r, bzr_swap q r p] at h
+  rw [bzT_swap p q r (k - r), bzT_swap p q r k, bzr_swap p q r, bzr_swap q r p] at h
   linear_combination h
 
 /-- F(k) = T(k)/pqr, Bzdęga's F_k. -/
@@ -624,5 +624,132 @@ theorem bz_local (p qi ri g a0 a1 a2 a3 : ℕ) (F0 F1 F2 F3 X Y : ℤ)
     rcases hX with rfl | rfl <;> rcases hY with rfl | rfl <;>
     rcases hF0 with rfl | rfl | rfl <;>
     subst hF1 hF2 hF3 <;>
-    norm_num at r1 r2 r3 z0 z1 z2 z3 w0 w1 w2 w3 ⊢ <;>
+    (try norm_num) <;>
     unfold bzU bzL <;> constructor <;> split_ifs <;> omega
+
+theorem bz_sums (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime] :
+    (p : ℤ) + q + r < q * r + r * p + p * q ∧ (p : ℤ) + q + r ≤ r * p + p * q := by
+  have hp2 : (2 : ℤ) ≤ p := by exact_mod_cast hp.out.two_le
+  have hq2 : (2 : ℤ) ≤ q := by exact_mod_cast hq.out.two_le
+  have hr2 : (2 : ℤ) ≤ r := by exact_mod_cast hr.out.two_le
+  constructor <;>
+    nlinarith [mul_nonneg (sub_nonneg.2 hp2) (sub_nonneg.2 hq2),
+      mul_nonneg (sub_nonneg.2 hp2) (sub_nonneg.2 hr2), mul_nonneg (sub_nonneg.2 hq2) (sub_nonneg.2 hr2)]
+
+/-- Each of Bloom's four-term counts is bounded by Bzdęga's weights of its residue. -/
+theorem bz_term (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (n i : ℕ) (hn : n < p * q * r) (hi : i < p) :
+    bzs p q r ((n : ℤ) - i) - bzs p q r ((n : ℤ) - i - q) - bzs p q r ((n : ℤ) - i - r) +
+        bzs p q r ((n : ℤ) - i - q - r) ≤
+      bzU p (max (bzi p q) (bzi p r)) (min (bzi p q) (bzi p r)) (n / (q * r)) (bzr p q r ((n : ℤ) - i)) ∧
+    -(bzs p q r ((n : ℤ) - i) - bzs p q r ((n : ℤ) - i - q) - bzs p q r ((n : ℤ) - i - r) +
+        bzs p q r ((n : ℤ) - i - q - r)) ≤
+      bzL p (max (bzi p q) (bzi p r)) (min (bzi p q) (bzi p r)) (n / (q * r)) (bzr p q r ((n : ℤ) - i)) := by
+  have npq := prime_ndvd p q hpq
+  have npr := prime_ndvd p r hpr
+  set k : ℤ := (n : ℤ) - i with hk
+  have hb : bzr q r p (k - q) = bzr q r p k := by
+    have := bzr_shift_mul q r p k 1
+    rwa [mul_one] at this
+  have hc : bzr r p q (k - r) = bzr r p q k := bzr_shift_mul r p q k 1 |>.trans' (by rw [mul_one])
+  rw [bzs_F p q r hpq hqr hpr, bzs_F p q r hpq hqr hpr, bzs_F p q r hpq hqr hpr,
+    bzs_F p q r hpq hqr hpr]
+  have hF3 := bzF_sub_r p q r hpq hqr hpr (k - q)
+  rw [hb] at hF3
+  obtain ⟨s1, s2⟩ := bz_sums p q r
+  have hP : (n : ℤ) < p * q * r := by exact_mod_cast hn
+  have hip : (i : ℤ) + 1 ≤ p := by exact_mod_cast hi
+  have hqr0 : 0 < q * r := Nat.mul_pos hq.out.pos hr.out.pos
+  have hg : n / (q * r) < p := Nat.div_lt_of_lt_mul (by rw [show q * r * p = p * q * r by ring]; exact hn)
+  have q0 : (0 : ℤ) ≤ q := by positivity
+  have r0 : (0 : ℤ) ≤ r := by positivity
+  have i0 : (0 : ℤ) ≤ i := by positivity
+  apply bz_local p (bzi p q) (bzi p r) (n / (q * r)) (bzr p q r k) (bzr p q r (k - q))
+    (bzr p q r (k - r)) (bzr p q r (k - q - r)) (bzF p q r k) (bzF p q r (k - q))
+    (bzF p q r (k - r)) (bzF p q r (k - q - r))
+    (if bzr r p q k < bzi r p then 1 else 0) (if bzr q r p k < bzi q p then 1 else 0)
+    (bzi_pos p q npq) (bzi_lt p q) (bzi_pos p r npr) (bzi_lt p r) (bzr_lt p q r k) hg
+    (by split_ifs <;> simp) (by split_ifs <;> simp)
+    (bzr_sub_q p q r npq npr k) (bzr_sub_r p q r npq npr k) (bzr_sub_r p q r npq npr (k - q))
+    (by rw [bzF_sub_q p q r hpq hqr hpr k])
+    (by rw [bzF_sub_r p q r hpq hqr hpr k])
+    (by rw [hF3])
+    (bzF_range p q r hpq hqr hpr _ (by omega) (by omega))
+    (bzF_range p q r hpq hqr hpr _ (by omega) (by omega))
+    (bzF_range p q r hpq hqr hpr _ (by omega) (by omega))
+    (bzF_range p q r hpq hqr hpr _ (by omega) (by omega))
+    (bz_z p q r hpq hqr hpr _ n (by omega)) (bz_z p q r hpq hqr hpr _ n (by omega))
+    (bz_z p q r hpq hqr hpr _ n (by omega)) (bz_z p q r hpq hqr hpr _ n (by omega))
+    (bz_w p q r hpq hqr hpr _ n (by omega)) (bz_w p q r hpq hqr hpr _ n (by omega))
+    (bz_w p q r hpq hqr hpr _ n (by omega)) (bz_w p q r hpq hqr hpr _ n (by omega))
+
+/-- Bzdęga's bound: each coefficient of Φ_pqr is at most the total weight of the residues mod p. -/
+theorem bzdega (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r) (n : ℕ) (hn : n < p * q * r) :
+    (cyclotomic (p * q * r) ℤ).coeff n ≤ ∑ x ∈ Finset.range p,
+        bzU p (max (bzi p q) (bzi p r)) (min (bzi p q) (bzi p r)) (n / (q * r)) x ∧
+    -(cyclotomic (p * q * r) ℤ).coeff n ≤ ∑ x ∈ Finset.range p,
+        bzL p (max (bzi p q) (bzi p r)) (min (bzi p q) (bzi p r)) (n / (q * r)) x := by
+  have npq := prime_ndvd p q hpq
+  have npr := prime_ndvd p r hpr
+  haveI : NeZero p := ⟨hp.out.ne_zero⟩
+  have hinj : ∀ x ∈ Finset.range p, ∀ y ∈ Finset.range p,
+      bzr p q r ((n : ℤ) - x) = bzr p q r ((n : ℤ) - y) → x = y := by
+    intro x hx y hy hxy
+    have hx' : x < p := Finset.mem_range.mp hx
+    have hy' : y < p := Finset.mem_range.mp hy
+    have h1 := bzr_spec p q r npq npr ((n : ℤ) - x)
+    have h2 := bzr_spec p q r npq npr ((n : ℤ) - y)
+    rw [hxy] at h1
+    have h3 : ((x : ℕ) : ZMod p) = ((y : ℕ) : ZMod p) := by
+      push_cast at h1 h2
+      linear_combination h1 - h2
+    have := congrArg ZMod.val h3
+    rwa [ZMod.val_natCast_of_lt hx', ZMod.val_natCast_of_lt hy'] at this
+  have hsub : (Finset.range p).image (fun i : ℕ => bzr p q r ((n : ℤ) - i)) ⊆ Finset.range p := by
+    intro x hx
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    exact Finset.mem_range.mpr (bzr_lt p q r _)
+  rw [bloom p q r hpq hqr hpr n hn]
+  constructor
+  · calc _ ≤ ∑ i ∈ Finset.range p, bzU p (max (bzi p q) (bzi p r)) (min (bzi p q) (bzi p r))
+            (n / (q * r)) (bzr p q r ((n : ℤ) - i)) :=
+          Finset.sum_le_sum (fun i hi => (bz_term p q r hpq hqr hpr n i hn (Finset.mem_range.mp hi)).1)
+      _ = ∑ x ∈ (Finset.range p).image (fun i : ℕ => bzr p q r ((n : ℤ) - i)),
+            bzU p (max (bzi p q) (bzi p r)) (min (bzi p q) (bzi p r)) (n / (q * r)) x :=
+          (Finset.sum_image hinj).symm
+      _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun x _ _ => bzU_nonneg _ _ _ _ _)
+  · rw [← Finset.sum_neg_distrib]
+    calc _ ≤ ∑ i ∈ Finset.range p, bzL p (max (bzi p q) (bzi p r)) (min (bzi p q) (bzi p r))
+            (n / (q * r)) (bzr p q r ((n : ℤ) - i)) :=
+          Finset.sum_le_sum (fun i hi => (bz_term p q r hpq hqr hpr n i hn (Finset.mem_range.mp hi)).2)
+      _ = ∑ x ∈ (Finset.range p).image (fun i : ℕ => bzr p q r ((n : ℤ) - i)),
+            bzL p (max (bzi p q) (bzi p r)) (min (bzi p q) (bzi p r)) (n / (q * r)) x :=
+          (Finset.sum_image hinj).symm
+      _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun x _ _ => bzL_nonneg _ _ _ _ _)
+
+theorem cyclotomic_pqr_coeff_high (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
+    (n : ℕ) (hn : p * q * r ≤ n) : (cyclotomic (p * q * r) ℤ).coeff n = 0 := by
+  apply coeff_eq_zero_of_natDegree_lt
+  rw [natDegree_cyclotomic]
+  have h1 : 1 < p * q * r := by
+    have := hp.out.two_le; have := hq.out.two_le; have := hr.out.two_le
+    nlinarith
+  exact lt_of_lt_of_le (Nat.totient_lt _ h1) hn
+
+/-- The 2p/3 bound for p = 5: every coefficient of Φ_{5qr} has absolute value at most 3. -/
+theorem two_thirds_p5 (q r : ℕ) [Fact q.Prime] [Fact r.Prime] (h5q : 5 ≠ q) (hqr : q ≠ r)
+    (h5r : 5 ≠ r) (n : ℕ) : 3 * |(cyclotomic (5 * q * r) ℤ).coeff n| ≤ 2 * 5 := by
+  haveI : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have key : ∀ a < 5, ∀ b < 5, ∀ g < 5,
+      ∑ x ∈ Finset.range 5, bzU 5 (max a b) (min a b) g x ≤ 3 ∧
+      ∑ x ∈ Finset.range 5, bzL 5 (max a b) (min a b) g x ≤ 3 := by decide
+  by_cases hn : n < 5 * q * r
+  · obtain ⟨hu, hl⟩ := bzdega 5 q r h5q hqr h5r n hn
+    have hg : n / (q * r) < 5 :=
+      Nat.div_lt_of_lt_mul (by rw [show q * r * 5 = 5 * q * r by ring]; exact hn)
+    obtain ⟨k1, k2⟩ := key _ (bzi_lt 5 q) _ (bzi_lt 5 r) _ hg
+    have : |(cyclotomic (5 * q * r) ℤ).coeff n| ≤ 3 := abs_le.mpr ⟨by linarith, by linarith⟩
+    linarith
+  · rw [cyclotomic_pqr_coeff_high 5 q r n (by omega)]
+    norm_num
