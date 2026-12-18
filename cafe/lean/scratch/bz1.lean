@@ -301,7 +301,8 @@ theorem bloom (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r
     simp [zero_pow hq0, zero_pow hr0, zero_pow hp0]
   obtain ⟨E, hE⟩ : (X : ℤ[X]) ∣
       ((X - 1) * (X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1) : ℤ[X]) - 1 := by
-    rw [X_dvd_iff, coeff_sub, hD0, coeff_one_zero, sub_self]
+    rw [X_dvd_iff, coeff_sub, hD0]
+    simp
   have hcop : IsCoprime (X : ℤ[X])
       ((X - 1) * (X ^ (q * r) - 1) * (X ^ (r * p) - 1) * (X ^ (p * q) - 1)) :=
     ⟨-E, 1, by linear_combination hE⟩
