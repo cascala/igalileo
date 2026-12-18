@@ -21,7 +21,7 @@ jobs:
             { cat Project.lean; echo; sed '/^\s*import /d' "$f"; } > /tmp/s.lean
             off=$(wc -l < Project.lean)
             # errors and #print output only (warnings dropped), line numbers counted in the scratch file
-            timeout 600 lake env lean /tmp/s.lean > /tmp/out.txt 2>&1; echo "lean exit $?, $(grep -c ': error' /tmp/out.txt) errors, $(grep -c "declaration uses 'sorry'" /tmp/out.txt) sorry"
+            rc=0; timeout 600 lake env lean /tmp/s.lean > /tmp/out.txt 2>&1 || rc=$?; echo "lean exit $rc, $(grep -c ': error' /tmp/out.txt) errors, $(grep -c "declaration uses 'sorry'" /tmp/out.txt) sorry"
             awk -v o="$off" -F: '{ if ($1=="/tmp/s.lean") { $2=$2-o-1; print } else print }' OFS=: /tmp/out.txt \
               | awk '/^\/tmp\/s.lean:/ { keep = ($0 ~ /: error|axioms/) } keep' | head -600 || true
             echo "=== done $f"
