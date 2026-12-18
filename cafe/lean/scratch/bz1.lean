@@ -59,7 +59,7 @@ theorem bzr_sub_qr (p q r : ℕ) [hp : Fact p.Prime] (hq : ¬ p ∣ q) (hr : ¬ 
     rw [h] at hs
     push_cast [Nat.cast_sub hp1.le] at hs ⊢
     rw [ZMod.natCast_self]
-    linear_combination -hs
+    linear_combination hs
   · apply bzr_eq p q r hq hr _ _ (by omega)
     push_cast [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr h)] at hs ⊢
     linear_combination hs
@@ -195,6 +195,8 @@ theorem bzs_alt (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact
   by_cases h0 : n = 0
   · subst h0
     simp [bzT_zero, bzr_zero]
+    intro h
+    linarith
   · have hz : ¬ (bzT p q r n = 0 ∧ bzr p q r n = 0 ∧ bzr q r p n = 0 ∧ bzr r p q n = 0) := by
       rintro ⟨h1, h2, h3, h4⟩
       unfold bzT at h1
@@ -202,4 +204,8 @@ theorem bzs_alt (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact
       simp at h1
       exact h0 h1
     rw [if_neg h0]
-    split_ifs <;> omega
+    generalize bzT p q r n = T at hT hz ⊢
+    generalize (p : ℤ) * q * r = P at hP ⊢
+    by_cases ha : bzr p q r n = 0 <;> by_cases hb : bzr q r p n = 0 <;>
+      by_cases hc : bzr r p q n = 0 <;>
+      simp only [ha, hb, hc, eq_self_iff_true, ↓reduceIte, add_zero] <;> split_ifs <;> omega
