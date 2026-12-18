@@ -158,34 +158,48 @@ theorem bz7_win_22 {q s g a0 a1 a2 a3 a4 a5 a6 F0 F1 F2 F3 F4 F5 F6 X0 X1 X2 X3 
     | (obtain ⟨hb6, h6⟩ := ho6.2.2.2.2.2.1 rfl)
     | (obtain ⟨hb6, h6⟩ := ho6.2.2.2.2.2.2 rfl)
   all_goals clear ho6
-  all_goals (try ((have hw0 : e0 ≤ 0 := by
+  all_goals (try (
+    have hw0 : e0 ≤ 0 := by
       rcases h0 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)); clear h0 hp0))
-  all_goals (try ((have hw1 : e1 ≤ 0 := by
+      all_goals exact absurd hg1 (by norm_num)
+    clear h0 hp0))
+  all_goals (try (
+    have hw1 : e1 ≤ 0 := by
       rcases h1 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)); clear h1 hp1))
-  all_goals (try ((have hw2 : e2 ≤ 0 := by
+      all_goals exact absurd hg1 (by norm_num)
+    clear h1 hp1))
+  all_goals (try (
+    have hw2 : e2 ≤ 0 := by
       rcases h2 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)); clear h2 hp2))
-  all_goals (try ((have hw3 : e3 ≤ 0 := by
+      all_goals exact absurd hg1 (by norm_num)
+    clear h2 hp2))
+  all_goals (try (
+    have hw3 : e3 ≤ 0 := by
       rcases h3 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)); clear h3 hp3))
-  all_goals (try ((have hw4 : e4 ≤ 0 := by
+      all_goals exact absurd hg1 (by norm_num)
+    clear h3 hp3))
+  all_goals (try (
+    have hw4 : e4 ≤ 0 := by
       rcases h4 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)); clear h4 hp4))
-  all_goals (try ((have hw5 : e5 ≤ 0 := by
+      all_goals exact absurd hg1 (by norm_num)
+    clear h4 hp4))
+  all_goals (try (
+    have hw5 : e5 ≤ 0 := by
       rcases h5 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)); clear h5 hp5))
-  all_goals (try ((have hw6 : e6 ≤ 0 := by
+      all_goals exact absurd hg1 (by norm_num)
+    clear h5 hp5))
+  all_goals (try (
+    have hw6 : e6 ≤ 0 := by
       rcases h6 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)); clear h6 hp6))
+      all_goals exact absurd hg1 (by norm_num)
+    clear h6 hp6))
   all_goals (try (rcases h0 with hz0 | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ <;>
     first
     | (exact absurd hg1 (by norm_num))
