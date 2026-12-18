@@ -106,13 +106,15 @@ theorem bzTb_q (p q r : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact 
     linarith
 
 /-- Everything one term of the window says about b, for p = 7. -/
-def BzPos (sq sr ri q a F X Y b η a1 F1 : ℤ) : Prop :=
+def BzPos (sq sr ri q a F X Y b η : ℤ) : Prop :=
   0 ≤ b ∧ b < q ∧
   7 * b ≤ (7 * F - a) * q + η ∧ (7 * F - a - 7) * q + η + 1 ≤ 7 * b ∧
   (X = 1 ∨ 7 * b ≤ (7 * F - a - sr) * q + η) ∧ (X = 0 ∨ (7 * F - a - sr) * q + η ≤ 7 * b) ∧
   ((Y = 1 ∧ 7 * b ≤ sq * q) ∨ (Y = 0 ∧ sq * q + 1 ≤ 7 * b)) ∧
-  ((a < ri ∧ a1 = a + 7 - ri ∧ F1 = F + X) ∨ (ri ≤ a ∧ a1 = a - ri ∧ F1 = F + X - 1)) ∧
-  7 * b ≤ (7 * F1 - a1) * q + η ∧ (7 * F1 - a1 - 7) * q + η + 1 ≤ 7 * b
+  ((a < ri ∧ 7 * b ≤ (7 * (F + X) - (a + 7 - ri)) * q + η ∧
+      (7 * (F + X) - (a + 7 - ri) - 7) * q + η + 1 ≤ 7 * b) ∨
+    (ri ≤ a ∧ 7 * b ≤ (7 * (F + X - 1) - (a - ri)) * q + η ∧
+      (7 * (F + X - 1) - (a - ri) - 7) * q + η + 1 ≤ 7 * b))
 
 /-- How b and ⌊k/r⌋ move from k to k - 1. -/
 def BzLink (q s b b' η η' : ℤ) : Prop :=
@@ -123,7 +125,7 @@ theorem bz7_pos (q r : ℕ) [hq : Fact q.Prime] [hr : Fact r.Prime] [h7 : Fact (
     (hsr : sr = 7 - bzi 7 r) (hri : ri = bzi 7 r) (k : ℤ) :
     BzPos sq sr ri q (bzr 7 q r k) (bzF 7 q r k)
       (if bzr r 7 q k < bzi r 7 then 1 else 0) (if bzr q r 7 k < bzi q 7 then 1 else 0)
-      (bzr q r 7 k) (k / (r : ℤ)) (bzr 7 q r (k - q)) (bzF 7 q r (k - q)) := by
+      (bzr q r 7 k) (k / (r : ℤ)) := by
   subst hsq hsr hri
   obtain ⟨t1, t2, t3, t4⟩ := bzTb 7 q r h7q hqr h7r k
   obtain ⟨u1, u2⟩ := bzTb_q 7 q r h7q hqr h7r k
@@ -136,7 +138,7 @@ theorem bz7_pos (q r : ℕ) [hq : Fact q.Prime] [hr : Fact r.Prime] [h7 : Fact (
   have il := bzi_lt 7 r
   have al := bzr_lt 7 q r k
   unfold BzPos
-  refine ⟨by positivity, by exact_mod_cast hb, t1, t2, ?_, ?_, ?_, ?_, u1, u2⟩
+  refine ⟨by positivity, by exact_mod_cast hb, t1, t2, ?_, ?_, ?_, ?_⟩
   · by_cases hc : bzr r 7 q k < bzi r 7
     · left; rw [if_pos hc]
     · right; exact t3 (not_lt.mp hc)
@@ -154,17 +156,25 @@ theorem bz7_pos (q r : ℕ) [hq : Fact q.Prime] [hr : Fact r.Prime] [h7 : Fact (
       linarith
   · by_cases h : bzr 7 q r k < bzi 7 r
     · left
-      refine ⟨by exact_mod_cast h, ?_, ?_⟩
-      · rw [ha1, if_pos h, Nat.cast_sub (show bzi 7 r ≤ bzr 7 q r k + 7 by omega)]
+      have e1 : (bzr 7 q r (k - q) : ℤ) = (bzr 7 q r k : ℤ) + 7 - bzi 7 r := by
+        rw [ha1, if_pos h, Nat.cast_sub (show bzi 7 r ≤ bzr 7 q r k + 7 by omega)]
         push_cast
         ring
-      · rw [hF1, if_pos h]
+      have e2 : bzF 7 q r (k - q) = bzF 7 q r k +
+          (if bzr r 7 q k < bzi r 7 then 1 else 0) := by
+        rw [hF1, if_pos h]
         ring
+      rw [e1, e2] at u1 u2
+      exact ⟨by exact_mod_cast h, u1, u2⟩
     · right
-      refine ⟨by exact_mod_cast not_lt.mp h, ?_, ?_⟩
-      · rw [ha1, if_neg h, Nat.cast_sub (show bzi 7 r ≤ bzr 7 q r k by omega)]
-      · rw [hF1, if_neg h]
+      have e1 : (bzr 7 q r (k - q) : ℤ) = (bzr 7 q r k : ℤ) - bzi 7 r := by
+        rw [ha1, if_neg h, Nat.cast_sub (show bzi 7 r ≤ bzr 7 q r k by omega)]
+      have e2 : bzF 7 q r (k - q) = bzF 7 q r k +
+          (if bzr r 7 q k < bzi r 7 then 1 else 0) - 1 := by
+        rw [hF1, if_neg h]
         ring
+      rw [e1, e2] at u1 u2
+      exact ⟨by exact_mod_cast not_lt.mp h, u1, u2⟩
 
 theorem bz7_link (q r : ℕ) [hq : Fact q.Prime] [hr : Fact r.Prime] (h7q : 7 ≠ q) (hqr : q ≠ r)
     (n i j : ℕ) (hj : j = i + 1) :
@@ -227,10 +237,12 @@ theorem bz7_big (q : ℕ) (hq : q.Prime) [Fact (Nat.Prime 7)] (h7 : 7 ≠ q)
   by_contra hc
   push_neg at hc
   obtain ⟨h3, h11⟩ := hc
-  have spec : ¬ 7 ∣ q → ((bzi 7 q : ℕ) : ZMod 7) * q = 1 := bzi_spec 7 q
-  interval_cases q
-  all_goals first
+  have hnd : ¬ 7 ∣ q := fun hd => h7 ((Nat.prime_dvd_prime_iff_eq (by norm_num) hq).mp hd)
+  have s : bzi 7 q * q % 7 = 1 % 7 :=
+    (ZMod.natCast_eq_natCast_iff (bzi 7 q * q) 1 7).mp (by
+      push_cast
+      exact bzi_spec 7 q hnd)
+  rcases h with h | h <;> rw [h] at s <;> interval_cases q <;>
+    first
     | omega
     | (exfalso; revert hq; norm_num; done)
-    | (have s := spec (by norm_num)
-       rcases h with h | h <;> rw [h] at s <;> revert s <;> decide)
