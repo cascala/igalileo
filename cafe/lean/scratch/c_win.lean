@@ -162,77 +162,77 @@ theorem bz7_win_22 {q s g a0 a1 a2 a3 a4 a5 a6 F0 F1 F2 F3 F4 F5 F6 X0 X1 X2 X3 
     have hw0 : e0 ≤ 0 := by
       rcases h0 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)
+      all_goals exact absurd hg1 (by decide)
     clear h0 hp0))
   all_goals (try (
     have hw1 : e1 ≤ 0 := by
       rcases h1 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)
+      all_goals exact absurd hg1 (by decide)
     clear h1 hp1))
   all_goals (try (
     have hw2 : e2 ≤ 0 := by
       rcases h2 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)
+      all_goals exact absurd hg1 (by decide)
     clear h2 hp2))
   all_goals (try (
     have hw3 : e3 ≤ 0 := by
       rcases h3 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)
+      all_goals exact absurd hg1 (by decide)
     clear h3 hp3))
   all_goals (try (
     have hw4 : e4 ≤ 0 := by
       rcases h4 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)
+      all_goals exact absurd hg1 (by decide)
     clear h4 hp4))
   all_goals (try (
     have hw5 : e5 ≤ 0 := by
       rcases h5 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)
+      all_goals exact absurd hg1 (by decide)
     clear h5 hp5))
   all_goals (try (
     have hw6 : e6 ≤ 0 := by
       rcases h6 with hz | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩ | ⟨_, _, _, hg1, _⟩
       · exact hz
-      all_goals exact absurd hg1 (by norm_num)
+      all_goals exact absurd hg1 (by decide)
     clear h6 hp6))
   all_goals (try (rcases h0 with hz0 | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ <;>
     first
-    | (exact absurd hg1 (by norm_num))
+    | (exact absurd hg1 (by decide))
     | (have := hz0; omega)
     | (unfold BzPos at hp0)))
   all_goals (try (rcases h1 with hz1 | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ <;>
     first
-    | (exact absurd hg1 (by norm_num))
+    | (exact absurd hg1 (by decide))
     | (have := hz1; omega)
     | (unfold BzPos at hp1)))
   all_goals (try (rcases h2 with hz2 | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ <;>
     first
-    | (exact absurd hg1 (by norm_num))
+    | (exact absurd hg1 (by decide))
     | (have := hz2; omega)
     | (unfold BzPos at hp2)))
   all_goals (try (rcases h3 with hz3 | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ <;>
     first
-    | (exact absurd hg1 (by norm_num))
+    | (exact absurd hg1 (by decide))
     | (have := hz3; omega)
     | (unfold BzPos at hp3)))
   all_goals (try (rcases h4 with hz4 | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ <;>
     first
-    | (exact absurd hg1 (by norm_num))
+    | (exact absurd hg1 (by decide))
     | (have := hz4; omega)
     | (unfold BzPos at hp4)))
   all_goals (try (rcases h5 with hz5 | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ <;>
     first
-    | (exact absurd hg1 (by norm_num))
+    | (exact absurd hg1 (by decide))
     | (have := hz5; omega)
     | (unfold BzPos at hp5)))
   all_goals (try (rcases h6 with hz6 | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ | ⟨rfl, rfl, rfl, hg1, hg2⟩ <;>
     first
-    | (exact absurd hg1 (by norm_num))
+    | (exact absurd hg1 (by decide))
     | (have := hz6; omega)
     | (unfold BzPos at hp6)))
   all_goals first | omega | (unfold BzLink at *; omega)
