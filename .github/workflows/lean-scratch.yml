@@ -1,6 +1,4 @@
-# Compiles cafe/lean/scratch/*.lean (work in progress on the house project) and
-# cafe/lean/project/*.lean (finished parts too slow for the café's checker) against Project.lean.
-# No secrets. Run by hand, on a branch or on master.
+# Temporary (thread branch only): independent axiom check of jorisesch/math dt_two_thirds.
 name: Lean scratch
 on:
   workflow_dispatch:
@@ -11,20 +9,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - working-directory: cafe/lean
-        run: |
+      - run: |
+          git clone https://github.com/jorisesch/math.git m
+          cd m && git log -1 --oneline && cd lean
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
           lake exe cache get > /dev/null
-          shopt -s nullglob
-          for f in scratch/*.lean project/*.lean; do
-            echo "=== $f"
-            { cat Project.lean; echo; sed '/^\s*import /d' "$f"; } > /tmp/s.lean
-            off=$(wc -l < Project.lean)
-            # errors and #print output only (warnings dropped), line numbers counted in the scratch file
-            rc=0; timeout 600 lake env lean /tmp/s.lean > /tmp/out.txt 2>&1 || rc=$?; echo "lean exit $rc, $(grep -c ': error' /tmp/out.txt) errors, $(grep -c "declaration uses .sorry" /tmp/out.txt) sorry"
-            awk -v o="$off" -F: '{ if ($1=="/tmp/s.lean") { $2=$2-o-1; print } else print }' OFS=: /tmp/out.txt \
-              | awk '/^\/tmp\/s.lean:/ { keep = ($0 ~ /: error|axioms/) } keep' | head -600 || true
-            echo "=== done $f"
-          done
+          lake build 2>&1 | grep -E 'sorry|error|Build completed' || true
+          cat > /tmp/ax.lean <<'L'
+          import Math
+          open Polynomial
+          #check @dt_two_thirds
+          #print axioms dt_two_thirds
+          example {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r) (n : ℕ) :
+              3 * |(Polynomial.cyclotomic (p * q * r) ℤ).coeff n| ≤ 2 * (p : ℤ) := dt_two_thirds hp hq hr hpq hqr n
+          L
+          lake env lean /tmp/ax.lean; echo "exit $?"
