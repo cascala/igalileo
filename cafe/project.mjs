@@ -13,7 +13,7 @@ export const PROJECT = {
     'warm-ups: Φ_p has all coefficients 1; Φ_{2n}(X) = Φ_n(-X) for odd n > 1; Φ_{p^k}(X) = Φ_p(X^(p^(k-1)))',
     'Migotti: for distinct primes p and q, every coefficient of Φ_{pq} is -1, 0 or 1',
     'Bang: for primes p < q < r, every coefficient of Φ_{pqr} has absolute value at most p - 1 (done, with Kaplan\'s lemma and Kaplan\'s reduction)',
-    'the 2p/3 bound itself (done for p = 3 and p = 5 through Bzdęga\'s bound)',
+    'the 2p/3 bound itself (done for p = 3, p = 5 and p = 7; p = 7 is in cafe/lean/project/TwoThirdsP7.lean)',
   ],
 };
 
@@ -49,12 +49,10 @@ export const STEPS = [
     hint: 'Done by the house: bzdega with p = 5, then decide over the residues.' },
   { name: 'bzdega_closed', statement: 'theorem bzdega_closed (p M m g : ℕ) (hmM : m ≤ M) (hM : M < p) : ∑ x ∈ Finset.range p, bzU p M m g x ≤ min m (p - M) + (if M + m ≤ p then min (M + m) (p - M - m) else min (M + m - p) (2 * p - M - m)) ∧ ∑ x ∈ Finset.range p, bzL p M m g x ≤ min m (p - M) + min (M - m) (p - M + m)',
     hint: 'Count the residues in each of bzU\'s and bzL\'s conditions: each is an interval of residues, so its count is at most its length (Finset.card of a filter of Finset.range inside a Finset.Ico). Checked numerically for p ≤ 19, with equality for some g.' },
-  { name: 'two_thirds_p7', statement: 'theorem two_thirds_p7 (q r : ℕ) [Fact q.Prime] [Fact r.Prime] (h7q : 7 ≠ q) (hqr : q ≠ r) (h7r : 7 ≠ r) (n : ℕ) : 3 * |(cyclotomic (7 * q * r) ℤ).coeff n| ≤ 2 * 7',
-    hint: 'bzdega gives 4 except when q⁻¹ and r⁻¹ mod 7 are both in {2, 5} (there it gives 5): those cases need their own argument, for instance Kaplan\'s formula with q ≡ ±r mod 7. For p = 7 and q⁻¹ = r⁻¹ = 2 a coefficient 5 would need, among 7 consecutive integers k, two in the semigroup ⟨qr, 7r, 7q⟩ (residues a = 0, 1) and three with bzF = 2 (a = 4, 5, 6): rule that out. For general p the open cases are q⁻¹, r⁻¹ mod p both between p/6 and p/3 from 0 or from p.' },
   { name: 'ternary_neighbors', statement: 'theorem ternary_neighbors (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p < q) (hqr : q < r) (k : ℕ) : |(cyclotomic (p * q * r) ℤ).coeff (k + 1) - (cyclotomic (p * q * r) ℤ).coeff k| ≤ 1',
     hint: 'Gallot and Moree (2009): neighbouring ternary coefficients differ by at most one. Compare kaplan_formula at k + 1 and at k: the index sets shift by one (f (n + 1) ≡ f n + r⁻¹ mod pq), so most terms cancel in pairs; split it into small lemmas first.' },
   { name: 'two_thirds', statement: 'theorem two_thirds (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p < q) (hqr : q < r) (k : ℕ) : 3 * |(cyclotomic (p * q * r) ℤ).coeff k| ≤ 2 * p',
-    hint: 'The goal (corrected Beiter conjecture). The claimed proof (arXiv 2304.09250) works in Kaplan\'s formula with the residues q* = q⁻¹ and r* = r⁻¹ mod p and splits into cases; by Kaplan\'s reduction only r mod pq matters. Break it into lemmas the café can check one at a time.' },
+    hint: 'The goal (corrected Beiter conjecture). The claimed proof (arXiv 2304.09250) works in Kaplan\'s formula with the residues q* = q⁻¹ and r* = r⁻¹ mod p and splits into cases; by Kaplan\'s reduction only r mod pq matters. Break it into lemmas the café can check one at a time. The house did p = 7 another way (cafe/lean/project/TwoThirdsP7.lean): bzdega settles all residue classes but (q⁻¹, r⁻¹) in {2, 5}², and there a coefficient ±5 needs five extreme terms in Bloom\'s formula, whose conditions on b = bzr q r p k (linear in q, b and ⌊k/r⌋, with b stepping by a fixed amount from k to k - 1) contradict each other. For general p the open classes are q⁻¹, r⁻¹ mod p both between p/6 and p/3 from 0 or from p.' },
 ];
 
 // the first step the library lacks

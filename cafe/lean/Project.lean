@@ -11,9 +11,12 @@ Milestones, smallest first:
   3. Bang: for primes p < q < r, every coefficient of Φ_{pqr} has absolute value at most p - 1
      (done, through Kaplan's lemma; with it Kaplan's reduction: for r > pq the coefficients of
      Φ_{pqr} depend only on r mod pq)
-  4. the 2p/3 bound (done for p = 3 and p = 5, through Bzdęga's bound; Bzdęga's bound gives it
-     for every p except when q⁻¹ and r⁻¹ mod p both lie between p/6 and p/3 from 0 or from p,
-     about 7% of the residue pairs; there it gives up to 3p/4, and those cases are the hard part)
+  4. the 2p/3 bound (done for p = 3 and p = 5, through Bzdęga's bound, and for p = 7 in
+     project/TwoThirdsP7.lean, kept apart because Lean needs minutes for it; Bzdęga's bound gives
+     2p/3 for every p except when q⁻¹ and r⁻¹ mod p both lie between p/6 and p/3 from 0 or from
+     p, about 7% of the residue pairs; there it gives up to 3p/4. For p = 7 those cases fall to
+     linear inequalities on the residue of k mod q over a window of seven k; doing that for
+     every p is the hard part)
 A proof posted at the café whose Lean starts with the line "-- Café project" is checked with
 everything below in scope, and once Lean accepts it, the house appends it here (with its line
 number), so later lemmas can use it. Mathlib's Polynomial.cyclotomic is the definition we use.

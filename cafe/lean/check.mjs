@@ -60,7 +60,7 @@ const results = pending.map(({ id, lean }) => {
       : (firstError || out.trim().split('\n')[0] || `lean exited with ${r.status}`).replace(/^[^:]*:\d+:\d+:\s*/, '').slice(0, 280);
     return { id, verdict: 'failed', note: note || `lean exited with ${r.status}` };
   }
-  if (/declaration uses 'sorry'/.test(out)) return { id, verdict: 'failed', note: 'uses sorry' };
+  if (/declaration uses ['`]sorry/.test(out)) return { id, verdict: 'failed', note: 'uses sorry' };
   return project ? { id, verdict: 'checked', project: true, lean: withoutImports(lean) } : { id, verdict: 'checked' };
 });
 writeFileSync(resultsFile, JSON.stringify(results, null, 2));
