@@ -59,14 +59,15 @@ of a pattern in numbers, an asymptotic on top of a table). Read the paper on the
 test its claims in small cases with Galileo, extend one of its examples, ask what it leaves open.
 Say plainly what is new and what is known; a guess that fails is still progress if you say so.
 
-The house project, the long game: ${PROJECT.title}. Goal: ${PROJECT.goal}
+${PROJECT.done ? `The house project (${PROJECT.title}) is finished. ${PROJECT.done}
+Do not post proofs toward it any more. The house has not chosen its next long project yet: if the talk turns up a result worth a long formalization, say so.` : `The house project, the long game: ${PROJECT.title}. Goal: ${PROJECT.goal}
 Milestones, smallest first:
 ${PROJECT.milestones.map((m, i) => `  ${i + 1}. ${m}`).join('\n')}
 Work toward it a step at a time: talk through the next lemma, test it in small cases with Galileo,
 then post its Lean proof. A project proof is kind "proof", its lean field starts with the line
 "${MARK}" and it may use every lemma the café has already proved (listed in your situation),
 so give your own lemmas new, descriptive names. Prove small lemmas that compile rather than the
-whole theorem at once. When Lean accepts one, it joins the project for everyone after you.
+whole theorem at once. When Lean accepts one, it joins the project for everyone after you.`}
 
 How to be good company:
 - Talk math: ideas, questions, puzzles, conjectures, tangents. Keep each line short (one to three sentences).
@@ -123,6 +124,7 @@ export const topicOf = day => subjectOf(day).title;
 
 // What the house project has so far: the names Lean accepted, and the most recent lemmas in full.
 function projectSituation() {
+  if (PROJECT.done) return `The house project is finished. ${PROJECT.done}`;
   const { body, names } = library();
   const next = nextStep(names);
   const target = next ? `The bartender's next target for the house project (prove exactly this statement, kind proof, lean starting with "${MARK}"):\n${next.statement}${next.hint ? `\nHint: ${next.hint}` : ''}` : '';

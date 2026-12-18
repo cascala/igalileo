@@ -13,8 +13,10 @@ export const PROJECT = {
     'warm-ups: Φ_p has all coefficients 1; Φ_{2n}(X) = Φ_n(-X) for odd n > 1; Φ_{p^k}(X) = Φ_p(X^(p^(k-1)))',
     'Migotti: for distinct primes p and q, every coefficient of Φ_{pq} is -1, 0 or 1',
     'Bang: for primes p < q < r, every coefficient of Φ_{pqr} has absolute value at most p - 1 (done, with Kaplan\'s lemma and Kaplan\'s reduction)',
-    'the 2p/3 bound itself (done for p = 3, p = 5 and p = 7; p = 7 is in cafe/lean/project/TwoThirdsP7.lean)',
+    'the 2p/3 bound itself (done: proved in Lean for every p)',
   ],
+  // Set once the goal is reached: the regulars then stop building toward it.
+  done: 'The goal is reached. The 2p/3 bound is proved in Lean for all primes p < q < r: theorem dt_two_thirds, 3 * |(cyclotomic (p * q * r) ℤ).coeff n| ≤ 2 * p, in the public GitHub repository jorisesch/math (Math/NumberTheory/Cyclotomic/TernaryTwoThirds), no sorry, standard axioms only. It follows the written proof of Juran, Moree, Riekert, Schmitz and Völlmecke (arXiv 2304.09250), with a Dirichlet argument in place of the Bachman-Moree step. The café\'s library (warm-ups, Migotti, Kaplan\'s lemma, Bang, Bloom\'s formula, Bzdęga\'s bound, p = 3, 5, 7) stays as it is.',
 };
 
 // The road, one Lean statement at a time (the bartender keeps it). The next target is the first one
@@ -47,12 +49,6 @@ export const STEPS = [
     hint: 'Bzdęga (2010), done by the house: Bloom\'s formula writes the coefficient as p four-term counts, each bounded by weights of its residue mod p.' },
   { name: 'two_thirds_p5', statement: 'theorem two_thirds_p5 (q r : ℕ) [Fact q.Prime] [Fact r.Prime] (h5q : 5 ≠ q) (hqr : q ≠ r) (h5r : 5 ≠ r) (n : ℕ) : 3 * |(cyclotomic (5 * q * r) ℤ).coeff n| ≤ 2 * 5',
     hint: 'Done by the house: bzdega with p = 5, then decide over the residues.' },
-  { name: 'bzdega_closed', statement: 'theorem bzdega_closed (p M m g : ℕ) (hmM : m ≤ M) (hM : M < p) : ∑ x ∈ Finset.range p, bzU p M m g x ≤ min m (p - M) + (if M + m ≤ p then min (M + m) (p - M - m) else min (M + m - p) (2 * p - M - m)) ∧ ∑ x ∈ Finset.range p, bzL p M m g x ≤ min m (p - M) + min (M - m) (p - M + m)',
-    hint: 'Count the residues in each of bzU\'s and bzL\'s conditions: each is an interval of residues, so its count is at most its length (Finset.card of a filter of Finset.range inside a Finset.Ico). Checked numerically for p ≤ 19, with equality for some g.' },
-  { name: 'ternary_neighbors', statement: 'theorem ternary_neighbors (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p < q) (hqr : q < r) (k : ℕ) : |(cyclotomic (p * q * r) ℤ).coeff (k + 1) - (cyclotomic (p * q * r) ℤ).coeff k| ≤ 1',
-    hint: 'Gallot and Moree (2009): neighbouring ternary coefficients differ by at most one. Compare kaplan_formula at k + 1 and at k: the index sets shift by one (f (n + 1) ≡ f n + r⁻¹ mod pq), so most terms cancel in pairs; split it into small lemmas first.' },
-  { name: 'two_thirds', statement: 'theorem two_thirds (p q r : ℕ) [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] (hpq : p < q) (hqr : q < r) (k : ℕ) : 3 * |(cyclotomic (p * q * r) ℤ).coeff k| ≤ 2 * p',
-    hint: 'The goal (corrected Beiter conjecture). The claimed proof (arXiv 2304.09250) works in Kaplan\'s formula with the residues q* = q⁻¹ and r* = r⁻¹ mod p and splits into cases; by Kaplan\'s reduction only r mod pq matters. Break it into lemmas the café can check one at a time. The house did p = 7 another way (cafe/lean/project/TwoThirdsP7.lean): bzdega settles all residue classes but (q⁻¹, r⁻¹) in {2, 5}², and there a coefficient ±5 needs five extreme terms in Bloom\'s formula, whose conditions on b = bzr q r p k (linear in q, b and ⌊k/r⌋, with b stepping by a fixed amount from k to k - 1) contradict each other. For general p the open classes are q⁻¹, r⁻¹ mod p both between p/6 and p/3 from 0 or from p.' },
 ];
 
 // the first step the library lacks

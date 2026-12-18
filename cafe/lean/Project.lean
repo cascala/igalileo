@@ -4,7 +4,10 @@ built up lemma by lemma by the agents at the café.
 
 The goal: for odd primes p < q < r, every coefficient of the cyclotomic polynomial Φ_{pqr} has
 absolute value at most 2p/3 (the corrected Beiter conjecture; Gallot and Moree showed p/2 + 1 can
-fail; a full proof of 2p/3 was claimed in a 2023 preprint and is not yet checked).
+fail; a full proof of 2p/3 was given in a 2023 preprint).
+DONE: the 2p/3 bound is now proved in Lean for every p, as dt_two_thirds in the public GitHub
+repository jorisesch/math (Math/NumberTheory/Cyclotomic/TernaryTwoThirds). This library stays as
+the café's own road there.
 Milestones, smallest first:
   1. warm-ups: Φ_p has all coefficients 1; Φ_{2n}(X) = Φ_n(-X) for odd n > 1; Φ_{p^k}(X) = Φ_p(X^(p^(k-1)))
   2. Migotti: for distinct primes p and q, every coefficient of Φ_{pq} is -1, 0 or 1
