@@ -1834,3 +1834,20 @@ theorem sum_ite_two_unit_windows_le (p u1 c1 L1 u2 c2 L2 : ℕ) (h1 : Nat.Coprim
     simpa using this
   rw [← Finset.card_filter]
   exact card_filter_and_le_min _ _ _ L1 L2 (key u1 c1 L1 h1) (key u2 c2 L2 h2)
+
+-- line 239 at the café
+-- Café project
+theorem sum_two_ite_unit_window_pairs_le (p u1 c1 L1 u2 c2 L2 v1 d1 K1 v2 d2 K2 : ℕ)
+    (h1 : Nat.Coprime u1 p) (h2 : Nat.Coprime u2 p) (h3 : Nat.Coprime v1 p) (h4 : Nat.Coprime v2 p) :
+    ∑ x ∈ Finset.range p, ((if (u1 * x + c1) % p < L1 ∧ (u2 * x + c2) % p < L2 then 1 else 0) +
+      (if (v1 * x + d1) % p < K1 ∧ (v2 * x + d2) % p < K2 then 1 else 0)) ≤ min L1 L2 + min K1 K2 := by
+  rw [Finset.sum_add_distrib]
+  exact Nat.add_le_add (sum_ite_two_unit_windows_le p u1 c1 L1 u2 c2 L2 h1 h2)
+    (sum_ite_two_unit_windows_le p v1 d1 K1 v2 d2 K2 h3 h4)
+
+-- line 240 at the café
+-- Café project
+theorem sum_ite_two_unit_Ico_windows_le (p u1 c1 a1 b1 u2 c2 a2 b2 : ℕ) (h1 : Nat.Coprime u1 p) (h2 : Nat.Coprime u2 p) :
+    ∑ x ∈ Finset.range p, (if (a1 ≤ (u1 * x + c1) % p ∧ (u1 * x + c1) % p < b1) ∧ (a2 ≤ (u2 * x + c2) % p ∧ (u2 * x + c2) % p < b2) then 1 else 0) ≤ min (b1 - a1) (b2 - a2) := by
+  rw [← Finset.card_filter]
+  exact card_filter_and_le_min _ _ _ (b1 - a1) (b2 - a2) (card_filter_unit_mod_Ico_le p u1 c1 a1 b1 h1) (card_filter_unit_mod_Ico_le p u2 c2 a2 b2 h2)
