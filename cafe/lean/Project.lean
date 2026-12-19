@@ -1731,3 +1731,36 @@ theorem two_thirds_p5 (q r : ℕ) [Fact q.Prime] [Fact r.Prime] (h5q : 5 ≠ q) 
     linarith
   · rw [cyclotomic_pqr_coeff_high 5 q r n (by omega)]
     norm_num
+
+-- line 198 at the café
+-- Café project
+theorem card_filter_range_le_of_sub_Ico (p a b : ℕ) (P : ℕ → Prop) [DecidablePred P]
+    (h : ∀ x ∈ Finset.range p, P x → a ≤ x ∧ x < b) :
+    ((Finset.range p).filter P).card ≤ b - a := by
+  calc ((Finset.range p).filter P).card ≤ (Finset.Ico a b).card := by
+        apply Finset.card_le_card
+        intro x hx
+        rw [Finset.mem_filter] at hx
+        rw [Finset.mem_Ico]
+        exact h x hx.1 hx.2
+    _ = b - a := Nat.card_Ico a b
+
+-- line 202 at the café
+-- Café project
+theorem card_filter_shift_mod_lt_le (p c L : ℕ) :
+    ((Finset.range p).filter (fun x => (x + c) % p < L)).card ≤ L := by
+  have hinj : Set.InjOn (fun x => (x + c) % p) ((Finset.range p).filter (fun x => (x + c) % p < L)) := by
+    intro x hx y hy hxy
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hx hy
+    have h1 : x + c ≡ y + c [MOD p] := hxy
+    have h2 : x ≡ y [MOD p] := Nat.ModEq.add_right_cancel' c h1
+    unfold Nat.ModEq at h2
+    rwa [Nat.mod_eq_of_lt hx.1, Nat.mod_eq_of_lt hy.1] at h2
+  rw [← Finset.card_image_of_injOn hinj]
+  calc _ ≤ (Finset.range L).card := by
+        apply Finset.card_le_card
+        intro z hz
+        simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_range] at hz
+        obtain ⟨x, ⟨_, hx⟩, rfl⟩ := hz
+        exact Finset.mem_range.mpr hx
+    _ = L := Finset.card_range L
