@@ -1822,3 +1822,15 @@ theorem card_filter_unit_mod_Ico_le (p u c a b : ℕ) (hu : Nat.Coprime u p) :
         obtain ⟨x, ⟨_, hx1, hx2⟩, rfl⟩ := hz
         exact Finset.mem_Ico.mpr ⟨hx1, hx2⟩
     _ = b - a := Nat.card_Ico a b
+
+-- line 226 at the café
+-- Café project
+theorem sum_ite_two_unit_windows_le (p u1 c1 L1 u2 c2 L2 : ℕ) (h1 : Nat.Coprime u1 p) (h2 : Nat.Coprime u2 p) :
+    ∑ x ∈ Finset.range p, (if (u1 * x + c1) % p < L1 ∧ (u2 * x + c2) % p < L2 then 1 else 0) ≤ min L1 L2 := by
+  have key : ∀ u c L : ℕ, Nat.Coprime u p →
+      ((Finset.range p).filter (fun x => (u * x + c) % p < L)).card ≤ L := by
+    intro u c L hu
+    have := card_filter_unit_mod_Ico_le p u c 0 L hu
+    simpa using this
+  rw [← Finset.card_filter]
+  exact card_filter_and_le_min _ _ _ L1 L2 (key u1 c1 L1 h1) (key u2 c2 L2 h2)
