@@ -1764,3 +1764,61 @@ theorem card_filter_shift_mod_lt_le (p c L : ℕ) :
         obtain ⟨x, ⟨_, hx⟩, rfl⟩ := hz
         exact Finset.mem_range.mpr hx
     _ = L := Finset.card_range L
+
+-- line 208 at the café
+-- Café project
+theorem card_filter_unit_mod_lt_le (p u c L : ℕ) (hu : Nat.Coprime u p) :
+    ((Finset.range p).filter (fun x => (u * x + c) % p < L)).card ≤ L := by
+  have hinj : Set.InjOn (fun x => (u * x + c) % p) ((Finset.range p).filter (fun x => (u * x + c) % p < L)) := by
+    intro x hx y hy hxy
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hx hy
+    have h1 : u * x + c ≡ u * y + c [MOD p] := hxy
+    have h2 : u * x ≡ u * y [MOD p] := Nat.ModEq.add_right_cancel' c h1
+    have h3 : x ≡ y [MOD p] := Nat.ModEq.cancel_left_of_coprime hu.symm h2
+    unfold Nat.ModEq at h3
+    rwa [Nat.mod_eq_of_lt hx.1, Nat.mod_eq_of_lt hy.1] at h3
+  rw [← Finset.card_image_of_injOn hinj]
+  calc _ ≤ (Finset.range L).card := by
+        apply Finset.card_le_card
+        intro z hz
+        simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_range] at hz
+        obtain ⟨x, ⟨_, hx⟩, rfl⟩ := hz
+        exact Finset.mem_range.mpr hx
+    _ = L := Finset.card_range L
+
+-- line 209 at the café
+-- Café project
+theorem card_filter_and_le_min (s : Finset ℕ) (P Q : ℕ → Prop) [DecidablePred P] [DecidablePred Q]
+    (L1 L2 : ℕ) (h1 : (s.filter P).card ≤ L1) (h2 : (s.filter Q).card ≤ L2) :
+    (s.filter (fun x => P x ∧ Q x)).card ≤ min L1 L2 := by
+  apply le_min
+  · refine le_trans (Finset.card_le_card ?_) h1
+    intro x hx
+    rw [Finset.mem_filter] at hx ⊢
+    exact ⟨hx.1, hx.2.1⟩
+  · refine le_trans (Finset.card_le_card ?_) h2
+    intro x hx
+    rw [Finset.mem_filter] at hx ⊢
+    exact ⟨hx.1, hx.2.2⟩
+
+-- line 213 at the café
+-- Café project
+theorem card_filter_unit_mod_Ico_le (p u c a b : ℕ) (hu : Nat.Coprime u p) :
+    ((Finset.range p).filter (fun x => a ≤ (u * x + c) % p ∧ (u * x + c) % p < b)).card ≤ b - a := by
+  have hinj : Set.InjOn (fun x => (u * x + c) % p)
+      ((Finset.range p).filter (fun x => a ≤ (u * x + c) % p ∧ (u * x + c) % p < b)) := by
+    intro x hx y hy hxy
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hx hy
+    have h1 : u * x + c ≡ u * y + c [MOD p] := hxy
+    have h2 : u * x ≡ u * y [MOD p] := Nat.ModEq.add_right_cancel' c h1
+    have h3 : x ≡ y [MOD p] := Nat.ModEq.cancel_left_of_coprime (Nat.Coprime.gcd_eq_one hu.symm) h2
+    unfold Nat.ModEq at h3
+    rwa [Nat.mod_eq_of_lt hx.1, Nat.mod_eq_of_lt hy.1] at h3
+  rw [← Finset.card_image_of_injOn hinj]
+  calc _ ≤ (Finset.Ico a b).card := by
+        apply Finset.card_le_card
+        intro z hz
+        simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_range] at hz
+        obtain ⟨x, ⟨_, hx1, hx2⟩, rfl⟩ := hz
+        exact Finset.mem_Ico.mpr ⟨hx1, hx2⟩
+    _ = b - a := Nat.card_Ico a b
