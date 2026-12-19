@@ -1851,3 +1851,10 @@ theorem sum_ite_two_unit_Ico_windows_le (p u1 c1 a1 b1 u2 c2 a2 b2 : ℕ) (h1 : 
     ∑ x ∈ Finset.range p, (if (a1 ≤ (u1 * x + c1) % p ∧ (u1 * x + c1) % p < b1) ∧ (a2 ≤ (u2 * x + c2) % p ∧ (u2 * x + c2) % p < b2) then 1 else 0) ≤ min (b1 - a1) (b2 - a2) := by
   rw [← Finset.card_filter]
   exact card_filter_and_le_min _ _ _ (b1 - a1) (b2 - a2) (card_filter_unit_mod_Ico_le p u1 c1 a1 b1 h1) (card_filter_unit_mod_Ico_le p u2 c2 a2 b2 h2)
+
+-- line 258 at the café
+-- Café project
+theorem card_filter_or_le_add {α : Type*} [DecidableEq α] (s : Finset α) (P Q : α → Prop) [DecidablePred P] [DecidablePred Q] (A B : ℕ) (hP : (s.filter P).card ≤ A) (hQ : (s.filter Q).card ≤ B) :
+    (s.filter (fun x => P x ∨ Q x)).card ≤ A + B := by
+  rw [Finset.filter_or]
+  exact (Finset.card_union_le _ _).trans (Nat.add_le_add hP hQ)
