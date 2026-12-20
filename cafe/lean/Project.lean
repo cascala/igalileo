@@ -1858,3 +1858,31 @@ theorem card_filter_or_le_add {α : Type*} [DecidableEq α] (s : Finset α) (P Q
     (s.filter (fun x => P x ∨ Q x)).card ≤ A + B := by
   rw [Finset.filter_or]
   exact (Finset.card_union_le _ _).trans (Nat.add_le_add hP hQ)
+
+-- line 274 at the café
+-- Café project
+theorem card_filter_range_Ico_le_min (p a b : ℕ) :
+    ((Finset.range p).filter (fun x => a ≤ x ∧ x < b)).card ≤ min (b - a) (p - a) := by
+  have h : (Finset.range p).filter (fun x => a ≤ x ∧ x < b) ⊆ Finset.Ico a (min b p) := by
+    intro x hx
+    simp only [Finset.mem_filter, Finset.mem_range] at hx
+    simp only [Finset.mem_Ico, lt_min_iff]
+    exact ⟨hx.2.1, hx.2.2, hx.1⟩
+  calc _ ≤ (Finset.Ico a (min b p)).card := Finset.card_le_card h
+    _ = min b p - a := Nat.card_Ico _ _
+    _ ≤ min (b - a) (p - a) := by omega
+
+-- line 276 at the café
+-- Café project
+theorem card_filter_S4_window_le (p g D : ℕ) :
+    ((Finset.range p).filter (fun x => g + D - p ≤ x ∧ x < g ∧ x < D)).card ≤ min D (p - D) := by
+  calc _ ≤ (Finset.Ico (g + D - p) (min g D)).card := by
+        apply Finset.card_le_card
+        intro x hx
+        simp only [Finset.mem_filter, Finset.mem_range] at hx
+        simp only [Finset.mem_Ico, lt_min_iff]
+        refine ⟨?_, ?_, ?_⟩ <;> omega
+    _ = min g D - (g + D - p) := Nat.card_Ico _ _
+    _ ≤ min D (p - D) := by
+        simp only [min_def]
+        split_ifs <;> omega
