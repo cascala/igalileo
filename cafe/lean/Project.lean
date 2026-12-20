@@ -1886,3 +1886,45 @@ theorem card_filter_S4_window_le (p g D : ℕ) :
     _ ≤ min D (p - D) := by
         simp only [min_def]
         split_ifs <;> omega
+
+-- line 287 at the café
+-- Café project
+theorem card_filter_range_add_mod_eq (p c : ℕ) (hp : 0 < p) (P : ℕ → Prop) [DecidablePred P] :
+    ((Finset.range p).filter (fun x => P ((x + c) % p))).card = ((Finset.range p).filter P).card := by
+  apply Finset.card_bij (fun x _ => (x + c) % p)
+  · intro x hx
+    simp only [Finset.mem_filter, Finset.mem_range] at hx ⊢
+    exact ⟨Nat.mod_lt _ hp, hx.2⟩
+  · intro x hx y hy h
+    simp only [Finset.mem_filter, Finset.mem_range] at hx hy
+    have h1 : x + c ≡ y + c [MOD p] := h
+    have h' : x ≡ y [MOD p] := Nat.ModEq.add_right_cancel' c h1
+    unfold Nat.ModEq at h'
+    rwa [Nat.mod_eq_of_lt hx.1, Nat.mod_eq_of_lt hy.1] at h'
+  · intro y hy
+    simp only [Finset.mem_filter, Finset.mem_range] at hy
+    have hc : c % p < p := Nat.mod_lt _ hp
+    have hd : c % p + p * (c / p) = c := Nat.mod_add_div c p
+    have key : ((y + (p - c % p)) % p + c) % p = y := by
+      rw [Nat.mod_add_mod]
+      have e : y + (p - c % p) + c = y + p * (c / p + 1) := by
+        rw [Nat.mul_add, Nat.mul_one]; omega
+      rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hy.1]
+    refine ⟨(y + (p - c % p)) % p, ?_, key⟩
+    simp only [Finset.mem_filter, Finset.mem_range]
+    exact ⟨Nat.mod_lt _ hp, by rw [key]; exact hy.2⟩
+
+-- line 289 at the café
+-- Café project
+theorem bz_S3_window_arith (p g t : ℕ) (hg : g ≤ p) (ht : t ≤ 2 * p) :
+    (min g (t - p) - (g + t - 2 * p)) + (min p (g + t) - max g t) ≤
+      (if t ≤ p then min t (p - t) else min (t - p) (2 * p - t)) := by
+  simp only [min_def, max_def]
+  split_ifs <;> omega
+
+-- line 291 at the café
+-- Café project
+theorem s3_clip_le_branch_any (p g t : ℕ) :
+    (min g (t - p) - (g + t - 2 * p)) + (min p (g + t) - max g t) ≤
+      (if t ≤ p then min t (p - t) else min (t - p) (2 * p - t)) := by
+  split_ifs <;> first | omega | (simp only [min_def, max_def]; split_ifs <;> omega)
