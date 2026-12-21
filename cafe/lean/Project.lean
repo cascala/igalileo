@@ -1993,3 +1993,12 @@ theorem bzdega_closed_rhs_three_quarters (p M m : ℕ) (hmM : m ≤ M) (hM : M <
   · split_ifs <;> simp only [min_def] <;> split_ifs <;> omega
   · simp only [min_def]
     split_ifs <;> omega
+
+-- line 396 at the café
+-- Café project
+theorem bzU_clip_at_sum_target_form (p g M m : ℕ) :
+    (min g (M + m - p) - (g + (M + m) - 2 * p)) + (min p (g + (M + m)) - max g (M + m)) ≤
+      (if M + m ≤ p then min (M + m) (p - M - m) else min (M + m - p) (2 * p - M - m)) := by
+  have h := s3_clip_le_branch_any p g (M + m)
+  rw [show p - M - m = p - (M + m) by omega, show 2 * p - M - m = 2 * p - (M + m) by omega]
+  exact h
