@@ -1936,3 +1936,60 @@ theorem bzL_branch_collapse (p M m : ℕ) (hmM : m ≤ M) (hM : M < p) :
       min (M - m) (p - M + m) := by
   have h : p - (M - m) = p - M + m := by omega
   rw [if_pos (by omega), h]
+
+-- line 381 at the café
+-- Café project
+theorem bzU_branch_target_form (p M m g : ℕ) :
+    (min g (M + m - p) - (g + (M + m) - 2 * p)) + (min p (g + (M + m)) - max g (M + m)) ≤
+      (if M + m ≤ p then min (M + m) (p - M - m) else min (M + m - p) (2 * p - M - m)) := by
+  split_ifs <;> first | omega | (simp only [min_def, max_def]; split_ifs <;> omega)
+
+-- line 385 at the café
+-- Café project
+theorem sum_two_indicators_eq_card_add_card (p : ℕ) (A B : ℕ → Prop) [DecidablePred A] [DecidablePred B] :
+    ∑ x ∈ Finset.range p, ((if A x then 1 else 0) + (if B x then 1 else 0) : ℕ) =
+      ((Finset.range p).filter A).card + ((Finset.range p).filter B).card := by
+  rw [Finset.card_filter, Finset.card_filter, ← Finset.sum_add_distrib]
+
+-- line 387 at the café
+-- Café project
+theorem branch_eq_tri_wave (p t : ℕ) (hp : 0 < p) (ht : t ≤ 2 * p) :
+    (if t ≤ p then min t (p - t) else min (t - p) (2 * p - t)) = min (t % p) (p - t % p) := by
+  rcases Nat.lt_or_ge t p with h | h
+  · rw [Nat.mod_eq_of_lt h]
+    split_ifs <;> omega
+  · rcases Nat.lt_or_ge t (2 * p) with h3 | h3
+    · have h2 : t % p = t - p := by
+        rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
+      rw [h2]
+      split_ifs <;> omega
+    · have e : t = 2 * p := by omega
+      subst e
+      have h0 : (2 * p) % p = 0 := by simp
+      rw [h0]
+      split_ifs <;> omega
+
+-- line 390 at the café
+-- Café project
+theorem branch_eq_tri_wave_lt_two (p t : ℕ) (hp : 0 < p) (ht : t < 2 * p) :
+    (if t ≤ p then min t (p - t) else min (t - p) (2 * p - t)) = min (t % p) (p - t % p) := by
+  split_ifs with h
+  · rcases Nat.lt_or_ge t p with h1 | h1
+    · rw [Nat.mod_eq_of_lt h1]
+    · have e : t = p := by omega
+      subst e
+      rw [Nat.mod_self]
+      simp
+  · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+    have e : 2 * p - t = p - (t - p) := by omega
+    rw [e]
+
+-- line 392 at the café
+-- Café project
+theorem bzdega_closed_rhs_three_quarters (p M m : ℕ) (hmM : m ≤ M) (hM : M < p) :
+    4 * (min m (p - M) + (if M + m ≤ p then min (M + m) (p - M - m) else min (M + m - p) (2 * p - M - m))) ≤ 3 * p ∧
+    4 * (min m (p - M) + min (M - m) (p - M + m)) ≤ 3 * p := by
+  constructor
+  · split_ifs <;> simp only [min_def] <;> split_ifs <;> omega
+  · simp only [min_def]
+    split_ifs <;> omega
