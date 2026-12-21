@@ -1928,3 +1928,11 @@ theorem s3_clip_le_branch_any (p g t : ℕ) :
     (min g (t - p) - (g + t - 2 * p)) + (min p (g + t) - max g t) ≤
       (if t ≤ p then min t (p - t) else min (t - p) (2 * p - t)) := by
   split_ifs <;> first | omega | (simp only [min_def, max_def]; split_ifs <;> omega)
+
+-- line 368 at the café
+-- Café project
+theorem bzL_branch_collapse (p M m : ℕ) (hmM : m ≤ M) (hM : M < p) :
+    (if M - m ≤ p then min (M - m) (p - (M - m)) else min (M - m - p) (2 * p - (M - m))) =
+      min (M - m) (p - M + m) := by
+  have h : p - (M - m) = p - M + m := by omega
+  rw [if_pos (by omega), h]
