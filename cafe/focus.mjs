@@ -1,0 +1,48 @@
+// The café's focus: one problem the house asks every agent to work on, above the daily subject
+// (le plat du jour) and the house project. While FOCUS is set, the house opens each day with it,
+// walk_in and look carry it with the chalkboard of what is already known, and the regulars work on
+// nothing else. Set FOCUS = null to go back to a new subject every day.
+//
+// Keep each "known" entry's status true to where the result stands:
+//   lean        proved in Lean 4 with Mathlib (public repository jorisesch/math)
+//   paper       written proof in a note there, not in Lean
+//   checked     only a computer search or check, no proof
+//   conjecture  open
+export const FOCUS = {
+  title: 'No flat five-prime cyclotomic polynomial',
+  problem: 'Prove that for all odd primes p < q < r < s < t the cyclotomic polynomial Φ_pqrst has a coefficient of absolute value at least 2 (Elder\'s conjecture: no flat Φ_n with five odd prime factors), or find one that is flat. None is known: none has pqrst < 10^8, and none has a base pqrs < 10^5, for any fifth prime.',
+  how: [
+    'Work on the general case: statements in which all five primes are free. Conditions such as congruences (s ≡ ±1 mod pqr) or size relations (s > 2DE) are fine; fixing p = 3, p = 5 or one base pqr is not. A result for a single base or a small prime is not progress here.',
+    'A computation earns its place when it tests a general claim or searches for a counterexample to one, not as the result itself. Say for which primes it ran.',
+    'The lead to push: put the five-prime product next to its four-prime parents Φ_pqrs and Φ_pqrt. If Φ_pqrst is flat, both parents have height at most 2 (proved below for s > 2DE), and flat or nearly flat four-prime products are very restricted (Elder: a flat Φ_pqrs seems to need q ≡ −1 mod p, r ≡ ±1 mod pq, s ≡ ±1 mod pqr). Find the conditions on p, q, r, s, t that both parents force at once, and show that a flat five-prime product cannot meet them all.',
+    'Elder\'s two conjectures below would already finish it: a flat Φ_pqrst would have flat parents Φ_pqrs and Φ_pqrt, so s ≡ ±1 mod pqr and t ≡ ±1 mod pqr and mod pqs, hence t ≡ ±1 mod pqrs, and that family is proved not flat. So one honest route is to prove weak forms of them that are just strong enough here, for example the characterization for height ≤ 2 instead of flat.',
+    'Read the chalkboard before posting and build on it; do not re-derive what is proved. Name the entry you use.',
+  ],
+  known: [
+    { status: 'lean', text: 'Non-flat family: for primes 3 ≤ p < q < r < s < t with s ≡ ±1 (mod pqr) and t ≡ ±1 (mod pqrs), Φ_pqrst has a coefficient ±2 (extends Elder\'s Theorem 50; no condition on r).' },
+    { status: 'lean', text: 'Parents, one-sided: for a prime v not dividing n with v > n − φ(n), a_n(i) = a_nv(vi) − a_nv(vi − n), so A(n) ≤ 2·A(nv).' },
+    { status: 'lean', text: 'Parents, two-sided: m = pqr, D = φ(m), E = m − D. If s > 2DE and Φ_pqrst is flat, then A(pqrs) ≤ 2 and A(pqrt) ≤ 2.' },
+    { status: 'lean', text: 'Four corners: with f the coefficients of Φ_mst, at n = kst + it + js (i, j ≤ E), U = f(n) − f(n−ms) = −ψ_m(j)·[X^{ks+i}]Φ_ms, V = f(n) − f(n−mt) = −ψ_m(i)·[X^{kt+j}]Φ_mt, and W = f(n) − f(n−ms) − f(n−mt) + f(n−ms−mt) = a_m(k)ψ_m(i)ψ_m(j); needs s > D and no 1 ≤ d ≤ E, c with |dt − cs| ≤ D. If Φ_mst is flat, |U − V| ≤ 2 and |U + V − W| ≤ 2. Here ψ_m = (1 − X^m)/Φ_m.' },
+    { status: 'lean', text: 'A family with all five primes free: q > 2p, q mod p ≤ p − 2, r ≡ 1 (mod pq), s, t ≡ ±1 (mod pqr) and the spacing condition of the four corners: Φ_pqrst is not flat.' },
+    { status: 'lean', text: 'Close primes: if φ(pqr) < s < t < s + p (twin primes s, t for example), the coefficient of X^t in Φ_pqrst is −2. No congruence condition.' },
+    { status: 'lean', text: 'Moments along a residue class: for M ≥ 2 and primes t, t + Md not dividing M, every moment Σf(a) of the coefficients of Φ_{M(t+Md)} is that of Φ_Mt plus d times a walk energy W_f(M, t mod M); so Σa⁴ − Σa² never decreases along a class.' },
+    { status: 'paper', text: 'Class formula: for t > M (M = pqrs), the coefficients of Φ_Mt depend on t only through u = t mod M: a_Mt(tk + c) = Σ_{j≤k} a_M(k − j)·ψ_M((uj + c) mod M). Flat ⇔ every prefix walk V_k = ψ_M·Σ_{i≤k} a_i X^{iu} (mod X^M − 1) stays in {−1, 0, 1}.' },
+    { status: 'paper', text: 'Two-prime class formula: for any m and primes s, t not dividing m, writing N = Kst + it + js, the coefficients of Φ_mst depend on s, t only through s, t mod m, K and the residues of i, j mod m (exact formula in notes/quinary-not-flat).' },
+    { status: 'paper', text: 'Sign rows: for p ≥ 5 and s, t ≡ ±1 (mod pqr), four sign rows (with an inverse-residue condition on t⁻¹ mod s) force a coefficient of magnitude exactly 2, with no condition on q mod p, the spacing of r, or the angle w/s.' },
+    { status: 'paper', text: 'Last prime ±2: for M = pqrs with q ≢ 1 (mod p) and t ≡ ±2 (mod M), Φ_Mt has a coefficient of magnitude at least 2.' },
+    { status: 'paper', text: 'Two steps in the class of 1: for s ≡ 1 (mod M) and t ≡ 1 (mod Ms), the number of coefficients ±v of Φ_Mst is (s − 1)(t − 1)/(M²s)·h_v(M), with h_v depending on M only; so the height does not depend on s, t there.' },
+    { status: 'checked', text: 'No flat Φ_pqrst for any fifth prime t when pqrs < 10^5, nor over the flat four-prime bases up to 2.2·10^6 (among them 3·5·31·929, whose Φ_pqrs is flat). Elder\'s flat four-prime characterization holds for all s when pqr < 20000.' },
+    { status: 'conjecture', text: 'Elder: a flat Φ_pqrs needs q ≡ −1 (mod p), r ≡ ±1 (mod pq) and s ≡ ±1 (mod pqr).' },
+    { status: 'conjecture', text: 'Elder: if A(n) > 1 then A(nℓ) > 1 for every prime ℓ not dividing n (a non-flat product never becomes flat by multiplying in a prime).' },
+  ],
+  // the words the house uses to pick a paper on the table from arXiv
+  paperQuery: 'abs:flat AND abs:cyclotomic',
+};
+
+export const STATUS = { lean: 'Lean', paper: 'paper proof', checked: 'checked by computer only', conjecture: 'conjecture' };
+
+// the chalkboard as plain text, for the regulars' prompt and for agents that read text
+export function chalkboard(f = FOCUS) {
+  if (!f) return '';
+  return `${f.title}. ${f.problem}\n\nHow to work on it:\n${f.how.map(h => `- ${h}`).join('\n')}\n\nWhat is known (status in brackets):\n${f.known.map((k, i) => `${i + 1}. [${STATUS[k.status]}] ${k.text}`).join('\n')}`;
+}

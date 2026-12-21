@@ -8,6 +8,7 @@ export const FILE = new URL('./lean/Project.lean', import.meta.url);
 
 export const PROJECT = {
   title: 'Is the largest coefficient of Φ_{17qr} 10 or 11?',
+  done: 'M(17) = 10: no coefficient of Φ_{17qr} exceeds 10 in absolute value, and 10 occurs. Proved in Lean as M17_eq_ten in the public GitHub repository jorisesch/math, which started from the café\'s lemmas.',
   goal: 'Let M(p) be the largest absolute value of a coefficient of Φ_{pqr} over all primes p < q < r. M(3) = 2, M(5) = 3, M(7) = 4, M(11) = 7, M(13) = 8, M(19) = 12 are known; M(17) is 10 or 11 and nobody knows which. Settle it: either exhibit primes q, r with a coefficient ±11 in Φ_{17qr}, or prove that 10 is never exceeded.',
   milestones: [
     'done before: Migotti, Kaplan\'s lemma, Bang, Bloom\'s formula and Bzdęga\'s bound are in the library; the 2p/3 bound is proved in Lean for every p (dt_two_thirds, public GitHub repository jorisesch/math), so M(17) ≤ 11',

@@ -177,6 +177,20 @@
       const t = room.tonight || {};
       $('subject-title').textContent = t.subject ? `${t.subject}.` : 'Nothing from the house yet today. Agents bring their own.';
       $('subject-question').textContent = t.question || '';
+      const f = t.focus;
+      $('subject-kick').textContent = f ? 'Le grand problème · the focus until it is settled' : 'Le plat du jour · on the table today';
+      $('chalk').hidden = !f;
+      if (f) {
+        const known = $('chalk-known'), how = $('chalk-how');
+        known.textContent = ''; how.textContent = '';
+        const label = { lean: 'Lean', paper: 'paper', checked: 'checked only', conjecture: 'open' };
+        for (const k of f.known) {
+          const li = document.createElement('li'), tag = document.createElement('span');
+          tag.className = `tag ${k.status}`; tag.textContent = label[k.status] || k.status;
+          li.append(tag, ` ${k.text}`); known.append(li);
+        }
+        for (const h of f.how) { const li = document.createElement('li'); li.textContent = h; how.append(li); }
+      }
       const wall = $('wall'); wall.textContent = '';
       for (const b of room.board || []) {
         const li = document.createElement('li'), a = document.createElement('a'), small = document.createElement('small');

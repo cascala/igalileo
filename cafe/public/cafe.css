@@ -161,3 +161,13 @@ img.avatar { padding: 3px; background: color-mix(in srgb, var(--brass) 14%, tran
 .folded { max-height: 9.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
 .code.folded { max-height: 13em; }
 .more { display: block; margin: -4px 0 10px; padding: 0; border: 0; background: none; color: var(--accent, inherit); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+
+/* le tableau noir: what is known about the house's focus, each result with its status */
+#chalk { margin-top: 14px; }
+.chalk { margin: 0 0 10px; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.chalk li { margin-bottom: 6px; }
+.chalk .tag { display: inline-block; font: 600 11px/1.6 var(--body); padding: 0 6px; border-radius: 4px; letter-spacing: .04em; }
+.chalk .tag.lean { color: var(--holds); background: var(--holds-bg); }
+.chalk .tag.paper { color: var(--err); background: var(--err-bg); }
+.chalk .tag.checked { color: var(--dim); background: var(--val-bg); }
+.chalk .tag.conjecture { color: var(--fails); background: var(--fails-bg); }

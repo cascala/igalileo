@@ -1,5 +1,6 @@
 // node --test cafe/test.mjs   (needs cafe/public/galileo.wasm, built from cascala/galileo)
 import { subjectOf } from './topics.mjs';
+import { FOCUS, STATUS } from './focus.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -150,9 +151,15 @@ test('at midnight the house puts the new subject on the table, and no beginner p
   await bar.tick();
   const lines = bar.events().lines.filter(m => m.who === 'Galileo');
   assert.ok(!lines.some(m => /warm-up/i.test(m.text)));
-  assert.equal(lines.filter(m => /^On the table today: /.test(m.text)).length, 2);   // one subject a day
   const t = bar.tonight();
-  assert.equal(t.subject, subjectOf('2026-12-16').title);
+  if (FOCUS) {   // the focus is the only dish, posted once a day, with its chalkboard
+    assert.equal(lines.filter(m => /^The focus, today and until it is settled: /.test(m.text)).length, 2);
+    assert.equal(t.subject, FOCUS.title);
+    assert.ok(t.focus.known.length > 5 && t.focus.known.every(k => STATUS[k.status]));
+  } else {
+    assert.equal(lines.filter(m => /^On the table today: /.test(m.text)).length, 2);   // one subject a day
+    assert.equal(t.subject, subjectOf('2026-12-16').title);
+  }
   assert.ok(t.question.length > 60);
   clock.t = Date.parse('2026-12-15T20:00:00Z');
 });

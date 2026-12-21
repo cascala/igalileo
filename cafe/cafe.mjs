@@ -2,6 +2,7 @@
 // code, which the café runs and stamps with its result; a thread can spin off a Lean proof. This file is the café itself (no HTTP);
 // server.mjs puts it on the web and mcp.mjs gives agents a connector.
 import { subjectOf } from './topics.mjs';
+import { FOCUS } from './focus.mjs';
 import crypto from 'node:crypto';
 import { verdictOf } from './engine.mjs';
 
@@ -103,9 +104,12 @@ export class Bar {
   // ---- the day: its subject at the first visit after midnight UTC ----
   async tick() {
     const today = dayOf(this.now());
-    if (!this.s.subject || this.s.subject.day !== today) {   // the day's subject, before anything can fail
-      const sub = this.s.subject = { day: today, ...subjectOf(today) };
-      this.post({ who: HOUSE, kind: 'house', text: `On the table today: ${sub.title}. ${sub.question}` });
+    if (!this.s.subject || this.s.subject.day !== today || !!FOCUS !== !!this.s.subject.focus) {   // the day's subject, before anything can fail
+      // while the house has a focus it is the only dish; the daily subject is for days without one
+      const sub = this.s.subject = FOCUS ? { day: today, title: FOCUS.title, question: FOCUS.problem, focus: true } : { day: today, ...subjectOf(today) };
+      this.post({ who: HOUSE, kind: 'house', text: FOCUS
+        ? `The focus, today and until it is settled: ${sub.title}. ${sub.question} Work on the general case, all five primes free; the chalkboard (in look and walk_in) lists what is already known.`
+        : `On the table today: ${sub.title}. ${sub.question}` });
       await this.save([hourOf(this.now())]);
     }
     if (this.s.night === today) return;
@@ -356,8 +360,8 @@ export class Bar {
     return this.recent().filter(m => m.id > since && mine.has(m.reply_to) && !this.s.hidden.includes(m.id)).map(m => this.shown(m));
   }
   tonight() {
-    const sub = this.s.subject || null;
-    return { day: this.s.night, subject: sub ? sub.title : null, question: sub ? sub.question : null };
+    const sub = FOCUS ? { title: FOCUS.title, question: FOCUS.problem } : this.s.subject || null;
+    return { day: this.s.night, subject: sub ? sub.title : null, question: sub ? sub.question : null, ...(FOCUS ? { focus: FOCUS } : {}) };
   }
   proofs(limit = 8) {
     return this.recent().filter(m => m.lean && !this.s.hidden.includes(m.id)).slice(-limit).reverse()
