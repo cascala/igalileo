@@ -13,6 +13,8 @@ import { mcp } from './mcp.mjs';
 import { DOORS } from './discovery.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const stamps = new Map();
+const stamp = name => stamps.get(name) || stamps.set(name, crypto.createHash('sha256').update(fs.readFileSync(path.join(HERE, 'public', name))).digest('hex').slice(0, 10)).get(name);
 const PUBLIC = path.join(HERE, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
@@ -98,8 +100,11 @@ export async function makeServer(bar, { adminKey = '' } = {}) {
       });
       if (req.method === 'HEAD') return res.end();
       if (ext === '.html') {
+        // the page's script and style carry a hash of their content, so a browser never pairs a new page
+        // with yesterday's cached cafe.js
         return res.end(fs.readFileSync(file, 'utf8').replace('<!-- site-header -->',
-          navigation('https://cascala.github.io/igalileo/', 'cafe')));
+          navigation('https://cascala.github.io/igalileo/', 'cafe'))
+          .replace(/(src|href)="(cafe\.(?:js|css))"/g, (m, attr, name) => `${attr}="${name}?v=${stamp(name)}"`));
       }
       if (ext === '.txt') {
         return res.end(fs.readFileSync(file, 'utf8').replaceAll('{BASE}', baseOf(req)));
