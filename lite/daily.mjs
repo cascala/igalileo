@@ -158,15 +158,20 @@ function check(g, p) {
   if (svg && !png.length) errs.push('picture: the plot could not be turned into a PNG');
   // the answer: every entry runs, and the expected values come out
   g.reset();
-  const got = {}, outs = {};
+  const got = {}, outs = {}, wavs = {};
   for (const code of session(p)) {
     const r = g.run(code);
     if (r.error) { errs.push(`answer: ${code}: ${errText(r.error)}`); break; }
     got[code] = shown(r);
+    const heard = (r.outputs || []).find(o => o.data && o.data['audio/wav']);
+    if (heard) wavs[code] = heard.data['audio/wav'];
     const o = (r.outputs || []).find(o => !o.notes && o.data && o.data['text/latex']);
     const pic = (r.outputs || []).find(o => o.data && o.data['image/svg+xml']);
     outs[code] = { text: got[code], tex: o ? o.data['text/latex'].replace(/^\$\$|\$\$$/g, '') : null, svg: pic ? pic.data['image/svg+xml'] : null };
   }
+  // the sound to play on the page is one of the answer's entries
+  const wav = p.sound && wavs[p.sound] ? Buffer.from(wavs[p.sound], 'base64') : null;
+  if (p.sound && !wav && !errs.length) errs.push(`sound: "${p.sound}" is not an entry of the answer that makes a sound`);
   // the paper beside the calculation: each row quotes the paper and names entries of the answer
   // no magic variables: a name the answer defines may be used on the page only after a block
   // above it (or the entry itself) has defined it there
@@ -208,7 +213,7 @@ function check(g, p) {
     else if (got[code] !== want) errs.push(`expect: ${code} gives ${got[code]}, not ${want}`);
   }
   g.reset();
-  return { errs, png, outs };
+  return { errs, png, outs, wav };
 }
 
 // ---- pages ----
@@ -225,6 +230,7 @@ main nav{display:flex;flex-wrap:wrap;gap:12px;font-size:15px;margin-bottom:24px}
 a{color:var(--brass)}main nav a{color:var(--ink);text-decoration:none}
 .kick{color:var(--brass);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 h1{font:500 clamp(26px,5vw,38px)/1.18 Newsreader,Georgia,serif;margin:8px 0 18px}
+.card+audio{display:block;width:100%;margin:16px 0}
 .card{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
 .hint{color:var(--dim)}
 .go{display:inline-block;margin:10px 12px 10px 0;padding:11px 18px;border-radius:999px;background:var(--brass);color:var(--brass-ink);font-weight:600;text-decoration:none}
@@ -386,10 +392,10 @@ function dayPage(p, prev) {
 <div class="kick">Daily puzzle · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
 <h1>${esc(p.question)}</h1>
 <img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
-<p class="hint">${esc(p.hint || '')}</p>
+${p.wav ? '<audio controls preload="none" src="sound.wav"></audio>\n' : ''}<p class="hint">${esc(p.hint || '')}</p>
 <p><a class="go" href="${esc(p.link)}">Show the answer</a><a class="go quiet" href="../../playground/">Try it in an empty playground</a></p>
 <p>The answer opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
-${prev ? `<p><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.question)}</a></p>` : ''}
+${p.more ? `<p><a href="${esc(p.more.url)}">${esc(p.more.text)}</a></p>\n` : ''}${prev ? `<p><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.question)}</a></p>` : ''}
 <footer>A new puzzle every day. <a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a> · <a href="../">All puzzles</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
@@ -510,12 +516,12 @@ async function main() {
   const g = engine(wasmPath);
   const failed = [], seen = new Map(), checked = [];
   for (const p of bank) {
-    const { errs, png, outs } = check(g, p);
+    const { errs, png, outs, wav } = check(g, p);
     if (seen.has(p.id)) errs.push(`the id is used twice`);
     if (p.date && [...seen.values()].includes(p.date)) errs.push(`another entry is on ${p.date} too`);
     seen.set(p.id, p.date);
     if (errs.length) failed.push(`${p.id || '(no id)'}:\n    ${errs.join('\n    ')}`);
-    checked.push({ ...p, png, outs, link: shareLink(session(p)) });
+    checked.push({ ...p, png, outs, wav, link: shareLink(session(p)) });
   }
   const what = S.plural.toLowerCase();
   if (failed.length) { console.error(`${what} failed:\n  ` + failed.join('\n  ')); process.exit(1); }
@@ -548,6 +554,7 @@ async function main() {
     const d = path.join(dir, slug(p.date));
     fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(d, 'index.html'), (S === SERIES.paper ? paperPage : dayPage)(p, days[k - 1]));
+    if (p.wav) fs.writeFileSync(path.join(d, 'sound.wav'), p.wav);
     if (p.beside && fs.existsSync(scanDir(p))) fs.cpSync(scanDir(p), path.join(d, 'scan'), { recursive: true });
     fs.writeFileSync(path.join(d, 'post.json'), JSON.stringify({
       id: p.id, date: p.date, url: pageUrl(p), ...(p.question ? { question: p.question, topic: p.topic } : {}), image: pageUrl(p) + 'card.png', alt: p.alt,

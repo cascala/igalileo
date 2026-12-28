@@ -211,6 +211,11 @@ export class GalileoKernel extends BaseKernel {
       if (typeof plotly === 'string') {
         data['application/vnd.plotly.v1+json'] = JSON.parse(plotly);
       }
+      // notebooks have no player for audio/wav, so a sound goes out as an HTML one
+      if (data['audio/wav']) {
+        data['text/html'] = `<audio controls src="data:audio/wav;base64,${data['audio/wav']}"></audio>`;
+        delete data['audio/wav'];
+      }
       if (i === last && !res.error) {
         this.publishExecuteResult({ execution_count: this.executionCount, data, metadata: {} });
       } else {

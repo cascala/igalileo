@@ -270,6 +270,15 @@
         const n = el('div', 'gg-notes');
         n.innerHTML = markdown((d['text/markdown'] || d['text/plain'] || '').replace(/^> ?/gm, ''));
         box.appendChild(n);
+      } else if (d['audio/wav']) {
+        const audio = document.createElement('audio');
+        audio.className = 'gg-sound';
+        audio.controls = true;
+        const bytes = Uint8Array.from(atob(d['audio/wav']), c => c.charCodeAt(0));
+        audio.src = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+        // the code that makes the sound, unless it is long (a sum written out term by term)
+        if (d['text/plain'].length <= 200) box.appendChild(copyable(el('pre', 'gg-text', d['text/plain']), d['text/plain']));
+        box.appendChild(audio);
       } else if (d['application/vnd.plotly.v1+json']) plot(d, box);
       else if (d['image/svg+xml']) { const w = el('div', 'gg-plot'); w.innerHTML = d['image/svg+xml']; box.appendChild(w); }
       else if (d['text/latex'] && !d['text/markdown'] && d['text/plain'] && !texOk(d['text/latex'])) box.appendChild(copyable(el('pre', 'gg-text', d['text/plain']), d['text/plain']));
@@ -310,6 +319,7 @@
 @media (hover:none){.galileo-cell button.gg-copy{opacity:.7}}
 .galileo-cell .gg-notes{margin:.4em 0;padding:4px 10px;border-left:3px solid var(--gg-accent);color:var(--gg-muted);font-size:14px}
 .galileo-cell .gg-notes p{margin:.3em 0}
+.galileo-cell .gg-sound{display:block;width:100%;max-width:420px;margin:.4em 0}
 .galileo-cell .gg-plot{max-width:100%;margin:.4em 0}
 .galileo-cell .gg-plot svg{max-width:100%;height:auto}
 .galileo-cell .gg-error{margin:.3em 0;padding:6px 10px;border-radius:6px;background:var(--gg-error-bg);color:var(--gg-error);white-space:pre-wrap;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace}

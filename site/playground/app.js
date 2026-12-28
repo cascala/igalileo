@@ -203,7 +203,12 @@
         box.appendChild(n);
         continue;
       }
-      if (d['application/vnd.plotly.v1+json']) renderPlot(d, box);
+      if (d['audio/wav']) {
+        // the code that makes the sound, unless it is long (a sum written out term by term)
+        if (d['text/plain'].length <= 200) box.appendChild(copyable(el('pre', '', d['text/plain']), d['text/plain']));
+        box.appendChild(player(d['audio/wav']));
+      }
+      else if (d['application/vnd.plotly.v1+json']) renderPlot(d, box);
       else if (d['image/svg+xml']) { const w = el('div', 'plot'); w.innerHTML = d['image/svg+xml']; box.appendChild(w); box.appendChild(plotDownloads(d['image/svg+xml'])); }
       else if (d['text/latex'] && !d['text/markdown'] && d['text/plain'] && !texOk(d['text/latex'])) box.appendChild(copyable(el('pre', '', d['text/plain']), d['text/plain']));
       else if (d['text/markdown'] || d['text/latex']) { const m = el('div', 'math'); m.innerHTML = markdown(d['text/markdown'] || d['text/latex']); box.appendChild(copyable(m, d['text/plain'])); }
@@ -216,7 +221,7 @@
   }
 
   // ---------- downloads ----------
-  const MIME = { csv: 'text/csv', tsv: 'text/tab-separated-values', png: 'image/png', svg: 'image/svg+xml',
+  const MIME = { csv: 'text/csv', tsv: 'text/tab-separated-values', png: 'image/png', svg: 'image/svg+xml', wav: 'audio/wav',
     eps: 'application/postscript', tex: 'application/x-tex', gg: 'text/plain', txt: 'text/plain', md: 'text/markdown', json: 'application/json' };
   const extOf = name => (name.match(/\.([^./]+)$/) || [, ''])[1].toLowerCase();
   function download(name, bytes) {
@@ -230,6 +235,23 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
   const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  // a sound: a play button and a download
+  let soundCount = 0;
+  function player(wav) {
+    const bytes = fromB64(wav), name = `sound-${++soundCount}.wav`;
+    const wrap = el('div', 'sound');
+    const audio = el('audio');
+    audio.controls = true;
+    audio.src = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+    const bar = el('div', 'plot-downloads');
+    const b = el('button', 'link', 'WAV');
+    b.type = 'button';
+    b.title = `Save this sound as ${name}`;
+    b.onclick = () => download(name, bytes);
+    bar.append(el('span', 'muted', 'Download'), b);
+    wrap.append(audio, bar);
+    return wrap;
+  }
   // "Download PNG · SVG · EPS" under a plot
   let plotCount = 0;
   function plotDownloads(svg) {

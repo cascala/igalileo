@@ -95,6 +95,10 @@ def saved_outputs(cell):
                 data["application/vnd.plotly.v1+json"] = v if isinstance(v, str) else json.dumps(v)
             if "image/svg+xml" in data:
                 data = {k: v for k, v in data.items() if k in ("image/svg+xml", "text/plain")}
+            # a notebook keeps a sound as an HTML player; the site has players of its own
+            sound = re.search(r'src="data:audio/wav;base64,([^"]+)"', data.get("text/html", ""))
+            if sound:
+                data = {"text/plain": data.get("text/plain", ""), "audio/wav": sound[1]}
             out = {"data": data}
             if (o.get("metadata") or {}).get("galileo", {}).get("notes"):
                 out["notes"] = True

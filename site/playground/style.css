@@ -243,6 +243,7 @@ article .md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 
 .files-foot { display: flex; align-items: flex-end; gap: 8px; }
 .files-foot p { flex: 1; margin: 4px 0 0; }
 .file-chip { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; }
+.sound audio { display: block; width: 100%; max-width: 420px; margin-top: 6px; }
 .plot-downloads { display: flex; align-items: center; gap: 4px; margin: 4px 0 8px; font-size: 13px; }
 button.link { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; padding: 2px 6px; border-radius: 6px; }
 button.link:hover { background: var(--code-bg); text-decoration: underline; }

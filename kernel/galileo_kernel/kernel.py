@@ -10,7 +10,11 @@ from .engine import Engine, EngineError
 
 def mime_data(data):
     # JSON MIME types (the Plotly figure) are sent as JSON objects, not strings
-    return {k: (json.loads(v) if k.endswith("json") else v) for k, v in data.items()}
+    out = {k: (json.loads(v) if k.endswith("json") else v) for k, v in data.items()}
+    # notebooks have no player for audio/wav, so a sound goes out as an HTML one
+    if "audio/wav" in out:
+        out["text/html"] = f'<audio controls src="data:audio/wav;base64,{out.pop("audio/wav")}"></audio>'
+    return out
 
 
 class GalileoKernel(Kernel):

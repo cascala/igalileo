@@ -162,6 +162,12 @@ function render(reply, notes) {
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(d['image/svg+xml']);
       box.append(img); continue;
     }
+    if (d['audio/wav']) {
+      const audio = el('audio'); audio.controls = true;
+      audio.src = 'data:audio/wav;base64,' + d['audio/wav'];
+      if (d['text/plain'].length <= 200) box.append(copyable(el('pre', null, d['text/plain']), d['text/plain']));
+      box.append(audio); continue;
+    }
     box.append(copyable(mathml(d['text/latex']) || el('pre', null, d['text/plain'] || ''), d['text/plain']));
   }
   if (reply.error) box.append(el('div', 'err', reply.error));

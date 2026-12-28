@@ -73,7 +73,8 @@ function outputs(res) {
     if ("text" in o) { out += `<pre>${esc(o.text)}</pre>`; continue; }
     const d = o.data || {};
     if (o.notes) { out += `<div class="notes">${markdown((d["text/markdown"] || "").replace(/^> ?/gm, ""))}</div>`; continue; }
-    if (d["image/svg+xml"]) out += `<div class="plot">${d["image/svg+xml"]}</div>`;
+    if (d["audio/wav"]) out += `${d["text/plain"].length <= 200 ? `<pre>${esc(d["text/plain"])}</pre>` : ""}<audio controls preload="none" src="data:audio/wav;base64,${d["audio/wav"]}"></audio>`;
+    else if (d["image/svg+xml"]) out += `<div class="plot">${d["image/svg+xml"]}</div>`;
     else if (d["application/vnd.plotly.v1+json"]) out += `<p class="muted">An interactive plot: run the lesson to see it.</p>`;
     else if (d["text/latex"] && !d["text/markdown"] && d["text/plain"] && !texOk(d["text/latex"])) out += `<pre>${esc(d["text/plain"])}</pre>`;
     else if (d["text/markdown"] || d["text/latex"]) out += `<div class="math">${markdown(d["text/markdown"] || d["text/latex"])}</div>`;
