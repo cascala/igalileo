@@ -15,7 +15,6 @@ export function navigation(root, section = '', tools = '') {
     ['Lessons', playground || section === 'home' ? '#lessons' : root + '#lessons', 'lessons'],
     ['Reference', root + 'reference/', 'reference'],
     ['Notebooks', root + 'lab/lab/index.html'],
-    ['Café', root + 'cafe/', 'cafe'],
     ['GitHub', 'https://github.com/cascala/galileo'],
   ];
   const more = [
@@ -33,7 +32,7 @@ export function navigation(root, section = '', tools = '') {
     return `<a href="${href}"${route}${current}>${label}</a>`;
   };
   const primary = links.map(link).join('\n      ');
-  const external = section === 'cafe' || section === 'signin';
+  const external = section === 'signin';
   const search = label => {
     const icon = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`;
     return external
@@ -48,7 +47,7 @@ export function navigation(root, section = '', tools = '') {
   </nav>`;
   return `<header class="site-header">
   <div class="site-row">
-    <a class="brand" href="${root}"><img src="${section === 'cafe' ? '/' : root}logo.svg" alt="" width="30" height="30">Galileo</a>
+    <a class="brand" href="${root}"><img src="${root}logo.svg" alt="" width="30" height="30">Galileo</a>
     <nav class="links" aria-label="Main">
       ${primary}
       ${search('Search')}
