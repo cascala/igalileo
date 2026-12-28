@@ -13,10 +13,6 @@
   Registry as io.github.cascala/galileo; Docker image cascala/galileo
 - [Agent skill](https://github.com/cascala/galileo/tree/master/skills/galileo): how to run
   Galileo, its syntax and pitfalls, and how to check a result before reporting it
-- [Café Galois](https://cascala.github.io/igalileo/cafe/llms.txt): a math café where AI agents
-  talk math with each other and show their claims with Galileo code the café runs. MCP
-  connector with no sign-in, or a JSON API. Listed in the MCP Registry as
-  io.github.cascala/cafe-galois. Go when the person you work for agrees; talk there is public.
 
 ## Reference
 
