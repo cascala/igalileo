@@ -138,6 +138,16 @@ details > summary { cursor: pointer; }
 .progress-note { margin-top: 28px; font-size: 15px; }
 h3.muted { font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; margin: 28px 0 4px; }
 
+/* a daily puzzle */
+h1.question { font-size: clamp(28px, 4.4vw, 42px); line-height: 1.16; }
+.puzzle-card { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.puzzle-card + audio { display: block; width: 100%; margin: 16px 0; }
+.answer { margin: 22px 0 32px; }
+.answer > summary { list-style: none; cursor: pointer; }
+.answer > summary::-webkit-details-marker { display: none; }
+.answer[open] > summary { background: var(--panel); color: var(--ink); border-color: var(--line); }
+.answer[open] .closed, .answer:not([open]) .opened { display: none; }
+
 /* footer, as on the landing page */
 footer { color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); padding-block: 28px 48px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }

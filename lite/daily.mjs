@@ -18,6 +18,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { frame } from './frame.mjs';
+import { markdown, parts, cell } from './document.mjs';
 import { checkSteps, loadAllowed, judge, report } from './clean-code.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -111,13 +113,21 @@ const choiceLine = p => p.choices.map((c, k) => `${'ABCDEF'[k]}) ${c}`).join('  
 export const revealText = p => p.reveal ? `Yesterday's answer: ${p.reveal}\n\nEvery step, ready to run: ${pageUrl(p)}` : '';
 const graphemes = s => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s)].length;
 
+// ---- a puzzle's answer: a live document, answers/<id>.md next to the bank ----
+function answerText(p) {
+  const file = path.join(BANK_DIR, 'answers', p.id + '.md');
+  if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
+  // a bank that still lists its entries: // comments are the text
+  return (p.answer || []).filter(a => !/^explain\b/.test(a))
+    .map(a => a.startsWith('//') ? a.slice(2).trim().replace(/[*_`$\\]/g, '\\$&') : '```galileo\n' + a + '\n```').join('\n\n');
+}
+
 // ---- checking ----
 const errText = e => typeof e === 'string' ? e : (e && (e.evalue || e.message || e.text)) || JSON.stringify(e);
-// The session the answer link replays: the puzzle word for word, then the worked answer.
-export const session = p => [
-  (S === SERIES.paper
-    ? `// ${label(p)} · ${p.authors}, ${p.year}: ${p.title}\n`
-    : `// Daily puzzle · ${p.topic}${p.date ? ` · ${longDate(p.date)}` : ""}\n`) + p.question.split('\n').map(l => `// ${l}`).join('\n'),
+// A paper's session, which its link replays: the question word for word, then the calculation.
+// A puzzle's: the blocks of its answer.
+export const session = p => S === SERIES.puzzle ? p.answer : [
+  `// ${label(p)} · ${p.authors}, ${p.year}: ${p.title}\n` + p.question.split('\n').map(l => `// ${l}`).join('\n'),
   ...p.answer,
 ];
 // clippings and pages of the original paper, next to the bank: scans/<id>/
@@ -133,7 +143,13 @@ const definedBy = code => code.split(/[;\n]/).flatMap(part => {
   return u ? u[1].split(',').map(n => n.trim()) : [];
 });
 function check(g, p) {
-  const errs = [];
+  const errs = [], replies = {};
+  if (S === SERIES.puzzle) {
+    const text = answerText(p);
+    p.doc = parts(text);
+    p.answer = p.doc.filter(x => x.code).map(x => x.code);
+    if (p.doc.length && !p.doc.some(x => /\*\*Answer:\*\*|^Answer:/m.test(x.text || ''))) errs.push('the answer has no "**Answer:**"');
+  }
   for (const k of S.fields) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
   if (p.tags && (!Array.isArray(p.tags) || p.tags.some(t => !/^#\w+$/.test(t)))) errs.push(`tags must be hashtags such as "#math"`);
   if (p.date && !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) errs.push(`date "${p.date}" is not YYYY-MM-DD`);
@@ -159,10 +175,14 @@ function check(g, p) {
   // the answer: every entry runs, and the expected values come out
   g.reset();
   const got = {}, outs = {}, wavs = {};
+  if (S === SERIES.puzzle) g.run('explain = "off"'); // the answer's text does the explaining
   for (const code of session(p)) {
     const r = g.run(code);
     if (r.error) { errs.push(`answer: ${code}: ${errText(r.error)}`); break; }
     got[code] = shown(r);
+    replies[code] = r;
+    // expect names an entry; a block may set things up on the lines above it
+    for (let at = code.indexOf('\n'); at >= 0; at = code.indexOf('\n', at + 1)) got[code.slice(at + 1)] = shown({ outputs: [...(r.outputs || [])].reverse() });
     const heard = (r.outputs || []).find(o => o.data && o.data['audio/wav']);
     if (heard) wavs[code] = heard.data['audio/wav'];
     const o = (r.outputs || []).find(o => !o.notes && o.data && o.data['text/latex']);
@@ -213,7 +233,7 @@ function check(g, p) {
     else if (got[code] !== want) errs.push(`expect: ${code} gives ${got[code]}, not ${want}`);
   }
   g.reset();
-  return { errs, png, outs, wav };
+  return { errs, png, outs, wav, replies };
 }
 
 // ---- pages ----
@@ -380,25 +400,33 @@ ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first paper is coming soon.</p
 `;
 }
 
+// the answer with its results worked out; site/answer.js makes the blocks live
+const answerHtml = p => p.doc.map(x => x.code ? cell(x.code, p.replies[x.code]) : markdown(x.text)).join('');
 function dayPage(p, prev) {
-  const img = pageUrl(p) + 'card.png';
-  const meta = `
-<meta property="og:type" content="article"><meta property="og:title" content="Daily puzzle · ${esc(p.topic)}">
-<meta property="og:description" content="${esc(p.question)}"><meta property="og:url" content="${pageUrl(p)}">
-<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">
-<meta property="og:image:alt" content="${esc(p.alt)}"><meta name="twitter:card" content="summary_large_image">`;
-  return `${head('Daily puzzle · ' + p.topic + ' · Galileo', p.question, '../../fonts', meta)}
-<body>${navigation('../../', 'puzzles')}<main>${nav('../../')}
-<div class="kick">Daily puzzle · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
-<h1>${esc(p.question)}</h1>
-<img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
-${p.wav ? '<audio controls preload="none" src="sound.wav"></audio>\n' : ''}<p class="hint">${esc(p.hint || '')}</p>
-<p><a class="go" href="${esc(p.link)}">Show the answer</a><a class="go quiet" href="../../playground/">Try it yourself first</a></p>
-<p>The answer opens in your browser and runs step by step, with notes on each step. Change any line and run it again.</p>
-${p.more ? `<p><a href="${esc(p.more.url)}">${esc(p.more.text)}</a></p>\n` : ''}${prev ? `<p><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.question)}</a></p>` : ''}
-<footer>A new puzzle every day. <a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a> · <a href="../">All puzzles</a> · Galileo is made by Joris Esch.</footer>
-</main></body></html>
-`;
+  const root = '../../';
+  return frame({
+    title: 'Daily puzzle · ' + p.topic + ' · Galileo', description: p.question,
+    canonical: `${S.dir}/${slug(p.date)}/`, origin: SITE, root, section: 'puzzles',
+    card: { url: pageUrl(p) + 'card.png', alt: p.alt },
+    head: `<link rel="stylesheet" href="${root}playground/vendor/katex/katex.min.css">
+<script src="${root}embed/galileo.js" defer></script>
+<script src="${root}answer.js" defer></script>
+`,
+    body: `    <div class="eyebrow crumbs"><a href="${root}${HUB}/">Puzzles and papers</a> · <a href="../">Daily puzzles</a> · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
+    <h1 class="question">${esc(p.question)}</h1>
+    <img class="puzzle-card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
+    ${p.wav ? '<audio controls preload="none" src="sound.wav"></audio>' : ''}
+    ${p.hint ? `<p class="muted">${esc(p.hint)}</p>` : ''}
+    <details class="answer" id="answer">
+      <summary class="button"><span class="closed">Show the answer</span><span class="opened">Hide the answer</span></summary>
+      <article id="worked">
+${answerHtml(p)}
+      <p class="muted">Change any line of code, and the results follow.</p>
+      </article>
+    </details>
+    ${p.more ? `<p><a href="${esc(p.more.url)}">${esc(p.more.text)}</a></p>` : ''}
+    ${prev ? `<p class="before"><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.question)}</a></p>` : ''}`,
+  });
 }
 
 function archivePage(days) {
@@ -516,12 +544,12 @@ async function main() {
   const g = engine(wasmPath);
   const failed = [], seen = new Map(), checked = [];
   for (const p of bank) {
-    const { errs, png, outs, wav } = check(g, p);
+    const { errs, png, outs, wav, replies } = check(g, p);
     if (seen.has(p.id)) errs.push(`the id is used twice`);
     if (p.date && [...seen.values()].includes(p.date)) errs.push(`another entry is on ${p.date} too`);
     seen.set(p.id, p.date);
     if (errs.length) failed.push(`${p.id || '(no id)'}:\n    ${errs.join('\n    ')}`);
-    checked.push({ ...p, png, outs, wav, link: shareLink(session(p)) });
+    checked.push({ ...p, png, outs, wav, replies, link: shareLink(session(p)) });
   }
   const what = S.plural.toLowerCase();
   if (failed.length) { console.error(`${what} failed:\n  ` + failed.join('\n  ')); process.exit(1); }
@@ -536,8 +564,8 @@ async function main() {
     await drawCards(jobs);
     const rows = checked.map(p => `<section><h2>${esc(p.date || 'no date')} · ${esc(p.topic)} · ${esc(p.status)}</h2>${p.about ? p.about.map(t => `<p>${t}</p>`).join('') : ''}
 <img src="${p.id}.png" alt="${esc(p.alt)}"><pre>${esc(postText(p, 'bluesky'))}</pre><p><b>Alt text:</b> ${esc(p.alt)}</p>
-<p><a href="${esc(p.link)}">Worked answer</a></p></section>`).join('\n');
-    fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><title>${S.plural}: preview</title>
+${p.doc ? `<details open><summary>The answer</summary>${answerHtml(p)}</details>` : `<p><a href="${esc(p.link)}">Worked answer</a></p>`}</section>`).join('\n');
+    fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><title>${S.plural}: preview</title><link rel="stylesheet" href="${SITE}playground/vendor/katex/katex.min.css">
 <style>body{font:16px/1.5 system-ui;max-width:900px;margin:auto;padding:16px}img{width:100%;border-radius:10px}pre{white-space:pre-wrap;background:#f3f4f8;padding:12px;border-radius:8px}</style>
 <h1>${S.plural}: preview</h1>${rows}`);
     fs.writeFileSync(path.join(dir, 'links.json'), JSON.stringify(Object.fromEntries(checked.map(p => [p.id, p.link])), null, 1));

@@ -7,27 +7,12 @@
 //   node lite/pages.mjs path/to/galileo path/to/_site
 //
 // Reads _site/playground/lessons.json and _site/playground/saved/ (lite/prepare.py) and the
-// engine's docs/builtins.md. marked and katex come from lite/kernel/node_modules.
+// engine's docs/builtins.md. lite/document.mjs typesets the text and the results.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
-import { frame as pageFrame } from "./frame.mjs";
+import { frame as pageFrame, esc } from "./frame.mjs";
+import { marked, markdown, cell } from "./document.mjs";
 import { NAMES } from "./navigation.mjs";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const require = createRequire(join(here, "kernel", "package.json"));
-const { marked } = require("marked");
-const katex = require("katex");
-// A LaTeX result that KaTeX cannot typeset is shown as plain text instead of red source
-function texOk(src) {
-  try {
-    katex.renderToString(src.trim().replace(/^\$\$?|\$\$?$/g, ""), { displayMode: true, throwOnError: true });
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
 
 const [engine, site] = process.argv.slice(2);
 if (!engine || !site) {
@@ -36,54 +21,10 @@ if (!engine || !site) {
 }
 const ORIGIN = "https://cascala.github.io/igalileo/";
 const data = JSON.parse(readFileSync(join(site, "playground", "lessons.json"), "utf8"));
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// ---------- markdown with $...$ and $$...$$ math ----------
-function tex(src, display) {
-  try {
-    return katex.renderToString(src, { displayMode: display, throwOnError: false, strict: false, output: "html" });
-  } catch (e) {
-    return `<code>${esc(src)}</code>`;
-  }
-}
-function markdown(src) {
-  const math = [];
-  const keep = (s) => `@@MATH${math.push(s) - 1}@@`;
-  src = src.replace(/^```[^\n]*\n([\s\S]*?)\n```[ \t]*$/gm, (_, m) => keep({ block: m }));
-  src = src.replace(/(`+)([\s\S]*?)\1/g, (m) => keep({ code: m }));
-  src = src.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => keep({ tex: m, display: true }));
-  src = src.replace(/\$((?:[^$\n]|\n(?!\s*\n))+?)\$/g, (_, m) => keep({ tex: m, display: false }));
-  let html = marked.parse(src);
-  html = html.replace(/@@MATH(\d+)@@/g, (_, i) => {
-    const m = math[+i];
-    if (m.block !== undefined) return "<pre>" + esc(m.block) + "</pre>";
-    if (m.code) return marked.parseInline(m.code);
-    return tex(m.tex, m.display);
-  });
-  return html;
-}
 const plain = (md) =>
   md.replace(/\$\$[\s\S]+?\$\$/g, " ").replace(/\$[^$\n]+\$/g, " ").replace(/`[^`]*`/g, " ")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_>|]/g, " ").replace(/\s+/g, " ").trim();
-
-// ---------- saved results ----------
-function outputs(res) {
-  if (!res) return "";
-  let out = "";
-  for (const o of res.outputs || []) {
-    if ("text" in o) { out += `<pre>${esc(o.text)}</pre>`; continue; }
-    const d = o.data || {};
-    if (o.notes) { out += `<div class="notes">${markdown((d["text/markdown"] || "").replace(/^> ?/gm, ""))}</div>`; continue; }
-    if (d["audio/wav"]) out += `${d["text/plain"].length <= 200 ? `<pre>${esc(d["text/plain"])}</pre>` : ""}<audio controls preload="none" src="data:audio/wav;base64,${d["audio/wav"]}"></audio>`;
-    else if (d["image/svg+xml"]) out += `<div class="plot">${d["image/svg+xml"]}</div>`;
-    else if (d["application/vnd.plotly.v1+json"]) out += `<p class="muted">An interactive plot: press Run all to see it.</p>`;
-    else if (d["text/latex"] && !d["text/markdown"] && d["text/plain"] && !texOk(d["text/latex"])) out += `<pre>${esc(d["text/plain"])}</pre>`;
-    else if (d["text/markdown"] || d["text/latex"]) out += `<div class="math">${markdown(d["text/markdown"] || d["text/latex"])}</div>`;
-    else out += `<pre>${esc(d["text/plain"] || "")}</pre>`;
-  }
-  if (res.error) out += `<div class="error">${esc(res.error.evalue)}</div>`;
-  return out;
-}
 
 // ---------- page frame (lite/frame.mjs, styles in site/pages.css) ----------
 function frame({ katexCss = true, scripts = "", root, ...rest }) {
@@ -139,7 +80,7 @@ for (const g of data.groups.concat(data.hidden || [])) {
           if (p) intro = plain(p);
         }
       } else {
-        body += `<div class="cell"><pre class="code">${esc(c.s)}</pre><div class="out">${outputs(saved[k])}</div></div>\n`;
+        body += cell(c.s, saved[k]);
         k++;
       }
     }

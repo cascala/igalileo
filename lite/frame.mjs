@@ -24,8 +24,9 @@ function contents(body) {
   return { body, toc };
 }
 
+// card: {url, alt}, a 1200 x 675 picture for links to the page, in place of the site's own
 // section: "lessons", "reference" or "ai", to mark where the reader is in the header
-export function frame({ title, description, canonical, origin, root, body, head = "", section = "", footer = "" }) {
+export function frame({ title, description, canonical, origin, root, body, head = "", section = "", footer = "", card = null }) {
   const { body: text, toc } = contents(body);
   const aside = toc.length >= 3
     ? `<aside class="toc" aria-label="On this page"><span class="eyebrow">On this page</span>${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</aside>`
@@ -39,7 +40,8 @@ export function frame({ title, description, canonical, origin, root, body, head 
 <meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${origin}img/social.png">
+<meta property="og:image" content="${card ? card.url : origin + "img/social.png"}">${card ? `
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="${esc(card.alt)}">` : ""}
 <meta property="og:url" content="${origin}${canonical}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${origin}${canonical}">
