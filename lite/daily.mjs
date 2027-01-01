@@ -116,10 +116,7 @@ const graphemes = s => [...new Intl.Segmenter('en', { granularity: 'grapheme' })
 // ---- a puzzle's answer: a live document, answers/<id>.md next to the bank ----
 function answerText(p) {
   const file = path.join(BANK_DIR, 'answers', p.id + '.md');
-  if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
-  // a bank that still lists its entries: // comments are the text
-  return (p.answer || []).filter(a => !/^explain\b/.test(a))
-    .map(a => a.startsWith('//') ? a.slice(2).trim().replace(/[*_`$\\]/g, '\\$&') : '```galileo\n' + a + '\n```').join('\n\n');
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 }
 
 // ---- checking ----
@@ -148,7 +145,7 @@ function check(g, p) {
     const text = answerText(p);
     p.doc = parts(text);
     p.answer = p.doc.filter(x => x.code).map(x => x.code);
-    if (p.doc.length && !p.doc.some(x => /\*\*Answer:\*\*|^Answer:/m.test(x.text || ''))) errs.push('the answer has no "**Answer:**"');
+    if (p.doc.length && !p.doc.some(x => /\*\*Answer:\*\*/.test(x.text || ''))) errs.push('the answer has no "**Answer:**"');
   }
   for (const k of S.fields) if (!p[k] || (Array.isArray(p[k]) && !p[k].length)) errs.push(`missing "${k}"`);
   if (p.tags && (!Array.isArray(p.tags) || p.tags.some(t => !/^#\w+$/.test(t)))) errs.push(`tags must be hashtags such as "#math"`);
