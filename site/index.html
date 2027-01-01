@@ -41,8 +41,6 @@
         <a class="btn" href="lessons/galileo-tour.html">Take the quick tour</a>
       </div>
       <p class="fine">The console on this page is Galileo itself. Type anything; nothing leaves your device.</p>
-      <p class="fine install">On your own Mac or Linux computer, with Homebrew:
-        <code>brew install cascala/galileo/galileo</code></p>
     </div>
 
     <div class="scope" aria-label="Galileo console">
@@ -154,9 +152,27 @@ has an area of `= area` cm².</pre>
   </div>
 </section>
 
+<section class="band" id="install">
+  <div class="wrap">
+    <div class="night"><svg viewBox="0 0 120 14" data-night="4" aria-hidden="true"></svg>INSTALL</div>
+    <div class="teach">
+      <div>
+        <h2>Galileo on <em>your own computer.</em></h2>
+        <p class="lead">One small program for the command line. Start it with <code>galileo</code> for a prompt, or give it a file to run.</p>
+      </div>
+      <div class="ways">
+        <div class="eyebrow">Mac or Linux, with Homebrew</div>
+        <div class="cmd"><code>brew install cascala/galileo/galileo</code></div>
+        <div class="eyebrow">Any computer, with Docker</div>
+        <div class="cmd"><code>docker run -it --rm cascala/galileo</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band">
   <div class="wrap">
-    <div class="night"><svg viewBox="0 0 120 14" data-night="4" aria-hidden="true"></svg>MCP</div>
+    <div class="night"><svg viewBox="0 0 120 14" data-night="5" aria-hidden="true"></svg>MCP</div>
     <div class="ai">
       <div>
         <h2>The math engine <em>your AI assistant</em> can call.</h2>
@@ -168,8 +184,9 @@ has an area of `= area` cm².</pre>
         </ul>
         <div class="setup">
           <div class="eyebrow">Add it to Claude Code</div>
-          <pre>claude mcp add galileo -- docker run -i --rm cascala/galileo mcp</pre>
-          <p class="fine">Or, with Galileo installed by Homebrew: <code>claude mcp add galileo -- galileo mcp</code></p>
+          <div class="cmd"><code>claude mcp add galileo -- docker run -i --rm cascala/galileo mcp</code></div>
+          <p class="fine">Or, with Galileo installed by Homebrew:</p>
+          <div class="cmd"><code>claude mcp add galileo -- galileo mcp</code></div>
         </div>
         <div class="cta"><a class="btn" href="reference/ai.html">Set up your assistant</a></div>
       </div>
@@ -190,7 +207,7 @@ has an area of `= area` cm².</pre>
 </main>
 
 <footer data-site-footer>
-  <span class="sketch"><svg viewBox="0 0 120 14" data-night="5" aria-hidden="true"></svg>In January 1610 Galileo sketched Jupiter and its moons night after night as a circle among stars. The dividers on this page borrow his notation.</span>
+  <span class="sketch"><svg viewBox="0 0 120 14" data-night="6" aria-hidden="true"></svg>In January 1610 Galileo sketched Jupiter and its moons night after night as a circle among stars. The dividers on this page borrow his notation.</span>
 </footer>
 
 <div id="toast" role="status" hidden></div>

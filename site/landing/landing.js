@@ -97,26 +97,31 @@ async function copyText(text) {
   ta.remove();
   return ok;
 }
-function copyable(node, plain) {
-  if (!plain) return node;
-  const wrap = el('div', 'result');
-  wrap.dataset.plain = plain;
+function copyButton(text, label) {
   const b = el('button', 'copy');
   b.type = 'button';
   b.title = 'Copy';
-  b.setAttribute('aria-label', 'Copy result');
+  b.setAttribute('aria-label', label);
   b.innerHTML = COPY_ICON;
   b.onclick = async ev => {
     ev.stopPropagation();
-    if (!await copyText(plain)) { toast('Copying is not allowed here.'); return; }
+    if (!await copyText(text)) { toast('Copying is not allowed here.'); return; }
     b.innerHTML = DONE_ICON;
     b.classList.add('done');
     clearTimeout(b._t);
     b._t = setTimeout(() => { b.innerHTML = COPY_ICON; b.classList.remove('done'); }, 1400);
   };
-  wrap.append(node, b);
+  return b;
+}
+function copyable(node, plain) {
+  if (!plain) return node;
+  const wrap = el('div', 'result');
+  wrap.dataset.plain = plain;
+  wrap.append(node, copyButton(plain, 'Copy result'));
   return wrap;
 }
+// the terminal commands on the page
+document.querySelectorAll('.cmd').forEach(c => c.append(copyButton(c.textContent.trim(), 'Copy the command')));
 // Selecting and copying by hand: every result the selection touches copies whole, as its text.
 function copyResults(ev) {
   const sel = getSelection();
