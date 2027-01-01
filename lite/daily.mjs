@@ -237,6 +237,9 @@ function check(g, p) {
 
 // ---- pages ----
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Page text with its powers raised: 10^7, 7^2026, e^π, e^(−x²) (whose brackets go). Code such as 2.^([0 2]/12)
+// stays as typed. Posts, page descriptions and alt text are plain text and keep the ^.
+export const raised = s => esc(s).replace(/(?<=[\p{L}\p{N})])\^(?:\(([^()]*)\)|([−-]?[\p{L}\p{N}]+))/gu, (_, a, b) => `<sup>${a ?? b}</sup>`);
 const STYLE = `
 :root{--bg:#eef1f7;--panel:#fff;--ink:#121a30;--dim:#56617a;--line:#d6dce9;--brass:#a95f00;--brass-ink:#fff;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0a1022;--panel:#111a31;--ink:#e8ebf4;--dim:#98a2bb;--line:#232f4e;--brass:#f4ab3c;--brass-ink:#1a1205}}
@@ -412,10 +415,10 @@ function dayPage(p, prev) {
 <script src="${root}answer.js" defer></script>
 `,
     body: `    <div class="eyebrow crumbs"><a href="${root}${HUB}/">Puzzles and papers</a> · <a href="../">Daily puzzles</a> · ${esc(p.topic)} · ${esc(longDate(p.date))}</div>
-    <h1 class="question">${esc(p.question)}</h1>
+    <h1 class="question">${raised(p.question)}</h1>
     <img class="puzzle-card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
     ${p.wav ? '<audio controls preload="none" src="sound.wav"></audio>' : ''}
-    ${p.hint ? `<p class="muted">${esc(p.hint)}</p>` : ''}
+    ${p.hint ? `<p class="muted">${raised(p.hint)}</p>` : ''}
     <details class="answer" id="answer">
       <summary class="button"><span class="closed">Show the answer</span><span class="opened">Hide the answer</span></summary>
       <article id="worked">
@@ -424,12 +427,12 @@ ${answerHtml(p)}
       </article>
     </details>
     ${p.more ? `<p><a href="${esc(p.more.url)}">${esc(p.more.text)}</a></p>` : ''}
-    ${prev ? `<p class="before"><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.question)}</a></p>` : ''}`,
+    ${prev ? `<p class="before"><a href="../${slug(prev.date)}/">← The day before: ${raised(prev.question)}</a></p>` : ''}`,
   });
 }
 
 function archivePage(days) {
-  const items = days.slice().reverse().map(p => `<li><a href="${slug(p.date)}/"><img src="${slug(p.date)}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(longDate(p.date))} · ${esc(p.topic)}</small><span>${esc(p.question)}</span></a></li>`).join('\n');
+  const items = days.slice().reverse().map(p => `<li><a href="${slug(p.date)}/"><img src="${slug(p.date)}/card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(longDate(p.date))} · ${esc(p.topic)}</small><span>${raised(p.question)}</span></a></li>`).join('\n');
   return `${head('Daily puzzles · Galileo', 'A short math puzzle every day, with the answer worked out step by step in Galileo.', '../fonts',
     `<meta property="og:title" content="Daily puzzles · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
 <body>${navigation('../', 'puzzles')}<main>${nav('../')}
@@ -449,7 +452,7 @@ const recentItem = p => S === SERIES.paper
   ? { href: `${S.dir}/${slug(p.date)}/`, small: `${p.authors}, ${p.year}`, text: p.headline }
   : { href: `${S.dir}/${slug(p.date)}/`, small: `${longDate(p.date)} · ${p.topic}`, text: p.question };
 function hubPage(puzzles, papers) {
-  const list = items => `<ol>\n${items.map(i => `<li><a href="../${esc(i.href)}"><img src="../${esc(i.href)}card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(i.small)}</small><span>${esc(i.text)}</span></a></li>`).join('\n')}\n</ol>`;
+  const list = items => `<ol>\n${items.map(i => `<li><a href="../${esc(i.href)}"><img src="../${esc(i.href)}card.png" width="1200" height="675" alt="" loading="lazy"><small>${esc(i.small)}</small><span>${raised(i.text)}</span></a></li>`).join('\n')}\n</ol>`;
   return `${head('Puzzles and papers · Galileo', 'A short math puzzle every day and a landmark paper every week, worked out step by step in Galileo.', '../fonts',
     `<meta property="og:title" content="Puzzles and papers · Galileo"><meta property="og:image" content="${SITE}img/social.png">`)}
 <body>${navigation('../', 'puzzles')}<main>${nav('../')}
