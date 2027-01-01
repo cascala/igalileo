@@ -24,7 +24,7 @@ function contents(body) {
   return { body, toc };
 }
 
-// section: "lessons" or "reference", to mark where the reader is in the header
+// section: "lessons", "reference" or "ai", to mark where the reader is in the header
 export function frame({ title, description, canonical, origin, root, body, head = "", section = "", footer = "" }) {
   const { body: text, toc } = contents(body);
   const aside = toc.length >= 3

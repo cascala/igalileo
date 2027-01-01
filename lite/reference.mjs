@@ -67,7 +67,7 @@ for (const p of pages) {
     canonical: "reference/" + (p.out === "index.html" ? "" : p.out),
     origin: ORIGIN,
     root: "../",
-    section: "reference",
+    section: p.out === "ai.html" ? "ai" : "reference",
     body: `    <div class="eyebrow crumbs">Reference</div>
     <nav class="tabs" aria-label="Reference">${tabs}</nav>
 ${body}`,

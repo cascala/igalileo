@@ -10,21 +10,17 @@ export function navigationAssets(root) {
 
 export function navigation(root, section = '', tools = '') {
   const playground = section === 'playground';
+  const lessons = playground || section === 'home' ? '#lessons' : root + 'lessons/';
+  // The one list behind the phone menu and the wide header, in order. Each page appears once:
+  // the lists of commands, puzzles and papers are linked from their own section.
   const links = [
-    ['Playground', playground ? '#' : root + 'playground/', 'repl'],
-    ['Lessons', playground || section === 'home' ? '#lessons' : root + '#lessons', 'lessons'],
+    ['Try Galileo', playground ? '#' : root + 'playground/', 'repl'],
+    ['Courses', lessons, 'lessons'],
+    ['Live documents', root + 'doc/', 'doc'],
+    ['Jupyter notebooks', root + 'lab/lab/index.html'],
     ['Reference', root + 'reference/', 'reference'],
-    ['Notebooks', root + 'lab/lab/index.html'],
-    ['GitHub', 'https://github.com/cascala/galileo'],
-  ];
-  const more = [
-    ['All lessons as a list', root + 'lessons/'],
-    ['All commands', root + 'reference/commands.html'],
-    ['Puzzles and papers', root + 'puzzles-and-papers/'],
-    ['Daily puzzles', root + 'daily/'],
-    ['Classic papers', root + 'papers/'],
-    ['Live documents', root + 'doc/'],
-    ['AI assistants and MCP', root + 'reference/ai.html'],
+    ['Puzzles and papers', root + 'puzzles-and-papers/', 'puzzles'],
+    ['MCP', root + 'reference/ai.html', 'ai'],
   ];
   const link = ([label, href, key]) => {
     const route = playground && href.startsWith('#') ? ` data-nav="${key}"` : '';
@@ -43,7 +39,6 @@ export function navigation(root, section = '', tools = '') {
   const menu = `<nav class="menu" id="menu" aria-label="Menu"${section === 'signin' ? '' : ' hidden'}>
     ${search('Search lessons and commands')}
     ${primary}
-    ${more.map(link).join('\n    ')}
   </nav>`;
   return `<header class="site-header">
   <div class="site-row">
