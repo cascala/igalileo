@@ -1,4 +1,4 @@
-import { navigation, navigationAssets } from './navigation.mjs';
+import { navigation, navigationAssets, footer as siteFooter } from './navigation.mjs';
 // The frame of the site's reading pages (the language reference, the lessons index and every
 // lesson page): the landing page's header, menu and footer around the page's text, with an
 // "On this page" list beside it on wide screens. Styles: site/pages.css, menu: site/pages.js.
@@ -57,17 +57,7 @@ ${text}
   </main>
   ${aside}
 </div>
-<footer>
-  <div class="wrap">
-    ${footer ? footer + "\n    " : ""}<span>Free and open source, Apache 2.0.</span>
-    <a href="${root}reference/">Language reference</a>
-    <a href="${root}reference/commands.html">All commands</a>
-    <a href="${root}lessons/">All lessons</a>
-    <a href="${root}doc/">Live documents</a>
-    <a href="${root}reference/ai.html">Galileo with your AI assistant</a>
-    <a href="https://github.com/cascala/galileo">Engine source</a>
-  </div>
-</footer>
+${siteFooter(footer)}
 </body>
 </html>
 `;

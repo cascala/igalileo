@@ -72,6 +72,8 @@ echo "== language reference, from the engine's docs/"
 node "$ROOT/lite/reference.mjs" "$ENGINE" "$OUT"
 echo "== lesson pages with their saved results, the search index and the sitemap"
 node "$ROOT/lite/pages.mjs" "$ENGINE" "$OUT"
+# the lesson pages hold the results now
+rm -rf "$OUT/playground/saved" "$OUT/playground/lessons.json"
 echo "== visitor counts (GoatCounter: no cookies, no personal data) on every page but the embed kit"
 python3 - "$OUT" <<'PY'
 import pathlib, sys

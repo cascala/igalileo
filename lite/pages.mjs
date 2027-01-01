@@ -1,6 +1,6 @@
 // Pages that search engines and readers without the engine can use:
 //   lessons/<path>/<lesson>.html  every lesson as a plain page, with the results saved in it
-//   lessons/index.html            all lessons, by field
+//   lessons/index.html            all lessons, by field (site/lessons/index.js adds the learner's progress)
 //   search.json                   the index of site/search.js (lessons and commands)
 //   sitemap.xml                   the main pages and every lesson page
 //
@@ -13,6 +13,7 @@ import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { frame as pageFrame } from "./frame.mjs";
+import { NAMES } from "./navigation.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(here, "kernel", "package.json"));
@@ -37,7 +38,7 @@ const ORIGIN = "https://cascala.github.io/igalileo/";
 const data = JSON.parse(readFileSync(join(site, "playground", "lessons.json"), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// ---------- markdown with $...$ and $$...$$ math, as in the playground ----------
+// ---------- markdown with $...$ and $$...$$ math ----------
 function tex(src, display) {
   try {
     return katex.renderToString(src, { displayMode: display, throwOnError: false, strict: false, output: "html" });
@@ -75,7 +76,7 @@ function outputs(res) {
     if (o.notes) { out += `<div class="notes">${markdown((d["text/markdown"] || "").replace(/^> ?/gm, ""))}</div>`; continue; }
     if (d["audio/wav"]) out += `${d["text/plain"].length <= 200 ? `<pre>${esc(d["text/plain"])}</pre>` : ""}<audio controls preload="none" src="data:audio/wav;base64,${d["audio/wav"]}"></audio>`;
     else if (d["image/svg+xml"]) out += `<div class="plot">${d["image/svg+xml"]}</div>`;
-    else if (d["application/vnd.plotly.v1+json"]) out += `<p class="muted">An interactive plot: run the lesson to see it.</p>`;
+    else if (d["application/vnd.plotly.v1+json"]) out += `<p class="muted">An interactive plot: press Run all to see it.</p>`;
     else if (d["text/latex"] && !d["text/markdown"] && d["text/plain"] && !texOk(d["text/latex"])) out += `<pre>${esc(d["text/plain"])}</pre>`;
     else if (d["text/markdown"] || d["text/latex"]) out += `<div class="math">${markdown(d["text/markdown"] || d["text/latex"])}</div>`;
     else out += `<pre>${esc(d["text/plain"] || "")}</pre>`;
@@ -110,7 +111,9 @@ function fixLinks(html, id, root) {
   });
 }
 
-for (const g of data.groups) {
+// hidden paths get pages too, for links that exist already, but no list, search or sitemap names them
+for (const g of data.groups.concat(data.hidden || [])) {
+  const hidden = !data.groups.includes(g);
   g.lessons.forEach((l, i) => {
     const depth = l.id.split("/").length; // lessons/<path>/<lesson>.html
     const root = "../".repeat(depth);
@@ -142,27 +145,29 @@ for (const g of data.groups) {
     }
     const prev = g.lessons[i - 1], next = g.lessons[i + 1];
     const desc = (intro || g.outcome || l.title).slice(0, 200).replace(/\s\S*$/, "") + (intro.length > 200 ? "…" : "");
-    // data files the lesson reads, from the notebooks' folder (as in the playground)
+    // data files the lesson reads, from the notebooks' folder 
     const folder = l.id.includes("/") ? l.id.slice(0, l.id.lastIndexOf("/") + 1) : "";
     const files = l.files ? ` data-files="${esc(JSON.stringify(l.files.map((name) => ({ name, url: `${root}lab/files/${folder}${name}` }))))}"` : "";
     const page = frame({
-      scripts: `<script src="${root}embed/galileo.js" defer></script>\n<script src="${root}lessons/live.js" defer></script>\n`,
+      scripts: `${hidden ? '<meta name="robots" content="noindex">\n' : ""}<script src="${root}embed/galileo.js" defer></script>\n<script src="${root}progress.js" defer></script>\n<script src="${root}lessons/live.js" defer></script>\n`,
       title: `${l.title} · ${g.title} · Galileo`,
       description: desc,
       canonical: pageOf(l.id),
       root,
       section: "lessons",
-      body: `    <div class="eyebrow crumbs"><a href="${root}lessons/">Lessons</a> · <a href="${root}lessons/#${g.id}">${esc(g.title)}</a>${g.lessons.length > 1 ? `, part ${i + 1} of ${g.lessons.length}` : ""}</div>
+      body: `    <div class="eyebrow crumbs"><a href="${root}lessons/">${NAMES.courses}</a> · ${hidden ? esc(g.title) : `<a href="${root}lessons/#${g.id}">${esc(g.title)}</a>`}${g.lessons.length > 1 ? `, part ${i + 1} of ${g.lessons.length}` : ""}</div>
     <h1>${esc(l.title)}</h1>
-    <div class="live"><span>Change any line of code, and the results follow.</span><a class="button ghost" href="${root}playground/#lesson/${l.id}">Open in the playground</a></div>
-    <article id="lesson"${files}>
+    <div class="live"><span>Change any line of code, and the results follow.</span><span class="live-tools"><button type="button" class="button ghost" id="run-all">Run all</button>${hidden ? "" : `<a class="button ghost" href="${root}lab/lab/index.html?path=${encodeURIComponent(l.id + ".ipynb")}">Open as notebook</a>`}</span></div>
+    <article id="lesson" data-id="${esc(l.id)}"${files}>
 ${body}
     </article>
+    <button type="button" class="lesson-done" id="lesson-done"></button>
     <nav class="pager">${prev ? `<a class="button ghost" href="${root}${pageOf(prev.id)}">← ${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a class="button" href="${root}${pageOf(next.id)}">${esc(next.title)} →</a>` : ""}</nav>`,
     });
     const out = join(site, pageOf(l.id));
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, page);
+    if (hidden) return;
     written.push(pageOf(l.id));
     const code = l.cells.filter((c) => c.t === "code").map((c) => c.s).join("\n");
     const cmds = [...new Set([...code.matchAll(/\b([a-z][a-z0-9]*)\(/g)].map((m) => m[1]))].join(" ");
@@ -170,7 +175,7 @@ ${body}
       t: l.title,
       p: g.title + (g.lessons.length > 1 ? `, part ${i + 1}` : ""),
       d: intro.slice(0, 140),
-      u: `playground/#lesson/${l.id}`,
+      u: pageOf(l.id),
       k: [headings.join(" · "), bold.join(" "), cmds, intro.slice(0, 400)].join(" "),
     });
   });
@@ -188,30 +193,46 @@ for (const [from, to] of moved) {
   writeFileSync(out, `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${href}"><meta http-equiv="refresh" content="0; url=${href}"><p>This lesson moved: <a href="${href}">open it here</a>.</p>\n`);
 }
 
-// all lessons, by field
-let index = `    <h1>Lessons</h1>
-    <p>${data.groups.length} paths and ${written.length} lessons. Each lesson runs in your browser: read it here and change any line, or open it in the <a href="../playground/#lessons">playground</a>.</p>\n`;
+// all lessons, by field: fields fold open to paths, and paths to lessons
+const count = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function pathBlock(g) {
+  const n = g.lessons.length;
+  const needs = g.prereqs.length
+    ? `Needs ${g.prereqs.map((q) => `<span class="q" data-path="${esc(q)}">${esc(groups[q].title)}</span>`).join(", ")}`
+    : "No prerequisites";
+  return `      <details class="path" id="${esc(g.id)}" data-prereqs="${esc(g.prereqs.join(" "))}">
+        <summary><strong>${esc(g.title)}</strong>${g.outcome ? `<p>${esc(g.outcome)}</p>` : ""}
+          <span class="path-meta">${g.level ? `<span class="level">${esc(g.level)}</span>` : ""}<span class="count">${count(n, "lesson")}</span><span class="prereq"><span>${needs}</span></span></span></summary>
+        ${g.blurb ? markdown(g.blurb) : ""}
+        <ol>${g.lessons.map((l) => `<li><a href="../${pageOf(l.id)}" data-lesson="${esc(l.id)}">${esc(l.title)}</a></li>`).join("")}</ol>
+      </details>\n`;
+}
+let index = `    <h1>${NAMES.courses}</h1>
+    <p>${data.groups.length} paths and ${written.length} lessons. Every lesson runs in your browser: read it, change any line, and the results follow.</p>
+    <div id="courses">\n`;
 for (const f of data.fields) {
-  index += `    <section class="field"><h2>${esc(f.title)}</h2>\n`;
+  const paths = f.groups.flatMap((sub) => sub.paths.map((id) => groups[id]));
+  const n = paths.reduce((k, g) => k + g.lessons.length, 0);
+  index += `    <details class="field" id="field-${esc(f.id)}"${f.id === "start" ? " open" : ""}><summary><h2>${esc(f.title)}</h2><span class="count">${paths.length > 1 ? count(paths.length, "path") + ", " : ""}${count(n, "lesson")}</span></summary>\n`;
   for (const sub of f.groups) {
     if (sub.title) index += `      <h3 class="muted">${esc(sub.title)}</h3>\n`;
-    for (const id of sub.paths) {
-      const g = groups[id];
-      index += `      <div class="path" id="${esc(g.id)}"><h3>${esc(g.title)}</h3><p>${g.level ? esc(g.level) + ". " : ""}${esc(g.outcome || g.blurb || "")}</p><ol>${g.lessons
-        .map((l) => `<li><a href="../${pageOf(l.id)}">${esc(l.title)}</a></li>`).join("")}</ol></div>\n`;
-    }
+    for (const id of sub.paths) index += pathBlock(groups[id]);
   }
-  index += "    </section>\n";
+  index += "    </details>\n";
 }
+index += `    </div>
+    <p class="muted progress-note">Mark a lesson as done at its end, and it is ticked here. Progress is kept in this browser. <a href="#" id="progress-save">Save progress to a file</a> or <a href="#" id="progress-load">load progress from a file</a> to carry it to another device.</p>
+    <input type="file" id="progress-file" accept=".json,application/json" hidden>
+    <p id="progress-status" class="muted" role="status"></p>\n`;
 mkdirSync(join(site, "lessons"), { recursive: true });
 writeFileSync(join(site, "lessons", "index.html"), frame({
-  title: "Lessons · Galileo",
+  title: `${NAMES.courses} · Galileo`,
   description: "Interactive lessons in mathematics, physics, chemistry, engineering and finance, run in your browser with Galileo.",
   canonical: "lessons/",
   root: "../",
   section: "lessons",
   body: index,
-  katexCss: false,
+  scripts: `<script src="../progress.js" defer></script>\n<script src="index.js" defer></script>\n`,
 }));
 
 // ---------- commands, from the engine's reference ----------

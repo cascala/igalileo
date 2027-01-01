@@ -9,7 +9,6 @@
 * writes the playground's lessons (markdown and code cells) to <lessons.json>;
 * with --landing, writes the learning paths into the built landing page.
 """
-import html
 import json, os, pathlib, re, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -181,8 +180,7 @@ def lessons(dest):
 def landing(index, lessons_json):
     """Writes the learning paths into the built landing page (never the one in site/, which
     keeps the markers only): the data its star chart draws (one band per field, one
-    constellation per path, one star per lesson) and a plain list with a link per lesson,
-    grouped by field."""
+    constellation per path, one star per lesson)."""
     d = json.loads(pathlib.Path(lessons_json).read_text())
     fields, groups = d["fields"], d["groups"]
     index = pathlib.Path(index)
@@ -191,27 +189,17 @@ def landing(index, lessons_json):
     if start not in page:
         return
     byid = {g["id"]: g for g in groups}
-    out, cols = [], []
+    out = []
     for f in fields:
         paths = [byid[i] for sub in f["groups"] for i in sub["paths"]]
         out.append({"id": f["id"], "title": f["title"], "paths": [
             {"id": g["id"], "title": g["title"], "blurb": g["blurb"], "level": g["level"],
              "outcome": g["outcome"], "prereqs": [[byid[q]["title"], q] for q in g["prereqs"]],
              "lessons": [[l["title"], l["id"]] for l in g["lessons"]]} for g in paths]})
-        blocks = "".join(
-            f'<div><b>{html.escape(g["title"])}</b>'
-            + "".join(f'<a href="playground/#lesson/{l["id"]}">{html.escape(l["title"])}</a>' for l in g["lessons"])
-            + "</div>" for g in paths)
-        n = sum(len(g["lessons"]) for g in paths)
-        count = f'{len(paths)} paths, {n} lessons' if len(paths) > 1 else f'{n} lesson' + ("s" if n > 1 else "")
-        cols.append(f'<details{" open" if f["id"] == "start" else ""}><summary>{html.escape(f["title"])} '
-                    f'<small>{count}</small></summary><div class="cols">{blocks}</div></details>')
     data = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     block = (start + "\n"
              f'    <script type="application/json" id="paths">{data}</script>\n'
-             '    <details class="alllessons"><summary>All lessons as a list</summary>\n'
-             '      ' + "".join(cols) + "\n"
-             "    </details>\n    " + end)
+             "    " + end)
     a, b = page.index(start), page.index(end) + len(end)
     index.write_text(page[:a] + block + page[b:])
 

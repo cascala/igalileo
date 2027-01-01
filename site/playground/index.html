@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Galileo Playground</title>
+<title>{{try}} · Galileo</title>
 <meta name="description" content="Algebra, calculus, plots, primes and fractals in your browser, with interactive lessons. Galileo is a small computer algebra system, and everything runs locally in your browser.">
 <meta property="og:title" content="Galileo Playground">
 <meta property="og:image" content="https://cascala.github.io/igalileo/img/social.png">
@@ -41,7 +41,7 @@
       <h1>Math that runs in your browser</h1>
       <p>Type an expression and press <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a line, <kbd>Tab</kbd> completes a name, <kbd>↑</kbd> recalls history. Answers are exact; <code>eval(x)</code> gives digits. Try one:</p>
       <div class="chips" id="examples"></div>
-      <p class="muted">New here? <a href="#lessons">Start a lesson</a>, type <code>help</code>, or read the <a href="../reference/">language reference</a>.</p>
+      <p class="muted">New here? <a href="../lessons/galileo-tour.html">Take the quick tour</a>, type <code>help</code>, or read the <a href="../reference/">language reference</a>.</p>
     </section>
   </div>
   <form class="prompt" id="prompt" autocomplete="off">
@@ -61,29 +61,6 @@
     </div>
     <div id="completions" class="completions" hidden></div>
   </form>
-</main>
-
-<main id="lessons" class="view" hidden>
-  <div class="page">
-    <h1>Lessons</h1>
-    <p class="lead">Interactive notebooks: read, edit the code, press Run. Everything is computed on your device.</p>
-    <div id="lesson-index"></div>
-  </div>
-</main>
-
-<main id="lesson" class="view" hidden>
-  <div class="page">
-    <div class="lesson-head">
-      <a href="#lessons" class="crumb" id="lesson-group">Lessons</a>
-      <div class="lesson-tools">
-        <button type="button" class="ghost" id="run-all">Run all</button>
-        <a class="ghost button" id="open-lab" title="Open this lesson in JupyterLite">Open as notebook</a>
-      </div>
-    </div>
-    <article id="lesson-body"></article>
-    <button type="button" class="lesson-done" id="lesson-done"></button>
-    <nav class="pager" id="pager"></nav>
-  </div>
 </main>
 
 <div id="toast" class="toast" hidden></div>

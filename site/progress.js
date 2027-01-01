@@ -1,6 +1,5 @@
 /* Learning progress, kept in this browser only (localStorage, no account).
- * A lesson counts as done when every code cell in it has run without an error, or when
- * the learner marks it done. A path is done when all its lessons are, optional ones aside; its prerequisites
+ * A lesson counts as done when the learner marks it done at its end. A path is done when all its lessons are, optional ones aside; its prerequisites
  * are cleared when every prerequisite path is done. */
 (function () {
   const KEY = 'galileo.progress.v1';

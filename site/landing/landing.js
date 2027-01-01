@@ -56,7 +56,7 @@ function call(msg, limit) {
       pending.delete(id); worker.terminate();
       await spawn();
       for (const code of session) await call({ op: 'execute', code });
-      resolve({ crash: 'Stopped after ' + (limit / 1000) + ' seconds. The playground lets longer jobs run.' });
+      resolve({ crash: 'Stopped after ' + (limit / 1000) + ' seconds. The full console lets longer jobs run.' });
     }, limit);
     worker.postMessage({ id, ...msg });
   });
@@ -75,9 +75,9 @@ function run(code, opts = {}) {
 }
 const resetEngine = () => { const job = queue.then(() => call({ op: 'reset' })); queue = job.catch(() => {}); return job; };
 
-function setEngine(state, short, long, where) {
+function setEngine(state, text, where) {
   const b = $('#engine'); b.dataset.state = state;
-  $('#engine-txt').innerHTML = short + '<span class="txt-long">' + long + '</span>';
+  $('#engine-txt').textContent = text;
   if (where) $('#where').textContent = where;
 }
 
@@ -177,9 +177,9 @@ function render(reply, notes) {
 }
 const baked = key => BAKED[key] || { outputs: [], error: null };
 
-/* a link that opens these lines in the playground */
+/* a link that opens these lines in the full console */
 function playLink(lines, label) {
-  const a = el('a', null, label || 'Open in playground');
+  const a = el('a', null, label || 'Open in the full console');
   a.href = 'playground/';
   GalileoShare.link('playground/', lines).then(u => { a.href = u; });
   return a;
@@ -270,22 +270,22 @@ $('#chips').append(shareWrap);
 shareBtn.addEventListener('click', () => { if (session.length) openMenu(shareMenu.hidden); });
 document.addEventListener('pointerdown', ev => { if (!shareWrap.contains(ev.target)) openMenu(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') openMenu(false); });
-menuItem('Copy a link', 'Replays this session in the playground. Best for short ones.', async () => {
+menuItem('Copy a link', 'Replays this session. Best for short ones.', async () => {
   const url = await GalileoShare.link(new URL('playground/', location.href).href, session);
   const n = session.length === 1 ? 'this line' : 'all ' + session.length + ' lines';
   const long = url.length > GalileoShare.LONG ? ' It is a long link, and some apps cut those short: a file is safer.' : '';
   try {
     await navigator.clipboard.writeText(url);
-    toast('Link copied. It replays ' + n + ' in the playground.' + long, long ? 6500 : 3200);
+    toast('Link copied. It replays ' + n + '.' + long, long ? 6500 : 3200);
   } catch (e) {
-    $('#sharebox-msg').textContent = 'Copy this link. It replays ' + n + ' in the playground.' + long;
+    $('#sharebox-msg').textContent = 'Copy this link. It replays ' + n + '.' + long;
     const box = $('#sharebox'), inp = $('#sharebox-url'); inp.value = url; box.hidden = false; inp.focus(); inp.select();
     const close = ev => { if (!box.contains(ev.target)) { box.hidden = true; document.removeEventListener('pointerdown', close); } };
     setTimeout(() => document.addEventListener('pointerdown', close), 0);
   }
 });
-menuItem('Save as a file', 'Any length. Send it as an attachment; it opens in the playground.', async () => {
-  if (await GalileoShare.save(session) === 'saved') toast('Saved a session file. Whoever gets it drops it on the playground to replay it.', 5200);
+menuItem('Save as a file', 'Any length. Send it as an attachment; it opens in the full console.', async () => {
+  if (await GalileoShare.save(session) === 'saved') toast('Saved a session file. Whoever gets it drops it on the full console to replay it.', 5200);
 });
 function typeNext() {
   if (userTook || reduce || demoIdx >= DEMOS.hero.length) return;
@@ -470,10 +470,10 @@ function showPath(g) {
   }
   c.append(el('p', null, g.blurb));
   const ol = el('ol');
-  g.lessons.slice(0, 6).forEach(([t, id]) => { const li = el('li'); const a = el('a', null, (P && P.done(id) ? '✓ ' : '') + t); a.href = 'playground/#lesson/' + id; li.append(a); ol.append(li); });
+  g.lessons.slice(0, 6).forEach(([t, id]) => { const li = el('li'); const a = el('a', null, (P && P.done(id) ? '✓ ' : '') + t); a.href = 'lessons/' + id + '.html'; li.append(a); ol.append(li); });
   if (n > 6) ol.append(el('li', 'more', 'and ' + (n - 6) + ' more'));
   const next = g.lessons.find(([, id]) => !(P && P.done(id))) || g.lessons[0];
-  const go = el('a', 'btn primary', (done && done < n ? 'Continue ' : 'Start ') + g.title); go.href = 'playground/#lesson/' + next[1];
+  const go = el('a', 'btn primary', (done && done < n ? 'Continue ' : 'Start ') + g.title); go.href = 'lessons/' + next[1] + '.html';
   c.append(ol, go);
 }
 if (PATHS.length) {
@@ -516,7 +516,7 @@ if (PATHS.length) {
 let starting = null;
 function start() {
   if (starting) return starting;
-  setEngine('loading', 'Starting', ' engine');
+  setEngine('loading', 'Starting');
   starting = (async () => {
     try {
       module = await WebAssembly.compileStreaming(fetch('playground/galileo.wasm')).catch(async () =>
@@ -524,11 +524,11 @@ function start() {
       await spawn();
       await refreshSections();
       ready = true;
-      setEngine('ready', 'Ready', ' · on this device', 'on this device · live');
+      setEngine('ready', 'Ready', 'on this device · live');
       refreshConsole();
       return true;
     } catch (err) {
-      setEngine('off', 'Open', ' the playground', 'worked out by Galileo');
+      setEngine('off', 'Open', 'worked out by Galileo');
       console.warn('The Galileo engine could not start here:', err);
       return false;
     }
@@ -560,9 +560,9 @@ async function refreshConsole() {
   typeNext();
 }
 $('#engine').addEventListener('click', () => { if ($('#engine').dataset.state === 'off') location.href = 'playground/'; else start(); });
-if (saveData) setEngine('idle', 'Tap to start', '', 'tap to start');
+if (saveData) setEngine('idle', 'Tap to start', 'tap to start');
 else if (phone && 'IntersectionObserver' in window) {
-  setEngine('idle', 'Tap to start', '', 'tap to start');
+  setEngine('idle', 'Tap to start', 'tap to start');
   const seen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen.disconnect(); start(); } }, { rootMargin: '0px 0px 200px 0px' });
   seen.observe(log);
 } else start();

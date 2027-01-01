@@ -4,7 +4,7 @@
 
 iGalileo is a Jupyter kernel for [Galileo](https://github.com/cascala/galileo), a computer algebra system written in Rust. In a notebook you can do symbolic algebra, calculus, matrices, number theory and differential geometry, with interactive 2D and 3D plots.
 
-**▶ [Try Galileo in your browser](https://cascala.github.io/igalileo/)**: nothing to install. Open the [playground](https://cascala.github.io/igalileo/playground/), start the [quick tour](https://cascala.github.io/igalileo/playground/#lesson/galileo-tour), or use [notebooks in JupyterLite](https://cascala.github.io/igalileo/lab/lab/index.html).
+**▶ [Try Galileo in your browser](https://cascala.github.io/igalileo/)**: nothing to install. Open the [playground](https://cascala.github.io/igalileo/playground/), start the [quick tour](https://cascala.github.io/igalileo/lessons/galileo-tour.html), or use [notebooks in JupyterLite](https://cascala.github.io/igalileo/lab/lab/index.html).
 
 **Questions, ideas or something you made with Galileo?** Join the [Discussions](https://github.com/cascala/galileo/discussions).
 
@@ -16,7 +16,8 @@ iGalileo is a Jupyter kernel for [Galileo](https://github.com/cascala/galileo), 
 
 **[cascala.github.io/igalileo](https://cascala.github.io/igalileo/)** runs Galileo entirely in your browser: everything runs locally, with nothing to install.
 
-* [Playground](https://cascala.github.io/igalileo/playground/): a light REPL with the learning paths as interactive lessons. Works on a phone, and the Share button makes a link that replays your session.
+* [Try Galileo](https://cascala.github.io/igalileo/playground/): a light console in the browser. Works on a phone, and the Share button makes a link that replays your session.
+* [Courses](https://cascala.github.io/igalileo/lessons/): every lesson as a page that runs in place, grouped by field.
 * [Notebooks](https://cascala.github.io/igalileo/lab/lab/index.html): JupyterLite (JupyterLab in the browser) with the Galileo kernel and all the example notebooks. Notebooks you create are saved in your browser's storage.
 * [Live documents](https://cascala.github.io/igalileo/doc/): Markdown files with live math, to read there or put on your own website (see below).
 

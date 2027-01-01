@@ -359,8 +359,8 @@ function paperPage(p, prev) {
 <img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
 ${p.about.map(t => `<p>${t}</p>`).join('\n')}
 <p class="hint">The paper: <a href="${esc(p.source)}">${cite(p)}</a>.</p>
-<p><a class="go" href="${esc(p.link)}">Redo it in Galileo</a><a class="go quiet" href="../../playground/">Open an empty playground</a></p>
-<p>${p.steps ? 'Every block below runs right here: change a number and run it again. The button opens the whole calculation in the playground.' : 'The calculation opens in the playground and runs step by step, with notes on each step. Change any line and run it again.'}</p>
+<p><a class="go" href="${esc(p.link)}">Redo it in Galileo</a><a class="go quiet" href="../../playground/">Start with an empty page</a></p>
+<p>${p.steps ? 'Every block below runs right here: change a number and run it again. The button opens the whole calculation, line by line.' : 'The calculation opens in your browser and runs step by step, with notes on each step. Change any line and run it again.'}</p>
 ${beside(p)}${stepsHtml(p)}
 ${prev ? `<p><a href="../${slug(prev.date)}/">← The paper before: ${esc(prev.authors)}, ${esc(prev.year)}, ${esc(prev.title)}</a></p>` : ''}
 <footer>A classic paper every Saturday. ${follow} · <a href="../">All papers</a> · Galileo is made by Joris Esch.</footer>
@@ -393,8 +393,8 @@ function dayPage(p, prev) {
 <h1>${esc(p.question)}</h1>
 <img class="card" src="card.png" width="1200" height="675" alt="${esc(p.alt)}">
 ${p.wav ? '<audio controls preload="none" src="sound.wav"></audio>\n' : ''}<p class="hint">${esc(p.hint || '')}</p>
-<p><a class="go" href="${esc(p.link)}">Show the answer</a><a class="go quiet" href="../../playground/">Try it in an empty playground</a></p>
-<p>The answer opens in the playground and runs step by step, with notes on each step. Change any line and run it again.</p>
+<p><a class="go" href="${esc(p.link)}">Show the answer</a><a class="go quiet" href="../../playground/">Try it yourself first</a></p>
+<p>The answer opens in your browser and runs step by step, with notes on each step. Change any line and run it again.</p>
 ${p.more ? `<p><a href="${esc(p.more.url)}">${esc(p.more.text)}</a></p>\n` : ''}${prev ? `<p><a href="../${slug(prev.date)}/">← The day before: ${esc(prev.question)}</a></p>` : ''}
 <footer>A new puzzle every day. <a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a> · <a href="../">All puzzles</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
@@ -536,7 +536,7 @@ async function main() {
     await drawCards(jobs);
     const rows = checked.map(p => `<section><h2>${esc(p.date || 'no date')} · ${esc(p.topic)} · ${esc(p.status)}</h2>${p.about ? p.about.map(t => `<p>${t}</p>`).join('') : ''}
 <img src="${p.id}.png" alt="${esc(p.alt)}"><pre>${esc(postText(p, 'bluesky'))}</pre><p><b>Alt text:</b> ${esc(p.alt)}</p>
-<p><a href="${esc(p.link)}">Worked answer in the playground</a></p></section>`).join('\n');
+<p><a href="${esc(p.link)}">Worked answer</a></p></section>`).join('\n');
     fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><title>${S.plural}: preview</title>
 <style>body{font:16px/1.5 system-ui;max-width:900px;margin:auto;padding:16px}img{width:100%;border-radius:10px}pre{white-space:pre-wrap;background:#f3f4f8;padding:12px;border-radius:8px}</style>
 <h1>${S.plural}: preview</h1>${rows}`);
