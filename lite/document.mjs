@@ -27,11 +27,16 @@ function tex(src, display) {
     return `<code>${esc(src)}</code>`;
   }
 }
-export function markdown(src) {
+// `values` holds the result of every `= expression` in the text: it goes into the page, marked so
+// that galileo.js can work it out again after a change (.gd-val in a sentence, .gd-tex in math)
+export function markdown(src, values = {}) {
   const math = [];
   const keep = (s) => `@@MATH${math.push(s) - 1}@@`;
   src = src.replace(/^```[^\n]*\n([\s\S]*?)\n```[ \t]*$/gm, (_, m) => keep({ block: m }));
-  src = src.replace(/(`+)([\s\S]*?)\1/g, (m) => keep({ code: m }));
+  src = src.replace(/(`+)([\s\S]*?)\1/g, (m, ticks, code) => {
+    const expr = ticks === "`" && /^=(?!=)/.test(code) ? code.slice(1).trim().replace(/\s*\n\s*/g, " ") : "";
+    return keep(Object.hasOwn(values, expr) ? { expr } : { code: m });
+  });
   src = src.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => keep({ tex: m, display: true }));
   src = src.replace(/\$((?:[^$\n]|\n(?!\s*\n))+?)\$/g, (_, m) => keep({ tex: m, display: false }));
   let html = marked.parse(src);
@@ -39,7 +44,14 @@ export function markdown(src) {
     const m = math[+i];
     if (m.block !== undefined) return "<pre>" + esc(m.block) + "</pre>";
     if (m.code) return marked.parseInline(m.code);
-    return tex(m.tex, m.display);
+    if (m.expr) {
+      const shown = values[m.expr];
+      return `<span class="gd-val" data-expr="${esc(m.expr)}">${/^\$.*\$$/.test(shown) ? tex(shown.slice(1, -1), false) : esc(shown)}</span>`;
+    }
+    const inner = (show) => m.tex.replace(/@@MATH(\d+)@@/g, (_, k) => show(math[+k]));
+    if (!/@@MATH\d+@@/.test(m.tex)) return tex(m.tex, m.display);
+    return `<span class="gd-tex"${m.display ? ' data-display="1"' : ""} data-tex="${esc(inner((v) => (v.expr ? `\`= ${v.expr}\`` : v.code)))}">${
+      tex(inner((v) => (v.expr ? values[v.expr].replace(/^\$|\$$/g, "") : v.code)), m.display)}</span>`;
   });
   return html;
 }

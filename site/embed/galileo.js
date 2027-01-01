@@ -17,7 +17,7 @@
  *   <div data-galileo="notes.md"></div>
  *   <script type="text/markdown" class="galileo"> ...Markdown... </script>
  *
- * Its ```galileo blocks are live, and `= expression` in a sentence shows the value. Every
+ * Its ```galileo blocks are live, and `= expression` in a sentence or in $math$ shows the value. Every
  * change runs the document again from the top, in a session of its own.
  *
  * Galileo itself runs in the reader's browser (WebAssembly); nothing is sent anywhere.
@@ -361,7 +361,9 @@
 .galileo-cell.gg-readonly textarea{cursor:default}
 .gd-val{border-bottom:1px dotted #d9820b}
 .gd-val.bad{color:#b3261e;border-bottom-color:#b3261e;font:.86em ui-monospace,Menlo,Consolas,monospace}
-.gd-val.wait{opacity:.5}
+.gd-val.wait,.gd-tex.wait{opacity:.5}
+.gd-saved .gd-val:not(.bad){border-bottom:0}
+.gd-saved :is(.gd-val,.gd-tex).changed{border-radius:3px;background:rgba(252,163,17,.28);box-shadow:0 0 0 2px rgba(252,163,17,.28)}
 .galileo-cell .gg-out.stale{opacity:.55;transition:opacity .2s .25s}
 .galileo-cell.gd-hide:not(.gd-open){border:0;background:none;overflow:visible}
 .galileo-cell.gd-hide:not(.gd-open) textarea{display:none}
@@ -485,9 +487,12 @@
 
   // ---------- documents: Markdown with live blocks and values ----------
   const attr = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // a value inside math
+  const VALUE = /`=(?!=)\s*([^`]*[^`\s])\s*`/;
   // Markdown where HTML is only text, with $math$ and `= values`
   function parser(address) {
-    const typeset = (src, display) => window.katex.renderToString(src, { displayMode: display, throwOnError: false });
+    const typeset = (src, display) => VALUE.test(src) ? `<span class="gd-tex wait"${display ? ' data-display="1"' : ''} data-tex="${attr(src)}">…</span>`
+      : window.katex.renderToString(src, { displayMode: display, throwOnError: false });
     return new window.marked.Marked({
       renderer: {
         heading(body, level, raw) {
@@ -540,19 +545,45 @@
   }
 
   const failed = reply => reply.error && (reply.error.ename === 'SyntaxError' ? 'Syntax error: ' : 'Error: ') + reply.error.evalue.replace(/^parse error: /, '');
-  function showValue(span, reply) {
+  // a result as it stands in a sentence: {text}, {tex} or {bad: what went wrong}
+  function inSentence(expr, reply) {
     const out = (reply.outputs || []).find(o => !o.notes && (o.data || 'text' in o));
-    span.classList.remove('wait');
-    span.classList.toggle('bad', !!reply.error || !out);
-    span.title = failed(reply) || span.dataset.expr;
-    if (reply.error || !out) { span.textContent = '= ' + span.dataset.expr; return; }
+    if (reply.error || !out) return { bad: failed(reply) || 'This gives nothing.' };
     const d = out.data || { 'text/plain': out.text.trim() }, plain = d['text/plain'] || '';
     const latex = (d['text/latex'] || '').trim().replace(/^\$\$?|\$\$?$/g, '');
-    if (/^".*"$/.test(plain)) span.textContent = plain.slice(1, -1);
-    else if (!latex || /^-?[\d.]+$/.test(plain)) span.textContent = plain;
-    else {
-      try { span.innerHTML = window.katex.renderToString(latex, { throwOnError: true }); } catch (e) { span.textContent = plain; }
+    if (/^".*"$/.test(plain)) return { text: plain.slice(1, -1) };
+    if (/^-?\d+(\.\d+)?$/.test(plain)) {
+      // round(x, 2) shows two decimals, also when the last one is 0
+      const places = +(/^round\(.*,\s*(\d+)\)$/.exec(expr) || [])[1] || 0, [whole, part = ''] = plain.split('.');
+      const number = places ? whole + '.' + part.padEnd(places, '0') : plain;
+      return { text: number.replace('-', '−'), tex: number };
     }
+    return latex ? { tex: latex } : { text: plain };
+  }
+  // a value, or math with values in it, once all its results are there
+  function showValue(it) {
+    const got = it.exprs.map((x, i) => inSentence(x, it.replies[i])), span = it.out;
+    const bad = got.find(g => g.bad);
+    span.classList.remove('wait');
+    span.classList.toggle('bad', !!bad);
+    span.title = bad ? bad.bad : it.tex ? '' : it.exprs[0];
+    const typeset = t => window.katex.renderToString(t, { displayMode: it.display, throwOnError: !it.tex, ...(it.saved !== undefined && { output: 'html' }) });
+    if (bad) span.textContent = it.tex || '= ' + it.exprs[0];
+    else if (it.tex) {
+      let i = 0;
+      span.innerHTML = typeset(it.tex.replace(new RegExp(VALUE, 'g'), () => { const g = got[i++]; return g.tex || '\\text{' + g.text + '}'; }));
+    } else if (got[0].text !== undefined) span.textContent = got[0].text;
+    else {
+      try { span.innerHTML = typeset(got[0].tex); } catch (e) { span.textContent = got[0].tex; }
+    }
+    if (it.saved !== undefined) span.classList.toggle('changed', span.textContent !== it.saved);
+  }
+  // .gd-val holds one expression, .gd-tex the source of math with expressions in it
+  const VALUES = '.gd-val, .gd-tex';
+  function valueItem(span) {
+    const tex = span.dataset.tex;
+    const exprs = tex ? Array.from(tex.matchAll(new RegExp(VALUE, 'g')), m => m[1].replace(/\s*\n\s*/g, ' ')) : [span.dataset.expr];
+    return { kind: 'value', tex, exprs, display: span.dataset.display === '1', replies: [], out: span };
   }
 
   // the names a block sets at the start of a line: x = …, f(x) := …, [a, b] = …
@@ -572,7 +603,7 @@
    *   undo       false: no "Undo my changes"
    *   files      [{name, url}] for read("name")
    * adopt(explain) takes over a page that already shows the document and its results:
-   * every .cell with a pre.code and a .out, and every .gd-val. Nothing runs until a change. */
+   * every .cell with a pre.code and a .out, every .gd-val and every .gd-tex. Nothing runs until a change. */
   function makeDocument(root, opts) {
     opts = opts || {};
     addCss();
@@ -686,7 +717,7 @@
         plain.links = tokens.links;
         const tpl = document.createElement('template');
         tpl.innerHTML = md.parser(plain);
-        for (const v of tpl.content.querySelectorAll('.gd-val')) items.push({ kind: 'value', expr: v.dataset.expr, out: v });
+        for (const v of tpl.content.querySelectorAll(VALUES)) items.push(valueItem(v));
         parts.push(tpl.content);
         plain = [];
       };
@@ -736,13 +767,20 @@
         await engine.run(`explain = "${explain}";`);
         // values whose names are not set yet wait for the end of the document
         const waiting = [], known = new Set();
+        // worked out as an assignment, so that ans stays the last result of the blocks
+        const value = async (it, k) => {
+          it.replies[k] = await engine.run('gd_value = ' + it.exprs[k]);
+          if (current() && it.exprs.every((_, j) => it.replies[j])) showValue(it);
+        };
         const ahead = new Set(items.flatMap(it => it.kind === 'block' ? assigned(it.code) : []));
         for (const [i, it] of items.entries()) {
           if (!current()) return;
           if (it.kind === 'value') {
-            if (names(it.expr).some(n => ahead.has(n) && !known.has(n))) { waiting.push(it); continue; }
-            const r = await engine.run(it.expr);
-            if (current()) showValue(it.out, r);
+            it.replies = [];
+            for (const [k, x] of it.exprs.entries()) {
+              if (names(x).some(n => ahead.has(n) && !known.has(n))) waiting.push([it, k]);
+              else if (i >= from || it.exprs.length > 1) await value(it, k);
+            }
             continue;
           }
           for (const n of assigned(it.code)) known.add(n);
@@ -758,10 +796,9 @@
           }
           it.out.classList.remove('stale');
         }
-        for (const it of waiting) {
-          const r = await engine.run(it.expr);
+        for (const [it, k] of waiting) {
+          await value(it, k);
           if (!current()) return;
-          showValue(it.out, r);
         }
         took = performance.now() - t0;
         run.all = true;
@@ -778,8 +815,9 @@
     function adopt(explain) {
       adopted = true;
       settings = { explain };
-      for (const c of root.querySelectorAll('.cell, .gd-val')) {
-        if (c.matches('.gd-val')) { items.push({ kind: 'value', expr: c.dataset.expr, out: c }); continue; }
+      root.classList.add('gd-saved');
+      for (const c of root.querySelectorAll('.cell, ' + VALUES)) {
+        if (!c.matches('.cell')) { items.push({ ...valueItem(c), saved: c.textContent }); continue; }
         const out = c.querySelector('.out');
         out.classList.add('gg-out');
         c.replaceWith(makeBlock(c.querySelector('pre.code').textContent, -1, c.classList.contains('hide'), out));

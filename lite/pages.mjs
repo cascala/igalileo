@@ -65,7 +65,7 @@ for (const g of data.groups.concat(data.hidden || [])) {
     let first = true;
     for (const c of l.cells) {
       if (c.t === "md") {
-        let html = markdown(c.s);
+        let html = markdown(c.x || c.s, c.v);
         html = fixLinks(html, l.id, root);
         if (first) {
           // the lesson's own title is the page's h1

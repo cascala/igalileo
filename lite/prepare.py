@@ -108,6 +108,18 @@ def saved_outputs(cell):
     return res
 
 
+def with_values(cell, values, lesson_id):
+    """The text of a cell with its `= expressions` back in it ("x"), and what each one gave ("v").
+    The notebook holds the results, and where they are (examples/src/values.py)."""
+    s, out, last = text(cell["source"]), [], 0
+    for expr, shown, at in values:
+        if shown == "…" or s[at:at + len(shown)] != shown:
+            sys.exit(f"{lesson_id}: the value of `= {expr}` is missing or moved; run the notebook again")
+        out += [s[last:at], f"`= {expr}`"]
+        last = at + len(shown)
+    return {"x": ("".join(out) + s[last:]).strip("\n"), "v": {expr: shown for expr, shown, _ in values}}
+
+
 def lesson(path, lesson_id):
     nb = json.loads(path.read_text())
     cells, title, saved = [], None, []
@@ -120,7 +132,8 @@ def lesson(path, lesson_id):
                 m = re.search(r"^#\s+(.+)$", s, re.M)
                 if m:
                     title = m.group(1).strip()
-            cells.append({"t": "md", "s": s})
+            found = (c["metadata"].get("galileo") or {}).get("values")
+            cells.append({"t": "md", "s": s, **(with_values(c, found, lesson_id) if found else {})})
         elif c["cell_type"] == "code":
             cells.append({"t": "code", "s": s})
             saved.append(saved_outputs(c))

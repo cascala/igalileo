@@ -36,6 +36,9 @@ no result.
 Write `` `= area` `` in the text, and the value takes its place: a square with side `= side` has area `= area`. Any
 expression works, such as `` `= round(eval(sqrt(area + 1)), 3)` ``, which gives `= round(eval(sqrt(area + 1)), 3)`.
 
+Values work inside math too: `` $d = \sqrt2 \cdot `= side` \approx `= round(eval(sqrt(2)*side), 2)`$ `` shows as
+$d = \sqrt2 \cdot `= side` \approx `= round(eval(sqrt(2)*side), 2)`$. With `round(x, 2)` there are always two decimals.
+
 Names that are set further down work as well. The sentence then shows their value at the end of the document.
 
 ## Hiding the code
