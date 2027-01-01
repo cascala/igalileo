@@ -33,8 +33,8 @@ no result.
 
 ## A result inside a sentence
 
-Write `{= area}` in the text, and the value takes its place: a square with side {= side} has area {= area}. Any
-expression works, such as `{= round(eval(sqrt(area + 1)), 3)}`, which gives {= round(eval(sqrt(area + 1)), 3)}.
+Write `` `= area` `` in the text, and the value takes its place: a square with side `= side` has area `= area`. Any
+expression works, such as `` `= round(eval(sqrt(area + 1)), 3)` ``, which gives `= round(eval(sqrt(area + 1)), 3)`.
 
 Names that are set further down work as well. The sentence then shows their value at the end of the document.
 
@@ -85,7 +85,7 @@ You can also write the text in the page itself:
 side = 3;
 ```
 
-The area is {= side^2}.
+The area is `= side^2`.
 </script>
 ````
 

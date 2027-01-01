@@ -4,7 +4,7 @@ title: How far does the ball fly?
 
 # How far does the ball fly?
 
-You throw a ball at {= speed} metres per second, {= angle} degrees above the ground. Where does it land?
+You throw a ball at `= speed` metres per second, `= angle` degrees above the ground. Where does it land?
 Change a number below, and the answer, the curve and the text all follow.
 
 ```galileo
@@ -25,8 +25,8 @@ theta = angle*pi/180;
 distance = speed^2*sin(2*theta)/g
 ```
 
-That is about **{= round(eval(distance), 1)} metres**, after {= round(eval(2*speed*sin(theta)/g), 1)} seconds in the
-air. At its highest point the ball is {= round(eval(speed^2*sin(theta)^2/(2*g)), 1)} metres up.
+That is about **`= round(eval(distance), 1)` metres**, after `= round(eval(2*speed*sin(theta)/g), 1)` seconds in the
+air. At its highest point the ball is `= round(eval(speed^2*sin(theta)^2/(2*g)), 1)` metres up.
 
 ## The path
 
@@ -43,7 +43,7 @@ The distance is largest when $\sin 2\theta = 1$, so at 45 degrees. With the same
 best = speed^2/g
 ```
 
-which is {= round(eval(best), 1)} metres, or {= round(eval(best - distance), 1)} metres more than now. Set `angle = 45`
+which is `= round(eval(best), 1)` metres, or `= round(eval(best - distance), 1)` metres more than now. Set `angle = 45`
 at the top to see it.
 
 Air resistance is left out. A real ball lands shorter, and its best angle is a little below 45 degrees.

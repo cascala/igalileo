@@ -27,7 +27,7 @@ iGalileo is a Jupyter kernel for [Galileo](https://github.com/cascala/galileo), 
 
 ## Live documents
 
-A live document is a plain Markdown file. A ` ```galileo ` block holds code readers can change, and `{= expression}` puts a value inside a sentence. After every change the whole document follows, results, plots and text alike. Galileo runs in the reader's browser; nothing is sent anywhere.
+A live document is a plain Markdown file. A ` ```galileo ` block holds code readers can change, and `` `= expression` `` puts a value inside a sentence. After every change the whole document follows, results, plots and text alike. Galileo runs in the reader's browser; nothing is sent anywhere.
 
 ````markdown
 # Falling objects
@@ -38,7 +38,7 @@ time = 3;
 h(t) := g*t^2/2;
 ```
 
-After {= time} seconds a ball has fallen {= round(eval(h(time)), 1)} metres.
+After `= time` seconds a ball has fallen `= round(eval(h(time)), 1)` metres.
 ````
 
 Open such a file at [cascala.github.io/igalileo/doc](https://cascala.github.io/igalileo/doc/), or a public one on GitHub with `doc/?src=<address>`. On your own website, two lines show it:

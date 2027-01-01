@@ -17,7 +17,7 @@
  *   <div data-galileo="notes.md"></div>
  *   <script type="text/markdown" class="galileo"> ...Markdown... </script>
  *
- * Its ```galileo blocks are live, and {= expression} in a sentence shows the value. Every
+ * Its ```galileo blocks are live, and `= expression` in a sentence shows the value. Every
  * change runs the document again from the top, in a session of its own.
  *
  * Galileo itself runs in the reader's browser (WebAssembly); nothing is sent anywhere.
@@ -485,7 +485,7 @@
 
   // ---------- documents: Markdown with live blocks and values ----------
   const attr = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  // Markdown where HTML is only text, with $math$ and {= values}
+  // Markdown where HTML is only text, with $math$ and `= values`
   function parser(address) {
     const typeset = (src, display) => window.katex.renderToString(src, { displayMode: display, throwOnError: false });
     return new window.marked.Marked({
@@ -505,15 +505,11 @@
         },
       },
       extensions: [
-        { name: 'value', level: 'inline', start: s => s.indexOf('{='),
+        // inline code that starts with = (but not ==) is a value
+        { name: 'value', level: 'inline', start: s => s.indexOf('`='),
           tokenizer(s) {
-            const m = /^\{=([^\n]*)/.exec(s);
-            if (!m) return;
-            // up to the brace that closes it: the expression may hold lists in braces
-            let depth = 1, i = 2;
-            for (; i < m[0].length && depth; i++) depth += m[0][i] === '{' ? 1 : m[0][i] === '}' ? -1 : 0;
-            if (depth) return;
-            return { type: 'value', raw: s.slice(0, i), expr: s.slice(2, i - 1).trim() };
+            const m = /^`=(?!=)\s*([^`]*[^`\s])\s*`(?!`)/.exec(s);
+            if (m) return { type: 'value', raw: m[0], expr: m[1].replace(/\s*\n\s*/g, ' ') };
           },
           renderer: t => `<span class="gd-val wait" data-expr="${attr(t.expr)}">…</span>` },
         { name: 'mathblock', level: 'block', start: s => s.match(/^\$\$/m)?.index,
@@ -549,7 +545,7 @@
     span.classList.remove('wait');
     span.classList.toggle('bad', !!reply.error || !out);
     span.title = failed(reply) || span.dataset.expr;
-    if (reply.error || !out) { span.textContent = '{= ' + span.dataset.expr + '}'; return; }
+    if (reply.error || !out) { span.textContent = '= ' + span.dataset.expr; return; }
     const d = out.data || { 'text/plain': out.text.trim() }, plain = d['text/plain'] || '';
     const latex = (d['text/latex'] || '').trim().replace(/^\$\$?|\$\$?$/g, '');
     if (/^".*"$/.test(plain)) span.textContent = plain.slice(1, -1);

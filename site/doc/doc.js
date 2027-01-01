@@ -1,5 +1,5 @@
 /*
- * Live documents: a Markdown file whose ```galileo blocks and {= expression} values are live.
+ * Live documents: a Markdown file whose ```galileo blocks and `= expression` values are live.
  *
  *   ?doc=ball        one of the site's own documents (the guide when nothing is asked for)
  *   ?src=https://…   a Markdown file on the web (a github.com address is turned into the raw file)

@@ -4,7 +4,7 @@ title: Is this coin fair?
 
 # Is this coin fair?
 
-You flip a coin {= flips} times and get {= heads} heads. Is that just luck, or is something wrong with the coin?
+You flip a coin `= flips` times and get `= heads` heads. Is that just luck, or is something wrong with the coin?
 
 ```galileo
 flips = 100;
@@ -14,7 +14,7 @@ heads = 60;
 ## Counting
 
 If the coin is fair, all $2^n$ sequences of $n$ flips are equally likely. The number of sequences with exactly $k$
-heads is $\binom{n}{k}$. So the number with at least {= heads} heads is
+heads is $\binom{n}{k}$. So the number with at least `= heads` heads is
 
 ```galileo
 ways = sum(binomial(flips, k), k, heads, flips)
@@ -27,7 +27,7 @@ chance = ways/2^flips;
 once_in = round(1/eval(chance))
 ```
 
-**A fair coin gives {= heads} or more heads about once in {= once_in} tries.**
+**A fair coin gives `= heads` or more heads about once in `= once_in` tries.**
 
 ## The picture
 

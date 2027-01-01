@@ -23,7 +23,7 @@ time = 3;
 h(t) := g*t^2/2;
 ```
 
-After {= time} seconds it has fallen {= round(eval(h(time)), 1)} metres. Its speed is the derivative of the distance:
+After `= time` seconds it has fallen `= round(eval(h(time)), 1)` metres. Its speed is the derivative of the distance:
 
 ```galileo
 deriv(h(t), t)
@@ -38,7 +38,7 @@ times = solve(h(t) == height, t);
 landing = eval(max(times))
 ```
 
-From {= height} metres it lands after {= round(landing, 1)} seconds.
+From `= height` metres it lands after `= round(landing, 1)` seconds.
 
 ```galileo
 fall = plot(h(t), t, 0, landing);
