@@ -423,7 +423,7 @@ function dayPage(p, prev) {
       <summary class="button"><span class="closed">Show the answer</span><span class="opened">Hide the answer</span></summary>
       <article id="worked">
 ${answerHtml(p)}
-      <p class="muted">Change any line of code, and the results follow.</p>
+      <p class="muted">Press Run, or change any line of code: Galileo calculates it in your browser.</p>
       </article>
     </details>
     ${p.more ? `<p><a href="${esc(p.more.url)}">${esc(p.more.text)}</a></p>` : ''}

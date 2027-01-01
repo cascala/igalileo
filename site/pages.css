@@ -95,8 +95,10 @@ button.button { cursor: pointer; }
 .cell { margin: 16px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
 .cell > pre.code { margin: 0; padding: 11px 14px; background: var(--panel-2); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font: 14.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
 .cell .out { padding: 8px 14px 12px; overflow-x: auto; }
+/* where galileo.js puts Run, so nothing moves when it arrives */
+.cell .bar { height: 42px; box-sizing: border-box; }
 .cell .out:empty { display: none; }
-.cell:has(.out:empty) > pre.code { border-bottom: 0; }
+.cell:has(.bar) .out:not(:empty) { border-top: 1px solid var(--line); }
 .out pre { margin: 0; padding: 0; border: 0; background: none; font-size: 14px; white-space: pre; }
 .out .notes { margin: 6px 0 4px; padding: 6px 12px; border-left: 3px solid var(--line); color: var(--dim); font-size: 15px; }
 .out .notes p { margin: .3em 0; }

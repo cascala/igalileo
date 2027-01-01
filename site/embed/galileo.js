@@ -364,6 +364,12 @@
 .gd-val.wait,.gd-tex.wait{opacity:.5}
 .gd-saved .gd-val:not(.bad){border-bottom:0}
 .gd-saved :is(.gd-val,.gd-tex).changed{border-radius:3px;background:rgba(252,163,17,.28);box-shadow:0 0 0 2px rgba(252,163,17,.28)}
+.galileo-cell .gg-hint.ok::before{content:"✓ ";color:#2e8b57;font-weight:700}
+.galileo-cell .gg-hint.ok{animation:gg-done .9s ease-out}
+.galileo-cell .gg-hint.bad{color:var(--gg-error)}
+@keyframes gg-done{0%,35%{color:#2e8b57}}
+@media (prefers-reduced-motion:reduce){.galileo-cell .gg-hint.ok{animation:none}}
+.galileo-cell.gd-hide:not(.gd-open) .gg-bar{display:none}
 .galileo-cell .gg-out.stale{opacity:.55;transition:opacity .2s .25s}
 .galileo-cell.gd-hide:not(.gd-open){border:0;background:none;overflow:visible}
 .galileo-cell.gd-hide:not(.gd-open) textarea{display:none}
@@ -371,7 +377,7 @@
 .galileo-cell .gd-code{display:block;margin:4px 0 4px auto;border:0;padding:4px 8px;font-size:13px;color:var(--gg-muted)}
 .gd-status.galileo-cell{position:sticky;bottom:12px;z-index:5;width:fit-content;max-width:100%;margin:16px auto;padding:7px 8px 7px 14px;display:flex;align-items:center;gap:10px;border-radius:999px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.16)}
 .gd-status.galileo-cell[hidden]{display:none}
-@media print{.gd-status.galileo-cell,.galileo-cell .gd-code,.galileo-cell .gg-copy{display:none}}`;
+@media print{.gd-status.galileo-cell,.galileo-cell .gd-code,.galileo-cell .gg-copy,.galileo-cell .gg-bar{display:none}}`;
 
   function addCss() {
     if (document.getElementById('galileo-embed-css')) return;
@@ -650,7 +656,13 @@
       ta.setAttribute('aria-label', 'Galileo code');
       if (!out) out = el('div', 'gg-out');
       out.setAttribute('aria-live', 'polite');
-      box.append(ta, out);
+      // Run, and whether the result under it is calculated, and when
+      const line = el('div', 'gg-bar'), mark = el('span', 'gg-hint', adopted ? 'Saved result' : '');
+      const go = button('Run', () => { run.all = true; markAs(item, 'Calculating…'); later(run, 0); });
+      go.className = 'gg-run';
+      mark.setAttribute('role', 'status');
+      line.append(go, mark);
+      box.append(ta, line, out);
       if (hide) {
         box.classList.add('gd-hide');
         const b = button('Show code', () => {
@@ -660,19 +672,25 @@
         b.className = 'gd-code';
         box.append(b);
       }
-      const item = { kind: 'block', code, original: code, at, out, ta };
+      const item = { kind: 'block', code, original: code, at, out, ta, mark };
       if (!adopted && at < 0) ta.readOnly = true;
       ta.addEventListener('input', () => {
         grow(ta);
         setCode(item, ta.value);
+        markAs(item, took > SLOW ? 'Changed: press Run' : 'Changed');
         if (took > SLOW) { stale(items.indexOf(item)); say('This takes a moment to work out.', 'run'); } else later(run, 500);
       });
       ta.addEventListener('keydown', ev => {
-        if (ev.key === 'Enter' && (ev.shiftKey || ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); later(run, 0); }
+        if (ev.key === 'Enter' && (ev.shiftKey || ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); go.click(); }
       });
       items.push(item);
       return box;
     }
+    function markAs(item, t, kind) {
+      item.mark.className = 'gg-hint' + (kind ? ' ' + kind : '');
+      item.mark.textContent = t;
+    }
+    const seconds = ms => ms < 10 ? '' : ' in ' + (ms < 1000 ? (ms / 1000).toFixed(2) : (ms / 1000).toFixed(1)) + ' s';
     // put a block's new code into the text, and move the blocks after it along
     function setCode(item, code) {
       if (item.at >= 0) {
@@ -691,7 +709,13 @@
       }
       later(run, 0);
     }
-    const fit = () => { for (const it of items) if (it.ta) grow(it.ta); };
+    // all heights are read together, so the page is laid out once and not once per block
+    const fit = () => {
+      const all = items.filter(it => it.ta).map(it => it.ta);
+      for (const t of all) t.style.height = 'auto';
+      const heights = all.map(t => t.scrollHeight);
+      all.forEach((t, i) => { t.style.height = heights[i] + 'px'; });
+    };
     addEventListener('resize', fit);
 
     // a link or picture in the text
@@ -784,8 +808,11 @@
             continue;
           }
           for (const n of assigned(it.code)) known.add(n);
-          const reply = it.code.trim() ? await engine.run(it.code) : {};
+          const t1 = performance.now(), slow = setTimeout(() => { if (current() && i >= from) markAs(it, 'Calculating…'); }, 200);
+          let reply;
+          try { reply = it.code.trim() ? await engine.run(it.code) : {}; } finally { clearTimeout(slow); }
           if (!current()) return;
+          const ms = performance.now() - t1;
           const key = JSON.stringify(reply);
           if (i >= from && key !== it.shown) {
             const box = el('div');
@@ -795,6 +822,10 @@
             it.shown = key;
           }
           it.out.classList.remove('stale');
+          if (i >= from) {
+            if (reply.error) markAs(it, 'Error', 'bad');
+            else markAs(it, it.code.trim() ? 'Calculated' + seconds(ms) : '', it.code.trim() && 'ok');
+          }
         }
         for (const [it, k] of waiting) {
           await value(it, k);
@@ -805,6 +836,7 @@
         say('');
       } catch (e) {
         if (!current()) return;
+        for (const it of items) if (it.mark && it.out.classList.contains('stale')) markAs(it, 'Not calculated');
         if (e.message === 'stopped') say('Stopped.', 'run');
         else { engine.restart(); say('Galileo stopped unexpectedly (' + e.message + ').', 'run'); }
       } finally {
@@ -820,6 +852,7 @@
         if (!c.matches('.cell')) { items.push({ ...valueItem(c), saved: c.textContent }); continue; }
         const out = c.querySelector('.out');
         out.classList.add('gg-out');
+        // the page's own bar only keeps the place until this one is there
         c.replaceWith(makeBlock(c.querySelector('pre.code').textContent, -1, c.classList.contains('hide'), out));
       }
       root.append(bar);

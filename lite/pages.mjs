@@ -98,7 +98,7 @@ for (const g of data.groups.concat(data.hidden || [])) {
       section: "lessons",
       body: `    <div class="eyebrow crumbs"><a href="${root}lessons/">${NAMES.courses}</a> · ${hidden ? esc(g.title) : `<a href="${root}lessons/#${g.id}">${esc(g.title)}</a>`}${g.lessons.length > 1 ? `, part ${i + 1} of ${g.lessons.length}` : ""}</div>
     <h1>${esc(l.title)}</h1>
-    <div class="live"><span>Change any line of code, and the results follow.</span><span class="live-tools"><button type="button" class="button ghost" id="run-all">Run all</button>${hidden ? "" : `<a class="button ghost" href="${root}lab/lab/index.html?path=${encodeURIComponent(l.id + ".ipynb")}">Open as notebook</a>`}</span></div>
+    <div class="live"><span>Press Run, or change any line of code: Galileo calculates it in your browser.</span><span class="live-tools"><button type="button" class="button ghost" id="run-all">Run all</button>${hidden ? "" : `<a class="button ghost" href="${root}lab/lab/index.html?path=${encodeURIComponent(l.id + ".ipynb")}">Open as notebook</a>`}</span></div>
     <article id="lesson" data-id="${esc(l.id)}"${files}>
 ${body}
     </article>

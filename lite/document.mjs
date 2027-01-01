@@ -80,4 +80,4 @@ export function parts(text) {
     .map((s, k) => (k % 2 ? { code: s } : { text: s.trim() })).filter((x) => x.code || x.text);
 }
 // One block with its result, as galileo.js takes it over (Galileo.document(el).adopt)
-export const cell = (code, reply) => `<div class="cell"><pre class="code">${esc(code)}</pre><div class="out">${outputs(reply)}</div></div>\n`;
+export const cell = (code, reply) => `<div class="cell"><pre class="code">${esc(code)}</pre><div class="bar"></div><div class="out">${outputs(reply)}</div></div>\n`;
