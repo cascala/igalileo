@@ -23,6 +23,7 @@ export function navigation(root, section = '', tools = '') {
     ['Puzzles and papers', root + 'puzzles-and-papers/'],
     ['Daily puzzles', root + 'daily/'],
     ['Classic papers', root + 'papers/'],
+    ['Galileo documents', root + 'doc/'],
     ['Galileo in your own page', root + 'embed/'],
     ['AI assistants and MCP', root + 'reference/ai.html'],
   ];
@@ -62,7 +63,7 @@ export function navigation(root, section = '', tools = '') {
 }
 
 export function renderStaticPages(out) {
-  for (const section of ['home', 'playground', 'embed', 'v2']) {
+  for (const section of ['home', 'playground', 'embed', 'doc', 'v2']) {
     const root = section === 'home' ? './' : '../';
     const file = join(out, section === 'home' ? '' : section, 'index.html');
     const html = readFileSync(file, 'utf8');

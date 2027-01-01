@@ -1,0 +1,38 @@
+/* Galileo documents: the reading page and the editor beside it */
+.gd-bar { border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.gd-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-top: 10px; padding-bottom: 10px; }
+.gd-samples, .gd-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-tools { margin-left: auto; }
+.gd-bar a, .gd-bar button { font: 500 14px/1 var(--body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none; cursor: pointer; }
+.gd-bar a:hover, .gd-bar button:hover { border-color: var(--brass); }
+.gd-bar a[aria-current], .gd-bar button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--brass-ink); }
+#link-form { display: flex; gap: 6px; flex: 1 1 100%; }
+#url { flex: 1; min-width: 0; font: 15px var(--body); padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+#status { flex: 1 1 100%; margin: 0; font-size: 14px; color: var(--dim); }
+#status:empty { display: none; }
+.gd-main { max-width: 800px; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-right, 0px)) 80px max(18px, env(safe-area-inset-left, 0px)); }
+.gd-main.editing { max-width: 1500px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+#source { position: sticky; top: 72px; width: 100%; height: calc(100vh - 100px); margin-top: 20px; padding: 14px; resize: none; font: 14px/1.55 var(--mono); tab-size: 2; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+#page h1:first-child { margin-top: 40px; font-size: clamp(34px, 5vw, 50px); }
+#page h1 + p { color: inherit; font-size: inherit; }
+#page h2 { border-top: 0; padding-top: 0; margin-top: 38px; }
+#page pre:not(.gg-text) { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+#page pre code { border: 0; padding: 0; background: none; font-size: inherit; }
+#page table { border-collapse: collapse; display: block; overflow-x: auto; }
+#page th, #page td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+#page blockquote { margin: 1em 0; padding: 2px 16px; border-left: 3px solid var(--brass); color: var(--dim); }
+#page .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.gd-val { border-bottom: 1px dotted var(--brass); }
+.gd-val.bad { color: #b3261e; border-bottom-color: #b3261e; font: .86em var(--mono); }
+.gd-val.wait { opacity: .5; }
+.galileo-cell .gg-out.stale { opacity: .55; transition: opacity .2s .25s; }
+.galileo-cell.gd-hide:not(.gd-open) { border: 0; background: none; overflow: visible; }
+.galileo-cell.gd-hide:not(.gd-open) textarea { display: none; }
+.galileo-cell.gd-hide:not(.gd-open) .gg-out:not(:empty) { border-top: 0; padding: 0; }
+.galileo-cell .gd-code { display: block; margin: 4px 0 4px auto; border: 0; padding: 4px 8px; font-size: 13px; color: var(--gg-muted); }
+@media (max-width: 860px) {
+  .gd-tools { margin-left: 0; }
+  .gd-main.editing { display: block; }
+  #source { position: static; height: 50vh; font-size: 16px; }
+}
+@media print { .site-header, .gd-bar, #source, .gd-code, .gg-copy { display: none !important; } .gd-main.editing { display: block; } }

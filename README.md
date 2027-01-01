@@ -18,6 +18,7 @@ iGalileo is a Jupyter kernel for [Galileo](https://github.com/cascala/galileo), 
 
 * [Playground](https://cascala.github.io/igalileo/playground/): a light REPL with the learning paths as interactive lessons. Works on a phone, and the Share button makes a link that replays your session.
 * [Notebooks](https://cascala.github.io/igalileo/lab/lab/index.html): JupyterLite (JupyterLab in the browser) with the Galileo kernel and all the example notebooks. Notebooks you create are saved in your browser's storage.
+* [Galileo documents](https://cascala.github.io/igalileo/doc/): plain Markdown files with live math. Change a number in a ` ```galileo ` block and every result, plot and `{= value}` in the text follows. Open a file, or a public one on GitHub with `doc/?src=<address>`.
 * [Galileo in your own page](https://cascala.github.io/igalileo/embed/): one script line turns the examples in any web page into blocks readers can edit and run (see below).
 
 <p>

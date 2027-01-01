@@ -17,7 +17,8 @@
  * vendor/, as in galileo-embed.zip.
  *
  * Script use: Galileo.run(code) resolves to the engine's reply
- * ({outputs: [...], error}); Galileo.render(reply, element) shows it.
+ * ({outputs: [...], error}); Galileo.render(reply, element) shows it. Galileo.reset()
+ * forgets every variable; Galileo.libraries() resolves once KaTeX and marked are loaded.
  */
 (function () {
   'use strict';
@@ -107,6 +108,13 @@
   let queue = Promise.resolve();
   function run(code) {
     const job = queue.then(() => engine()).then(() => send({ op: 'execute', code }));
+    queue = job.catch(() => {});
+    return job;
+  }
+
+  // forget every variable and function, after the runs already waiting
+  function reset() {
+    const job = queue.then(() => engine()).then(() => send({ op: 'reset' }));
     queue = job.catch(() => {});
     return job;
   }
@@ -452,6 +460,8 @@
     run: code => run(code),
     render: (reply, element) => render(reply, element),
     restart,
+    reset,
+    libraries: mathLibs,
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

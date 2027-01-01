@@ -63,6 +63,7 @@ ${text}
     <a href="${root}reference/">Language reference</a>
     <a href="${root}reference/commands.html">All commands</a>
     <a href="${root}lessons/">All lessons</a>
+    <a href="${root}doc/">Galileo documents</a>
     <a href="${root}embed/">Galileo in your own page</a>
     <a href="${root}reference/ai.html">Galileo with your AI assistant</a>
     <a href="https://github.com/cascala/galileo">Engine source</a>
