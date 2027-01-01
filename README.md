@@ -18,15 +18,15 @@ iGalileo is a Jupyter kernel for [Galileo](https://github.com/cascala/galileo), 
 
 * [Playground](https://cascala.github.io/igalileo/playground/): a light REPL with the learning paths as interactive lessons. Works on a phone, and the Share button makes a link that replays your session.
 * [Notebooks](https://cascala.github.io/igalileo/lab/lab/index.html): JupyterLite (JupyterLab in the browser) with the Galileo kernel and all the example notebooks. Notebooks you create are saved in your browser's storage.
-* [Galileo documents](https://cascala.github.io/igalileo/doc/): plain Markdown files with live math. Change a number in a ` ```galileo ` block and every result, plot and `{= value}` in the text follows. Open a file, or a public one on GitHub with `doc/?src=<address>`.
-* [Galileo in your own page](https://cascala.github.io/igalileo/embed/): one script line turns the examples in any web page into blocks readers can edit and run (see below).
+* [Markdown viewer](https://cascala.github.io/igalileo/doc/): opens plain Markdown files with live math in them, no website needed. Change a number in a ` ```galileo ` block and every result, plot and `{= value}` in the text follows. Open a file, or a public one on GitHub with `doc/?src=<address>`.
+* [Galileo on your website](https://cascala.github.io/igalileo/embed/): one script line turns the examples in any web page into blocks readers can edit and run (see below).
 
 <p>
   <img src="doc/playground.png" width="49%" alt="The playground: a derivative, an integral, an exact quadratic solution, a symbolic matrix inverse and a plot">
   <img src="doc/lesson.png" width="49%" alt="A lesson in the playground: Complex analysis 1, complex functions and how to picture them">
 </p>
 
-## Galileo in your own web page
+## Galileo on your website
 
 For teachers, lesson notes, blog posts and anyone exploring math on a web page: add one line to the page's `<head>`, and every `<pre class="galileo">` block becomes math readers can edit and run, with typeset results, interactive plots and short explanations. Galileo runs in the reader's browser; nothing is sent anywhere.
 

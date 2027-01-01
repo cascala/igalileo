@@ -36,3 +36,5 @@
   #source { position: static; height: 50vh; font-size: 16px; }
 }
 @media print { .site-header, .gd-bar, #source, .gd-code, .gg-copy { display: none !important; } .gd-main.editing { display: block; } }
+.gd-what { flex: 1 1 100%; margin: 0; font-size: 14px; color: var(--dim); }
+.gd-bar .gd-what a { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }

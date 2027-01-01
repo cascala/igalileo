@@ -23,8 +23,8 @@ export function navigation(root, section = '', tools = '') {
     ['Puzzles and papers', root + 'puzzles-and-papers/'],
     ['Daily puzzles', root + 'daily/'],
     ['Classic papers', root + 'papers/'],
-    ['Galileo documents', root + 'doc/'],
-    ['Galileo in your own page', root + 'embed/'],
+    ['Markdown viewer', root + 'doc/'],
+    ['Galileo on your website', root + 'embed/'],
     ['AI assistants and MCP', root + 'reference/ai.html'],
   ];
   const link = ([label, href, key]) => {

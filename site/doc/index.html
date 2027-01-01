@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- documents come from anyone: only this site's own scripts run, whatever a document holds -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' https://gc.zgo.at; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Galileo documents</title>
+<title>Markdown viewer · Galileo</title>
 <meta name="description" content="Text with live math in it: open a Markdown file with Galileo blocks, change a number, and every result, plot and sentence follows.">
 <link rel="canonical" href="https://cascala.github.io/igalileo/doc/">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
@@ -21,6 +21,7 @@
 </header>
 <div class="gd-bar" role="toolbar" aria-label="Document">
   <div class="wrap">
+    <p class="gd-what">Opens Markdown files with live math in them. To put live math on a website you run, see <a href="../embed/">Galileo on your website</a>.</p>
     <span class="gd-samples"><a href="?doc=ball" data-sample="ball">Ball</a><a href="?doc=coin" data-sample="coin">Coin</a><a href="?doc=write" data-sample="write">Write your own</a></span>
     <span class="gd-tools">
       <button type="button" id="open">Open a file</button>

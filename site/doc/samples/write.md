@@ -4,7 +4,7 @@ title: Write your own document
 
 # Write your own document
 
-A Galileo document is a plain text file whose name ends in `.md`. You write ordinary Markdown, and the math in it is
+A document here is a plain text file whose name ends in `.md`. You write ordinary Markdown, and the math in it is
 live. Press **Edit text** above to see how this page is written.
 
 ## A calculation

@@ -1,5 +1,5 @@
 /*
- * Galileo in your own web page.
+ * Galileo on your website.
  *
  *   <script src="https://cascala.github.io/igalileo/embed/galileo.js" defer></script>
  *   <pre class="galileo">deriv(sin(x)^2, x)</pre>
