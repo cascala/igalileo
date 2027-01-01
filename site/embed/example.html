@@ -4,31 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Falling objects</title>
-<!-- Galileo: every <pre class="galileo"> below becomes a block readers can edit and run -->
+<!-- Galileo: shows the Markdown below, with live math -->
 <script src="https://cascala.github.io/igalileo/embed/galileo.js" defer></script>
 <style>
   body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; font: 17px/1.6 Georgia, serif; }
 </style>
 </head>
 <body>
-<h1>Falling objects</h1>
+<script type="text/markdown" class="galileo">
+# Falling objects
 
-<p>A ball dropped from rest falls a distance <i>h</i>(<i>t</i>) = ½ <i>g t</i>², where <i>g</i> = 9.81 m/s² is the pull of gravity. How far has it fallen after 3 seconds?</p>
+A ball dropped from rest falls a distance $h(t) = \tfrac12 g t^2$, where $g$ is the pull of gravity in metres per second
+squared. Change any number below, and the page follows.
 
-<pre class="galileo" data-autorun>g = 9.81
-h(t) := g*t^2/2
-h(3)</pre>
+```galileo
+g = 981/100;
+time = 3;
+h(t) := g*t^2/2;
+```
 
-<p>Its speed is the derivative of the distance:</p>
+After {= time} seconds it has fallen {= round(eval(h(time)), 1)} metres. Its speed is the derivative of the distance:
 
-<pre class="galileo">deriv(h(t), t)</pre>
+```galileo
+deriv(h(t), t)
+```
 
-<p>When does it hit the ground from a 50 m tower? The equation has two roots, and the negative one would be before the drop, so the answer is the larger one. Change the height and run it again.</p>
+When does it hit the ground from a tower? The equation has two roots. The negative one would be before the drop, so the
+answer is the larger one.
 
-<pre class="galileo">height = 50
-times = solve(h(t) == height, t)
-max(times)</pre>
+```galileo
+height = 50;
+times = solve(h(t) == height, t);
+landing = eval(max(times))
+```
 
-<pre class="galileo">plot(h(t), t, 0, 4)</pre>
+From {= height} metres it lands after {= round(landing, 1)} seconds.
+
+```galileo
+fall = plot(h(t), t, 0, landing);
+labels(fall, "time (s)", "distance fallen (m)")
+```
+</script>
 </body>
 </html>

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- documents come from anyone: only this site's own scripts run, whatever a document holds -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' https://gc.zgo.at; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Markdown viewer · Galileo</title>
-<meta name="description" content="Text with live math in it: open a Markdown file with Galileo blocks, change a number, and every result, plot and sentence follows.">
+<title>Live documents · Galileo</title>
+<meta name="description" content="Text with live math in it: write a Markdown file with Galileo blocks, read it here or put it on your own website. Change a number, and every result, plot and sentence follows.">
 <link rel="canonical" href="https://cascala.github.io/igalileo/doc/">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../pages.css">
@@ -21,15 +21,13 @@
 </header>
 <div class="gd-bar" role="toolbar" aria-label="Document">
   <div class="wrap">
-    <p class="gd-what">Opens Markdown files with live math in them. To put live math on a website you run, see <a href="../embed/">Galileo on your website</a>.</p>
-    <span class="gd-samples"><a href="?doc=ball" data-sample="ball">Ball</a><a href="?doc=coin" data-sample="coin">Coin</a><a href="?doc=write" data-sample="write">Write your own</a></span>
+    <span class="gd-samples"><a href="?doc=write" data-sample="write">Guide</a><a href="?doc=ball" data-sample="ball">Ball</a><a href="?doc=coin" data-sample="coin">Coin</a></span>
     <span class="gd-tools">
       <button type="button" id="open">Open a file</button>
       <button type="button" id="open-link">Open a link</button>
       <button type="button" id="edit" aria-pressed="false">Edit text</button>
       <button type="button" id="copy">Copy link</button>
       <button type="button" id="download">Download</button>
-      <button type="button" id="stop" hidden>Stop</button>
     </span>
     <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
     <form id="link-form" hidden>

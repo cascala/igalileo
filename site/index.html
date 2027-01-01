@@ -141,14 +141,14 @@
         <p>Full notebooks in the browser, or the Galileo kernel in your own Jupyter or JupyterHub.</p>
         <span class="go">Start a notebook →</span>
       </a>
-      <a class="place" href="embed/">
-        <div class="eyebrow">Your web page</div>
-        <h3>Live blocks</h3>
-        <p>One script tag turns math on your page into blocks readers can edit and run.</p>
-        <pre>&lt;script src="…/galileo.js"&gt;&lt;/script&gt;
-&lt;pre class="galileo"&gt;
-solve(x^2 - 2, x)
-&lt;/pre&gt;</pre>
+      <a class="place" href="doc/">
+        <div class="eyebrow">Documents</div>
+        <h3>Live documents</h3>
+        <p>Markdown files with live math, to read here or put on your own website.</p>
+        <pre>```galileo
+area = side^2
+```
+The area is {= area}.</pre>
       </a>
       <a class="place" href="https://github.com/cascala/galileo#readme">
         <div class="eyebrow">Terminal</div>
@@ -168,7 +168,7 @@ solve(x^2 - 2, x)
         <h2 style="margin-top:14px">Put live math <em>on your course page.</em></h2>
         <p class="lead">Write a course page the way you always do, and mark the math your students should try. Each block becomes a small Galileo they can edit and run, in any browser, with nothing to install and no accounts.</p>
         <div class="cta">
-          <a class="btn primary" href="embed/">See how it works</a>
+          <a class="btn primary" href="doc/">See how it works</a>
           <a class="btn" href="embed/example.html">Open an example page</a>
         </div>
       </div>
@@ -221,8 +221,7 @@ plot(f, x, -2.5, 2.5)
     <span>Free and open source, Apache 2.0.</span>
     <a href="reference/">Language reference</a>
     <a href="reference/commands.html">All commands</a>
-    <a href="doc/">Markdown viewer</a>
-    <a href="embed/">Galileo on your website</a>
+    <a href="doc/">Live documents</a>
     <a href="reference/ai.html">Galileo with your AI assistant</a>
     <a href="https://github.com/cascala/galileo/blob/master/CITATION.cff">How to cite it</a>
     <a href="https://github.com/cascala/galileo">Engine source</a>

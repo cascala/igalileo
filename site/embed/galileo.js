@@ -12,13 +12,22 @@
  *   data-hidden    hide the block; it runs (in page order) before any other block runs
  *   data-readonly  show the code without letting readers edit it
  *
+ * A whole document in Markdown works too, from a file next to the page or written in it:
+ *
+ *   <div data-galileo="notes.md"></div>
+ *   <script type="text/markdown" class="galileo"> ...Markdown... </script>
+ *
+ * Its ```galileo blocks are live, and {= expression} in a sentence shows the value. Every
+ * change runs the document again from the top, in a session of its own.
+ *
  * Galileo itself runs in the reader's browser (WebAssembly); nothing is sent anywhere.
  * For pages opened from disk (file://), keep this file next to galileo.wasm.js and
  * vendor/, as in galileo-embed.zip.
  *
  * Script use: Galileo.run(code) resolves to the engine's reply
  * ({outputs: [...], error}); Galileo.render(reply, element) shows it. Galileo.reset()
- * forgets every variable; Galileo.libraries() resolves once KaTeX and marked are loaded.
+ * forgets every variable. Galileo.document(element) makes an element hold a document:
+ * .open(text) shows and runs it, .text is the text with the reader's changes.
  */
 (function () {
   'use strict';
@@ -41,6 +50,12 @@
           e = instance.exports;
           const w = crypto.getRandomValues(new Uint32Array(2));
           e.galileo_seed((BigInt(w[0]) << 32n) | BigInt(w[1]));
+          self.postMessage({ id, reply: '{}' });
+          return;
+        }
+        if (op === 'put') {
+          const p = enc.encode(ev.data.path), pp = buf(p), dp = buf(ev.data.data);
+          e.galileo_fs_put(pp, p.length, dp, ev.data.data.length);
           self.postMessage({ id, reply: '{}' });
           return;
         }
@@ -71,53 +86,64 @@
     return wasmBytes;
   }
 
-  let worker = null, ready = null, nextId = 1;
-  const pending = new Map();
-  function startWorker() {
-    worker = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })));
-    worker.onmessage = ev => {
-      const p = pending.get(ev.data.id);
-      if (!p) return;
-      pending.delete(ev.data.id);
-      if (ev.data.crash) p.reject(new Error(ev.data.crash));
-      else p.resolve(JSON.parse(ev.data.reply || '{}'));
+  // `files` are {name, url} the engine gets when it starts, for read("name")
+  function makeEngine(files) {
+    let worker = null, ready = null, nextId = 1, queue = Promise.resolve();
+    const pending = new Map();
+    function send(msg) {
+      const id = nextId++;
+      return new Promise((resolve, reject) => {
+        pending.set(id, { resolve, reject });
+        worker.postMessage(Object.assign({ id }, msg));
+      });
+    }
+    function begin() {
+      const mine = worker = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })));
+      mine.onmessage = ev => {
+        const p = pending.get(ev.data.id);
+        if (!p) return;
+        pending.delete(ev.data.id);
+        if (ev.data.crash) p.reject(new Error(ev.data.crash));
+        else p.resolve(JSON.parse(ev.data.reply || '{}'));
+      };
+      return ready = (async () => {
+        const wasm = await fetchWasm();
+        if (worker !== mine) throw new Error('stopped');
+        await send({ op: 'init', wasm });
+        for (const f of files || []) {
+          const got = await fetch(f.url);
+          if (!got.ok) throw new Error('could not load ' + f.name);
+          const data = new Uint8Array(await got.arrayBuffer());
+          if (worker !== mine) throw new Error('stopped');
+          await send({ op: 'put', path: f.name, data });
+        }
+      })();
+    }
+    const start = () => ready || begin();
+    function ask(msg) {
+      const job = queue.then(start).then(() => send(msg));
+      queue = job.catch(() => {});
+      return job;
+    }
+    return {
+      start,
+      started: () => !!ready,
+      run: code => ask({ op: 'execute', code }),
+      // forget every variable and function, after the runs already waiting
+      reset: () => ask({ op: 'reset' }),
+      // a crash or Stop: throw the engine away; the next run starts a fresh one
+      restart() {
+        if (worker) worker.terminate();
+        for (const p of pending.values()) p.reject(new Error('stopped'));
+        pending.clear();
+        worker = ready = null;
+      },
     };
-    ready = fetchWasm().then(wasm => send({ op: 'init', wasm }));
-    return ready;
   }
-  function send(msg) {
-    const id = nextId++;
-    return new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject });
-      worker.postMessage(Object.assign({ id }, msg));
-    });
-  }
-  function engine() {
-    return ready || startWorker();
-  }
-  // a crash or Stop: throw the engine away; the next run starts a fresh one
-  function restart() {
-    if (worker) worker.terminate();
-    for (const p of pending.values()) p.reject(new Error('stopped'));
-    pending.clear();
-    worker = null;
-    ready = null;
-    setupDone = null;
-  }
-
-  let queue = Promise.resolve();
-  function run(code) {
-    const job = queue.then(() => engine()).then(() => send({ op: 'execute', code }));
-    queue = job.catch(() => {});
-    return job;
-  }
-
-  // forget every variable and function, after the runs already waiting
-  function reset() {
-    const job = queue.then(() => engine()).then(() => send({ op: 'reset' }));
-    queue = job.catch(() => {});
-    return job;
-  }
+  // the page's own engine, for its <pre class="galileo"> blocks
+  const shared = makeEngine();
+  const { run, reset } = shared;
+  function restart() { shared.restart(); setupDone = null; }
 
   // ---------- libraries for math and plots (loaded when first needed) ----------
   const loaded = {};
@@ -332,7 +358,27 @@
 .galileo-cell .gg-plot svg{max-width:100%;height:auto}
 .galileo-cell .gg-error{margin:.3em 0;padding:6px 10px;border-radius:6px;background:var(--gg-error-bg);color:var(--gg-error);white-space:pre-wrap;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
 .galileo-cell .gg-busy{color:var(--gg-muted);font-size:14px}
-.galileo-cell.gg-readonly textarea{cursor:default}`;
+.galileo-cell.gg-readonly textarea{cursor:default}
+.gd-val{border-bottom:1px dotted #d9820b}
+.gd-val.bad{color:#b3261e;border-bottom-color:#b3261e;font:.86em ui-monospace,Menlo,Consolas,monospace}
+.gd-val.wait{opacity:.5}
+.galileo-cell .gg-out.stale{opacity:.55;transition:opacity .2s .25s}
+.galileo-cell.gd-hide:not(.gd-open){border:0;background:none;overflow:visible}
+.galileo-cell.gd-hide:not(.gd-open) textarea{display:none}
+.galileo-cell.gd-hide:not(.gd-open) .gg-out:not(:empty){border-top:0;padding:0}
+.galileo-cell .gd-code{display:block;margin:4px 0 4px auto;border:0;padding:4px 8px;font-size:13px;color:var(--gg-muted)}
+.gd-status.galileo-cell{position:sticky;bottom:12px;z-index:5;width:fit-content;max-width:100%;margin:16px auto;padding:7px 8px 7px 14px;display:flex;align-items:center;gap:10px;border-radius:999px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.16)}
+.gd-status.galileo-cell[hidden]{display:none}
+@media print{.gd-status.galileo-cell,.galileo-cell .gd-code,.galileo-cell .gg-copy{display:none}}`;
+
+  function addCss() {
+    if (document.getElementById('galileo-embed-css')) return;
+    const st = el('style');
+    st.id = 'galileo-embed-css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+    document.addEventListener('copy', copyResults);
+  }
 
   const cells = [];
   let setupDone = null;
@@ -351,7 +397,7 @@
     if (!isSetup) await setup();
     const code = c.code();
     if (!code.trim()) { c.out.replaceChildren(); return; }
-    c.out.replaceChildren(el('div', 'gg-busy', ready ? 'Running…' : 'Starting Galileo…'));
+    c.out.replaceChildren(el('div', 'gg-busy', shared.started() ? 'Running…' : 'Starting Galileo…'));
     c.setBusy(true);
     try {
       const res = await run(code);
@@ -437,21 +483,367 @@
     addEventListener('resize', () => grow(ta));
   }
 
-  function init() {
-    if (!document.getElementById('galileo-embed-css')) {
-      const st = el('style');
-      st.id = 'galileo-embed-css';
-      st.textContent = CSS;
-      document.head.appendChild(st);
+  // ---------- documents: Markdown with live blocks and values ----------
+  const attr = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // Markdown where HTML is only text, with $math$ and {= values}
+  function parser(address) {
+    const typeset = (src, display) => window.katex.renderToString(src, { displayMode: display, throwOnError: false });
+    return new window.marked.Marked({
+      renderer: {
+        heading(body, level, raw) {
+          const id = raw.toLowerCase().replace(/<[^>]*>/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
+          return `<h${level} id="${attr(id)}">${body}</h${level}>\n`;
+        },
+        html: h => /^\s*<!--/.test(h) ? '' : attr(h),
+        link(href, title, body) {
+          const to = address(href, ['https:', 'http:', 'mailto:']);
+          return to ? `<a href="${attr(to)}"${title ? ` title="${attr(title)}"` : ''} rel="noopener">${body}</a>` : body;
+        },
+        image(href, title, alt) {
+          const to = address(href, ['https:', 'data:']);
+          return to ? `<img src="${attr(to)}" alt="${attr(alt)}" loading="lazy">` : attr(alt);
+        },
+      },
+      extensions: [
+        { name: 'value', level: 'inline', start: s => s.indexOf('{='),
+          tokenizer(s) {
+            const m = /^\{=([^\n]*)/.exec(s);
+            if (!m) return;
+            // up to the brace that closes it: the expression may hold lists in braces
+            let depth = 1, i = 2;
+            for (; i < m[0].length && depth; i++) depth += m[0][i] === '{' ? 1 : m[0][i] === '}' ? -1 : 0;
+            if (depth) return;
+            return { type: 'value', raw: s.slice(0, i), expr: s.slice(2, i - 1).trim() };
+          },
+          renderer: t => `<span class="gd-val wait" data-expr="${attr(t.expr)}">…</span>` },
+        { name: 'mathblock', level: 'block', start: s => s.match(/^\$\$/m)?.index,
+          tokenizer(s) {
+            const m = /^\$\$([\s\S]+?)\$\$[ \t]*(?:\n|$)/.exec(s);
+            if (m) return { type: 'mathblock', raw: m[0], tex: m[1] };
+          },
+          renderer: t => typeset(t.tex, true) },
+        { name: 'math', level: 'inline', start: s => s.indexOf('$'),
+          tokenizer(s) {
+            const m = /^\$\$([^$]+)\$\$/.exec(s) || /^\$(?![\s$])((?:\\.|[^$\\])*?[^\s\\$])\$(?!\d)/.exec(s);
+            if (m) return { type: 'math', raw: m[0], tex: m[1], display: m[0].startsWith('$$') };
+          },
+          renderer: t => typeset(t.tex, t.display) },
+      ],
+    });
+  }
+
+  // title and explain from the lines between --- and --- at the top
+  function frontMatter(src) {
+    const m = /^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(src);
+    const out = {};
+    if (m) for (const line of m[1].split('\n')) {
+      const kv = /^(\w+):\s*(.*?)\s*$/.exec(line);
+      if (kv) out[kv[1]] = kv[2].replace(/^(["'])(.*)\1$/, '$2');
     }
-    if (!window.__galileoCopy) { window.__galileoCopy = true; document.addEventListener('copy', copyResults); }
+    return { settings: out, skip: m ? m[0].length : 0 };
+  }
+
+  const failed = reply => reply.error && (reply.error.ename === 'SyntaxError' ? 'Syntax error: ' : 'Error: ') + reply.error.evalue.replace(/^parse error: /, '');
+  function showValue(span, reply) {
+    const out = (reply.outputs || []).find(o => !o.notes && (o.data || 'text' in o));
+    span.classList.remove('wait');
+    span.classList.toggle('bad', !!reply.error || !out);
+    span.title = failed(reply) || span.dataset.expr;
+    if (reply.error || !out) { span.textContent = '{= ' + span.dataset.expr + '}'; return; }
+    const d = out.data || { 'text/plain': out.text.trim() }, plain = d['text/plain'] || '';
+    const latex = (d['text/latex'] || '').trim().replace(/^\$\$?|\$\$?$/g, '');
+    if (/^".*"$/.test(plain)) span.textContent = plain.slice(1, -1);
+    else if (!latex || /^-?[\d.]+$/.test(plain)) span.textContent = plain;
+    else {
+      try { span.innerHTML = window.katex.renderToString(latex, { throwOnError: true }); } catch (e) { span.textContent = plain; }
+    }
+  }
+
+  // the names a block sets at the start of a line: x = …, f(x) := …, [a, b] = …
+  function assigned(code) {
+    const out = [];
+    for (const m of code.matchAll(/(?:^|[;\n])\s*([A-Za-z_]\w*)(?:\([^()\n]*\)\s*:=|\s*=(?!=))/g)) out.push(m[1]);
+    for (const m of code.matchAll(/(?:^|[;\n])\s*\[([\w\s,]+)\]\s*=(?!=)/g)) out.push(...m[1].split(/[\s,]+/).filter(Boolean));
+    return out;
+  }
+  const names = expr => expr.replace(/"[^"]*"/g, '').match(/[A-Za-z_]\w*/g) || [];
+
+  const SLOW = 1500; // ms: a document that takes longer waits for Run instead of following every key
+
+  /* An element that holds a document. Options, all optional:
+   *   from       the address links and pictures in the text are relative to
+   *   onchange   called with the text after a reader's change
+   *   undo       false: no "Undo my changes"
+   *   files      [{name, url}] for read("name")
+   * adopt(explain) takes over a page that already shows the document and its results:
+   * every .cell with a pre.code and a .out, and every .gd-val. Nothing runs until a change. */
+  function makeDocument(root, opts) {
+    opts = opts || {};
+    addCss();
+    const engine = makeEngine(opts.files);
+    let text = '', first = '', from = opts.from || null, settings = {}, items = [];
+    let timer = null, turn = 0, took = 0, working = 0, adopted = false;
+    const body = el('div', 'gd-page');
+
+    // ----- the bar at the bottom: shown while running, when there is something to say, or after a change
+    const bar = el('div', 'gd-status galileo-cell');
+    bar.setAttribute('role', 'status');
+    const note = el('span');
+    const button = (label, f) => { const b = el('button', '', label); b.type = 'button'; b.onclick = f; return b; };
+    const stopB = button('Stop', () => engine.restart());
+    const runB = button('Run', () => later(run, 0));
+    const undoB = button('Undo my changes', undo);
+    runB.className = 'gg-run';
+    bar.append(note, stopB, runB, undoB);
+    const edited = () => items.some(it => it.kind === 'block' && it.code !== it.original);
+    function say(t, state) {
+      note.textContent = t;
+      note.hidden = !t;
+      stopB.hidden = state !== 'busy';
+      runB.hidden = state !== 'run';
+      undoB.hidden = state === 'busy' || opts.undo === false || !edited();
+      bar.hidden = !t && undoB.hidden;
+    }
+
+    function later(f, ms) {
+      clearTimeout(timer);
+      timer = setTimeout(() => Promise.resolve(f()).catch(e => say(e.message)), ms);
+    }
+
+    // ----- blocks
+    // `at` is where the code starts in the text, or -1 when it is not there as written
+    function makeBlock(code, at, hide, out) {
+      const box = el('div', 'galileo-cell');
+      const ta = el('textarea');
+      ta.value = code;
+      ta.rows = 1;
+      ta.spellcheck = false;
+      ta.autocapitalize = 'off';
+      ta.setAttribute('autocorrect', 'off');
+      ta.setAttribute('aria-label', 'Galileo code');
+      if (!out) out = el('div', 'gg-out');
+      out.setAttribute('aria-live', 'polite');
+      box.append(ta, out);
+      if (hide) {
+        box.classList.add('gd-hide');
+        const b = button('Show code', () => {
+          b.textContent = box.classList.toggle('gd-open') ? 'Hide code' : 'Show code';
+          grow(ta);
+        });
+        b.className = 'gd-code';
+        box.append(b);
+      }
+      const item = { kind: 'block', code, original: code, at, out, ta };
+      if (!adopted && at < 0) ta.readOnly = true;
+      ta.addEventListener('input', () => {
+        grow(ta);
+        setCode(item, ta.value);
+        if (took > SLOW) { stale(items.indexOf(item)); say('This takes a moment to work out.', 'run'); } else later(run, 500);
+      });
+      ta.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' && (ev.shiftKey || ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); later(run, 0); }
+      });
+      items.push(item);
+      return box;
+    }
+    // put a block's new code into the text, and move the blocks after it along
+    function setCode(item, code) {
+      if (item.at >= 0) {
+        const by = code.length - item.code.length;
+        text = text.slice(0, item.at) + code + text.slice(item.at + item.code.length);
+        for (const o of items) if (o.kind === 'block' && o.at > item.at) o.at += by;
+      }
+      item.code = code;
+      if (opts.onchange) opts.onchange(text);
+    }
+    function undo() {
+      for (const it of items) if (it.kind === 'block' && it.code !== it.original) {
+        setCode(it, it.original);
+        it.ta.value = it.original;
+        grow(it.ta);
+      }
+      later(run, 0);
+    }
+    const fit = () => { for (const it of items) if (it.ta) grow(it.ta); };
+    addEventListener('resize', fit);
+
+    // a link or picture in the text
+    function address(href, kinds) {
+      if (/^#/.test(href)) return href;
+      try {
+        const u = new URL(href, from || undefined);
+        return kinds.includes(u.protocol) ? u.href : null;
+      } catch (e) { return null; }
+    }
+
+    async function show(t) {
+      await mathLibs();
+      text = t.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+      const head = frontMatter(text), md = parser(address);
+      settings = head.settings;
+      const tokens = md.lexer(text.slice(head.skip));
+      items = [];
+      const parts = [];
+      let cursor = head.skip, plain = [];
+      const flush = () => {
+        if (!plain.length) return;
+        plain.links = tokens.links;
+        const tpl = document.createElement('template');
+        tpl.innerHTML = md.parser(plain);
+        for (const v of tpl.content.querySelectorAll('.gd-val')) items.push({ kind: 'value', expr: v.dataset.expr, out: v });
+        parts.push(tpl.content);
+        plain = [];
+      };
+      for (const token of tokens) {
+        const start = text.indexOf(token.raw, cursor);
+        if (start >= 0) cursor = start + token.raw.length;
+        if (token.type === 'code' && /^galileo\b/.test(token.lang || '')) {
+          flush();
+          const code = start < 0 ? -1 : token.raw.indexOf(token.text, token.raw.indexOf('\n') + 1);
+          parts.push(makeBlock(token.text, code < 0 ? -1 : start + code, /\bhide\b/.test(token.lang)));
+        } else plain.push(token);
+      }
+      flush();
+      body.replaceChildren(...parts);
+      if (bar.parentNode !== root) root.replaceChildren(body, bar);
+      fit();
+    }
+
+    // ----- running
+    function stale(i) {
+      items.forEach((it, k) => { if (k >= i) it.out.classList.add(it.kind === 'value' ? 'wait' : 'stale'); });
+    }
+    async function run() {
+      const mine = ++turn;
+      // a run that is still busy with the old text after a while is not waited for
+      if (working && performance.now() - working > 1000) { took = Math.max(took, performance.now() - working); engine.restart(); }
+      working = 0;
+      const current = () => mine === turn;
+      // a page with saved results keeps them up to the first change, unless chance plays a part
+      let from = 0;
+      if (adopted && !run.all) {
+        const k = items.findIndex(it => it.kind === 'block' && it.code !== it.original);
+        if (k > 0 && !items.some(it => /\b(rand\w*|sample|shuffle)\(/.test(it.code || ''))) from = k;
+      }
+      stale(from);
+      const began = performance.now(), warm = engine.started();
+      if (warm) setTimeout(() => { if (current() && busy) say('Running…', 'busy'); }, 400);
+      else say('Starting Galileo…', 'busy');
+      let busy = true, t0 = began;
+      try {
+        await mathLibs();
+        await engine.reset();
+        t0 = performance.now();
+        if (current()) working = t0;
+        if (current() && !warm) say('Running…', 'busy');
+        const explain = /^(off|brief|teach)$/.test(settings.explain) ? settings.explain : 'off';
+        await engine.run(`explain = "${explain}";`);
+        // values whose names are not set yet wait for the end of the document
+        const waiting = [], known = new Set();
+        const ahead = new Set(items.flatMap(it => it.kind === 'block' ? assigned(it.code) : []));
+        for (const [i, it] of items.entries()) {
+          if (!current()) return;
+          if (it.kind === 'value') {
+            if (names(it.expr).some(n => ahead.has(n) && !known.has(n))) { waiting.push(it); continue; }
+            const r = await engine.run(it.expr);
+            if (current()) showValue(it.out, r);
+            continue;
+          }
+          for (const n of assigned(it.code)) known.add(n);
+          const reply = it.code.trim() ? await engine.run(it.code) : {};
+          if (!current()) return;
+          const key = JSON.stringify(reply);
+          if (i >= from && key !== it.shown) {
+            const box = el('div');
+            await render(reply, box);
+            if (!current()) return;
+            it.out.replaceChildren(...box.childNodes);
+            it.shown = key;
+          }
+          it.out.classList.remove('stale');
+        }
+        for (const it of waiting) {
+          const r = await engine.run(it.expr);
+          if (!current()) return;
+          showValue(it.out, r);
+        }
+        took = performance.now() - t0;
+        run.all = true;
+        say('');
+      } catch (e) {
+        if (!current()) return;
+        if (e.message === 'stopped') say('Stopped.', 'run');
+        else { engine.restart(); say('Galileo stopped unexpectedly (' + e.message + ').', 'run'); }
+      } finally {
+        if (current()) { busy = false; working = 0; }
+      }
+    }
+
+    function adopt(explain) {
+      adopted = true;
+      settings = { explain };
+      for (const c of root.querySelectorAll('.cell, .gd-val')) {
+        if (c.matches('.gd-val')) { items.push({ kind: 'value', expr: c.dataset.expr, out: c }); continue; }
+        const out = c.querySelector('.out');
+        out.classList.add('gg-out');
+        c.replaceWith(makeBlock(c.querySelector('pre.code').textContent, -1, c.classList.contains('hide'), out));
+      }
+      root.append(bar);
+      say('');
+      fit();
+    }
+
+    return {
+      get text() { return text; },
+      get title() { const h = body.querySelector('h1'); return settings.title || (h && h.textContent) || ''; },
+      // show and run a text; `where` is the address it came from
+      async open(t, where) {
+        from = where || opts.from || null;
+        say('');
+        await show(t);
+        await run();
+      },
+      // the same document with its text changed
+      update(t) { later(async () => { await show(t); await run(); }, 600); },
+      run, fit, adopt,
+      stop: () => engine.restart(),
+    };
+  }
+
+  // <div data-galileo="notes.md"> and <script type="text/markdown" class="galileo">
+  function pageDocuments() {
+    for (const e of document.querySelectorAll('[data-galileo], script[type="text/markdown"].galileo')) {
+      const file = e.dataset.galileo, box = file ? e : el('div');
+      if (e.tagName === 'SCRIPT') e.replaceWith(box);
+      const src = file && new URL(file, document.baseURI).href;
+      const doc = makeDocument(box, { from: src || document.baseURI });
+      (async () => {
+        if (!file) return doc.open(unindent(e.textContent));
+        const r = await fetch(src).catch(() => null);
+        if (!r || !r.ok) throw new Error(location.protocol === 'file:'
+          ? 'A page opened from disk cannot read ' + file + '. Put the text in the page itself, in <script type="text/markdown" class="galileo">.'
+          : 'Could not load ' + file + '.');
+        return doc.open(await r.text());
+      })().catch(err => box.append(el('p', '', err.message)));
+    }
+  }
+  // text written in an indented page: take off what every line starts with
+  function unindent(t) {
+    const lines = t.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    const by = Math.min(...lines.filter(l => l.trim()).map(l => /^[ \t]*/.exec(l)[0].length));
+    return lines.map(l => l.slice(by)).join('\n') + '\n';
+  }
+
+  function init() {
+    addCss();
+    pageDocuments();
     const found = document.querySelectorAll('pre.galileo, code.galileo:not(pre code)');
     found.forEach(makeCell);
     const auto = cells.filter(c => c.autorun);
     if (auto.length) {
       (async () => { for (const c of auto) await runCell(c); })();
     } else if (cells.length) {
-      engine().catch(() => {}); // warm up, so the first Run is quick
+      shared.start().catch(() => {}); // warm up, so the first Run is quick
     }
   }
 
@@ -461,7 +853,7 @@
     render: (reply, element) => render(reply, element),
     restart,
     reset,
-    libraries: mathLibs,
+    document: makeDocument,
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

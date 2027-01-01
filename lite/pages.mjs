@@ -85,8 +85,8 @@ function outputs(res) {
 }
 
 // ---------- page frame (lite/frame.mjs, styles in site/pages.css) ----------
-function frame({ katexCss = true, root, ...rest }) {
-  const head = katexCss ? `<link rel="stylesheet" href="${root}playground/vendor/katex/katex.min.css">\n` : "";
+function frame({ katexCss = true, scripts = "", root, ...rest }) {
+  const head = katexCss ? `<link rel="stylesheet" href="${root}playground/vendor/katex/katex.min.css">\n` + scripts : "";
   return pageFrame({ ...rest, root, head, origin: ORIGIN });
 }
 
@@ -142,7 +142,11 @@ for (const g of data.groups) {
     }
     const prev = g.lessons[i - 1], next = g.lessons[i + 1];
     const desc = (intro || g.outcome || l.title).slice(0, 200).replace(/\s\S*$/, "") + (intro.length > 200 ? "…" : "");
+    // data files the lesson reads, from the notebooks' folder (as in the playground)
+    const folder = l.id.includes("/") ? l.id.slice(0, l.id.lastIndexOf("/") + 1) : "";
+    const files = l.files ? ` data-files="${esc(JSON.stringify(l.files.map((name) => ({ name, url: `${root}lab/files/${folder}${name}` }))))}"` : "";
     const page = frame({
+      scripts: `<script src="${root}embed/galileo.js" defer></script>\n<script src="${root}lessons/live.js" defer></script>\n`,
       title: `${l.title} · ${g.title} · Galileo`,
       description: desc,
       canonical: pageOf(l.id),
@@ -150,8 +154,8 @@ for (const g of data.groups) {
       section: "lessons",
       body: `    <div class="eyebrow crumbs"><a href="${root}lessons/">Lessons</a> · <a href="${root}lessons/#${g.id}">${esc(g.title)}</a>${g.lessons.length > 1 ? `, part ${i + 1} of ${g.lessons.length}` : ""}</div>
     <h1>${esc(l.title)}</h1>
-    <div class="live"><span>Read it here with its results, or run it yourself and change any line.</span><a class="button" href="${root}playground/#lesson/${l.id}">Run this lesson</a></div>
-    <article>
+    <div class="live"><span>Change any line of code, and the results follow.</span><a class="button ghost" href="${root}playground/#lesson/${l.id}">Open in the playground</a></div>
+    <article id="lesson"${files}>
 ${body}
     </article>
     <nav class="pager">${prev ? `<a class="button ghost" href="${root}${pageOf(prev.id)}">← ${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a class="button" href="${root}${pageOf(next.id)}">${esc(next.title)} →</a>` : ""}</nav>`,
@@ -186,7 +190,7 @@ for (const [from, to] of moved) {
 
 // all lessons, by field
 let index = `    <h1>Lessons</h1>
-    <p>${data.groups.length} paths and ${written.length} lessons. Each lesson runs in your browser: open it in the <a href="../playground/#lessons">playground</a> to run every line and change it, or read it here with the results it was published with.</p>\n`;
+    <p>${data.groups.length} paths and ${written.length} lessons. Each lesson runs in your browser: read it here and change any line, or open it in the <a href="../playground/#lessons">playground</a>.</p>\n`;
 for (const f of data.fields) {
   index += `    <section class="field"><h2>${esc(f.title)}</h2>\n`;
   for (const sub of f.groups) {
@@ -225,7 +229,7 @@ for (const part of ref) {
 writeFileSync(join(site, "search.json"), JSON.stringify({ lessons: searchLessons, commands }));
 
 // ---------- sitemap ----------
-const urls = ["", "playground/", "reference/", "reference/commands.html", "reference/ai.html", "embed/", "doc/", "lessons/", ...written];
+const urls = ["", "playground/", "reference/", "reference/commands.html", "reference/ai.html", "doc/", "lessons/", ...written];
 writeFileSync(join(site, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${[...new Set(urls)].map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join("\n")}
