@@ -616,6 +616,8 @@
     const engine = makeEngine(opts.files);
     let text = '', first = '', from = opts.from || null, settings = {}, items = [];
     let timer = null, turn = 0, took = 0, working = 0, adopted = false;
+    // items[0..place) have run in the engine, in order; changed: the text differs from the results
+    let place = 0, changed = false, unfinished = false;
     const body = el('div', 'gd-page');
 
     // ----- the bar at the bottom: shown while running, when there is something to say, or after a change
@@ -658,7 +660,7 @@
       out.setAttribute('aria-live', 'polite');
       // Run, and whether the result under it is calculated, and when
       const line = el('div', 'gg-bar'), mark = el('span', 'gg-hint', adopted ? 'Saved result' : '');
-      const go = button('Run', () => { run.all = true; markAs(item, 'Calculating…'); later(run, 0); });
+      const go = button('Run', () => { markAs(item, 'Calculating…'); later(() => run(item), 0); });
       go.className = 'gg-run';
       mark.setAttribute('role', 'status');
       line.append(go, mark);
@@ -699,6 +701,7 @@
         for (const o of items) if (o.kind === 'block' && o.at > item.at) o.at += by;
       }
       item.code = code;
+      changed = true;
       if (opts.onchange) opts.onchange(text);
     }
     function undo() {
@@ -734,6 +737,7 @@
       settings = head.settings;
       const tokens = md.lexer(text.slice(head.skip));
       items = [];
+      changed = true;
       const parts = [];
       let cursor = head.skip, plain = [];
       const flush = () => {
@@ -761,36 +765,45 @@
     }
 
     // ----- running
-    function stale(i) {
-      items.forEach((it, k) => { if (k >= i) it.out.classList.add(it.kind === 'value' ? 'wait' : 'stale'); });
+    function stale(i, end = items.length) {
+      items.forEach((it, k) => { if (k >= i && k < end) it.out.classList.add(it.kind === 'value' ? 'wait' : 'stale'); });
     }
-    async function run() {
+    const CHANCE = /\b(rand\w*|sample|shuffle)\(/;
+    // Everything, or up to one block: the ones above it that have not run yet, the block itself
+    // and the sentences after it. After a change, or with chance in play, all that follows too.
+    async function run(target) {
       const mine = ++turn;
       // a run that is still busy with the old text after a while is not waited for
-      if (working && performance.now() - working > 1000) { took = Math.max(took, performance.now() - working); engine.restart(); }
+      if (working && performance.now() - working > 1000) { took = Math.max(took, performance.now() - working); engine.restart(); unfinished = true; }
       working = 0;
+      const last = items.indexOf(target);
+      const part = last >= 0 && !changed && !items.slice(0, last + 1).some(it => CHANCE.test(it.code || ''));
+      const next = items.findIndex((it, k) => k > last && it.kind === 'block');
+      const end = part && next > 0 ? next : items.length;
+      const start = part && !unfinished && place <= last ? place : 0;
+      unfinished = true;
       const current = () => mine === turn;
       // a page with saved results keeps them up to the first change, unless chance plays a part
-      let from = 0;
-      if (adopted && !run.all) {
+      let from = start;
+      if (adopted && !part && !run.all) {
         const k = items.findIndex(it => it.kind === 'block' && it.code !== it.original);
-        if (k > 0 && !items.some(it => /\b(rand\w*|sample|shuffle)\(/.test(it.code || ''))) from = k;
+        if (k > 0 && !items.some(it => CHANCE.test(it.code || ''))) from = k;
       }
-      stale(from);
+      stale(from, end);
       const began = performance.now(), warm = engine.started();
       if (warm) setTimeout(() => { if (current() && busy) say('Running…', 'busy'); }, 400);
       else say('Starting Galileo…', 'busy');
       let busy = true, t0 = began;
       try {
         await mathLibs();
-        await engine.reset();
+        if (!start) { place = 0; await engine.reset(); }
         t0 = performance.now();
         if (current()) working = t0;
         if (current() && !warm) say('Running…', 'busy');
         const explain = /^(off|brief|teach)$/.test(settings.explain) ? settings.explain : 'off';
-        await engine.run(`explain = "${explain}";`);
+        if (!start) await engine.run(`explain = "${explain}";`);
         // values whose names are not set yet wait for the end of the document
-        const waiting = [], known = new Set();
+        const waiting = [], known = new Set(items.slice(0, start).flatMap(it => it.kind === 'block' ? assigned(it.code) : []));
         // worked out as an assignment, so that ans stays the last result of the blocks
         const value = async (it, k) => {
           it.replies[k] = await engine.run('gd_value = ' + it.exprs[k]);
@@ -799,10 +812,13 @@
         const ahead = new Set(items.flatMap(it => it.kind === 'block' ? assigned(it.code) : []));
         for (const [i, it] of items.entries()) {
           if (!current()) return;
+          if (i < start) continue;
+          if (i >= end) break;
+          place = i + 1;
           if (it.kind === 'value') {
             it.replies = [];
             for (const [k, x] of it.exprs.entries()) {
-              if (names(x).some(n => ahead.has(n) && !known.has(n))) waiting.push([it, k]);
+              if (names(x).some(n => ahead.has(n) && !known.has(n))) { if (!part) waiting.push([it, k]); }
               else if (i >= from || it.exprs.length > 1) await value(it, k);
             }
             continue;
@@ -831,8 +847,9 @@
           await value(it, k);
           if (!current()) return;
         }
-        took = performance.now() - t0;
-        run.all = true;
+        if (!part) { took = performance.now() - t0; run.all = true; changed = false; }
+        else for (const it of items) if (it.kind === 'value') it.out.classList.remove('wait');
+        unfinished = false;
         say('');
       } catch (e) {
         if (!current()) return;
@@ -872,7 +889,7 @@
       },
       // the same document with its text changed
       update(t) { later(async () => { await show(t); await run(); }, 600); },
-      run, fit, adopt,
+      run: () => run(), fit, adopt,
       stop: () => engine.restart(),
     };
   }
