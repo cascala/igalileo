@@ -31,13 +31,14 @@ echo "== check: every example notebook runs in the WebAssembly engine"
 (cd "$CONTENT" && node "$ROOT/lite/test-notebooks.mjs" "$WASM" examples/*.ipynb examples/*/*.ipynb)
 echo "== check: clean code in the lessons (no retyped results, numbers used three times are named)"
 node "$ROOT/lite/clean-code.mjs" "$CONTENT"
+(cd "$ROOT/lite/kernel" && npm ci --no-audit --no-fund)
 echo "== check: every daily puzzle's picture and answer run, give the expected answers, draw a card and keep their code clean"
 node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/puzzles.json" --preview "$WORK/daily-preview"
 node "$ROOT/lite/daily.mjs" "$WASM" "$CONTENT/daily/papers.json" --preview "$WORK/papers-preview"
 
 echo "== JupyterLite kernel extension"
 cp "$WASM" "$ROOT/lite/kernel/src/galileo.wasm"
-(cd "$ROOT/lite/kernel" && npm ci --no-audit --no-fund && PATH="$PWD/node_modules/.bin:$PATH" npm run build)
+(cd "$ROOT/lite/kernel" && PATH="$PWD/node_modules/.bin:$PATH" npm run build)
 
 echo "== content"
 python3 "$ROOT/lite/prepare.py" "$WORK/contents" "$ROOT/site/playground/lessons.json"

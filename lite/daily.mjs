@@ -19,8 +19,10 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { frame } from './frame.mjs';
-import { markdown, parts, cell } from './document.mjs';
 import { checkSteps, loadAllowed, judge, report } from './clean-code.mjs';
+
+// loaded in main(): it needs the packages in lite/kernel, which daily-post.mjs runs without
+let markdown, parts, cell;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = (process.env.GALILEO_SITE || 'https://cascala.github.io/igalileo/').replace(/\/?$/, '/');
@@ -533,6 +535,7 @@ async function main() {
     console.error('usage: node lite/daily.mjs galileo.wasm daily/puzzles.json --check | --site DIR [--today YYYY-MM-DD] | --preview DIR');
     process.exit(2);
   }
+  ({ markdown, parts, cell } = await import('./document.mjs'));
   const today = rest[0] === '--today' ? rest[1] : todayUTC();
   S = seriesOf(bankPath);
   BANK_DIR = path.dirname(bankPath);
