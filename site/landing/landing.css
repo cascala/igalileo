@@ -74,6 +74,9 @@ code { font-size: .88em; background: var(--panel-2); border: 1px solid var(--lin
 .btn.primary { background: var(--brass); border-color: var(--brass); color: var(--brass-ink); }
 .btn:hover { border-color: var(--brass); }
 .fine { margin-top: 22px; font-size: 14px; color: var(--dim); }
+.fine code { font-family: var(--mono); font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+.fine.install { margin-top: 10px; }
+.fine.install code { display: block; margin-top: 4px; }
 
 /* the eyepiece: a live console */
 .scope { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 0 0 6px var(--glow), 0 30px 80px -30px rgba(5, 10, 30, .45); overflow: hidden; min-width: 0; }

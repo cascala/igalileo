@@ -97,13 +97,15 @@ If Jupyter already runs on your machine, you can install just the kernel. It sta
 
 ## Without Docker
 
-Install the engine with Rust's `cargo`, then the kernel with `pip`:
+Install the engine with Homebrew (macOS or Linux), then the kernel with `pip`:
 
 ```
-cargo install --git https://github.com/cascala/galileo   # puts `galileo` on your PATH
+brew install cascala/galileo/galileo   # puts `galileo` on your PATH
 pip install "git+https://github.com/cascala/igalileo#subdirectory=kernel"
 python -m galileo_kernel.install --user
 ```
+
+Without Homebrew, `cargo install --git https://github.com/cascala/galileo` builds the engine with Rust.
 
 Start Jupyter and pick "Galileo". Set `GALILEO_BIN` if `galileo` is not on your `PATH`.
 

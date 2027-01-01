@@ -300,6 +300,7 @@ const head = (title, desc, fonts, extra = '') => `<!doctype html>
 <style>${STYLE.replace(/FONTS/g, fonts)}</style>${navigationAssets(fonts.replace(/fonts$/, ''))}</head>`;
 const nav = up => `<nav aria-label="Puzzles and papers"><span><a href="${up}${HUB}/">Puzzles and papers</a> · <a href="${up}daily/">Daily puzzles</a> · <a href="${up}papers/">Classic papers</a></span></nav>`;
 const follow = '<a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a>';
+const star = text => `<a href="https://github.com/cascala/galileo">${text}</a>`;
 
 // ---- classic paper pages ----
 const cite = p => `${esc(p.authors)}, “${esc(p.title)}”, ${p.journal} (${esc(p.year)})`;
@@ -385,7 +386,7 @@ ${p.about.map(t => `<p>${t}</p>`).join('\n')}
 <p>${p.steps ? 'Every block below runs right here: change a number and run it again. The button opens the whole calculation, line by line.' : 'The calculation opens in your browser and runs step by step, with notes on each step. Change any line and run it again.'}</p>
 ${beside(p)}${stepsHtml(p)}
 ${prev ? `<p><a href="../${slug(prev.date)}/">← The paper before: ${esc(prev.authors)}, ${esc(prev.year)}, ${esc(prev.title)}</a></p>` : ''}
-<footer>A classic paper every Saturday. ${follow} · <a href="../">All papers</a> · Galileo is made by Joris Esch.</footer>
+<footer>A classic paper every Saturday. ${follow} · ${star('Star Galileo on GitHub')} · <a href="../">All papers</a> · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }
@@ -397,7 +398,7 @@ function paperArchive(days) {
 <div class="kick">Classic papers</div>
 <h1>A landmark paper every week, its calculation redone step by step.</h1>
 ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first paper is coming soon.</p>'}
-<footer>A classic paper every Saturday. ${follow} · Galileo is made by Joris Esch.</footer>
+<footer>A classic paper every Saturday. ${follow} · ${star('Star Galileo on GitHub')} · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }
@@ -426,6 +427,7 @@ ${answerHtml(p)}
       <p class="muted">Press Run, or change any line of code: Galileo calculates it in your browser.</p>
       </article>
     </details>
+    <p>Liked this puzzle? ${star('Give Galileo a star on GitHub')}. It helps other people find it.</p>
     ${p.more ? `<p><a href="${esc(p.more.url)}">${esc(p.more.text)}</a></p>` : ''}
     ${prev ? `<p class="before"><a href="../${slug(prev.date)}/">← The day before: ${raised(prev.question)}</a></p>` : ''}`,
   });
@@ -439,7 +441,7 @@ function archivePage(days) {
 <div class="kick">Daily puzzles</div>
 <h1>A short math puzzle every day, with the answer worked out step by step.</h1>
 ${days.length ? `<ol>\n${items}\n</ol>` : '<p>The first puzzle is coming soon.</p>'}
-<footer>A new puzzle every day. <a href="https://bsky.app/profile/mathgalileo.bsky.social">Follow @mathgalileo on Bluesky</a> · Galileo is made by Joris Esch.</footer>
+<footer>A new puzzle every day. ${follow} · ${star('Star Galileo on GitHub')} · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }
@@ -464,7 +466,7 @@ ${puzzles.length ? list(puzzles) : '<p>The first puzzle is coming soon.</p>'}
 <h2>Classic papers</h2>
 ${papers.length ? list(papers) : '<p>The first paper is coming soon.</p>'}
 <p><a class="go quiet" href="../papers/">All papers</a></p>
-<footer>A new puzzle every day and a classic paper every Saturday. ${follow} · Galileo is made by Joris Esch.</footer>
+<footer>A new puzzle every day and a classic paper every Saturday. ${follow} · ${star('Star Galileo on GitHub')} · Galileo is made by Joris Esch.</footer>
 </main></body></html>
 `;
 }

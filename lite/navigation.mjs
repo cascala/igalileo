@@ -62,8 +62,8 @@ export function footer(note = '') {
   return `<footer>
   <div class="wrap">
     ${note ? note + '\n    ' : ''}<span>Galileo is made by Joris Esch. Free and open source, Apache 2.0.</span>
-    <a href="https://github.com/cascala/galileo">GitHub</a>
-    <a href="https://github.com/cascala/galileo#readme">Command line</a>
+    <a href="https://github.com/cascala/galileo">Star it on GitHub</a>
+    <a href="https://github.com/cascala/galileo#install">Command line</a>
     <a href="https://github.com/cascala/galileo/blob/master/CITATION.cff">How to cite it</a>
     <a href="https://bsky.app/profile/mathgalileo.bsky.social">Bluesky</a>
     <a href="https://www.threads.net/@mathgalileo">Threads</a>
